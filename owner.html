@@ -1337,7 +1337,7 @@ async function sellerRender(force){
   let S={};try{S=(await fbReq('GET','staff',undefined,admToken))||{}}catch(e){}
   const rows=Object.entries(S).sort((x,y)=>String(x[1].role).localeCompare(String(y[1].role)));
   let h=card('<div class="font-bold text-white mb-2">ሰራተኞች ('+rows.length+')</div>'+(rows.map(([uid,s])=>'<div class="py-2 border-t border-slate-800"><div><b class="text-white">'+E(s.name)+'</b> <span class="text-[10px] px-2 py-0.5 rounded-full '+(s.role==='owner'?'bg-violet-500/20 text-violet-300':s.role==='host'?'bg-sky-500/20 text-sky-300':'bg-amber-400/20 text-amber-300')+'">'+E(s.role)+'</span> '+(s.active===false?'<span class="text-rose-400 text-[10px]">⛔ ታግዷል</span>':'')+'</div><div class="text-slate-400 break-all">'+E(s.email)+'</div>'+(window.ROLE==='owner'?'<div class="mt-1"><button onclick="stSetRole(\''+E(uid)+'\')" class="text-[10px] text-sky-300 underline">ሚና ቀይር</button></div>':'')+(s.role==='admin'?'<div class="mt-0.5 font-mono">የተመደበ '+c2(s.quota)+' • የተሸጠ '+c2(s.sold)+' • ቀሪ <b class="text-emerald-400">'+c2((s.quota||0)-(s.sold||0))+'</b></div>':'')+((window.ROLE==='owner'||s.role==='admin')?'<div class="mt-1.5 flex gap-2">'+(s.role==='admin'?'<button onclick="stQuota(\''+E(uid)+'\')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold">➕ USDT ጨምር</button>':'')+'<button onclick="stToggle(\''+E(uid)+'\','+(s.active===false?'true':'false')+')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 font-bold">'+(s.active===false?'✅ አንቃ':'⛔ አግድ')+'</button></div>':'')+'</div>').join('')||'<span class="text-slate-500">ገና የለም</span>'));
-  h+=card('<div class="font-bold text-white mb-2">➕ አዲስ ሰራተኛ</div>'+inp('stName','ስም')+inp('stEmail','Email','','type="email"')+inp('stPass','ጊዜያዊ Password (ቢያንስ 8)','','type="text"')+'<select id="stRole" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white mb-1.5"><option value="admin">Admin (ሽያጭ፣ ግዢ እና የተጠየቀውን ብቻ)</option>'+(window.ROLE==='owner'?'<option value="owner">Owner</option>':'')+'</select>'+inp('stQuota','የሚሸጥ USDT መጠን (ለ Admin)','','type="number" step="0.01"')+'<button onclick="stAdd()" class="px-3 py-2 rounded-lg bg-amber-400 text-slate-950 font-black">ፍጠር</button>');
+  h+=card('<div class="font-bold text-white mb-2">➕ አዲስ ሰራተኛ</div>'+inp('stName','ስም')+inp('stEmail','Email','','type="email"')+inp('stPass','ጊዜያዊ Password (ቢያንስ 8)','','type="text"')+'<select id="stRole" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white mb-1.5"><option value="admin">Admin (ሽያጭ፣ ግዢ እና የተጠየቀውን ብቻ)</option>'+(window.ROLE==='owner'?'<option value="host">ረዳት (Support) — ቻት፣ ደረሰኝ ማጣራት፣ KYC፤ ብር አያንቀሳቅስም</option>':'')+(window.ROLE==='owner'?'<option value="owner">Owner</option>':'')+'</select>'+inp('stQuota','የሚሸጥ USDT መጠን (ለ Admin)','','type="number" step="0.01"')+'<button onclick="stAdd()" class="px-3 py-2 rounded-lg bg-amber-400 text-slate-950 font-black">ፍጠር</button>');
   document.getElementById('staffBody').innerHTML=h;
  }
  window.stAdd=async function(){const v=id=>(document.getElementById(id).value||'').trim();const want=v('stRole'),role=want;const d=await walletApi({action:'add_staff',name:v('stName'),email:v('stEmail'),password:v('stPass'),role,quotaUsdt:v('stQuota')});
@@ -1351,12 +1351,17 @@ window.stSetRole=async function(uid){const r=(prompt('ሚና፦ owner / admin','
  window.renderAdmin=async function(){
   if(!admToken){window.ROLE=null;ME=null;seen=null;return _orig.apply(this,arguments)}
   if(!window.ROLE)await detect();
-  if(window.ROLE==='none'||window.ROLE==='host'){const _u=(ME&&ME.uid)||'?';alert(window.ROLE==='host'?'የ Host ሚና ተሰርዟል። Owner ሚናዎን ወደ Admin እንዲቀይር ይጠይቁ።':'ይህ መለያ የአድሚን ፈቃድ የለውም\n\nየእርስዎ UID:\n'+_u+(window.ADM_DBG?'\n\nምክንያት: '+window.ADM_DBG:'')+'\n\nመፍትሄ: Firebase Console → Realtime Database → Data → \"admins\" ኖድ ውስጥ ይህን UID ቁልፍ አድርገው እሴቱን true ያድርጉ (admins → '+_u+' : true)');try{navigator.clipboard.writeText(_u)}catch(e){}adminLogout();return}
-  if(window.PAGE_ROLE&&window.ROLE!==window.PAGE_ROLE){alert('ይህ ገጽ ለ '+window.PAGE_ROLE.toUpperCase()+' ብቻ ነው። ትክክለኛውን ገጽ ይክፈቱ።');window.ROLE=null;adminLogout();return}
+  if(window.ROLE==='none'){const _u=(ME&&ME.uid)||'?';alert(window.ROLE==='host'?'የ Host ሚና ተሰርዟል። Owner ሚናዎን ወደ Admin እንዲቀይር ይጠይቁ።':'ይህ መለያ የአድሚን ፈቃድ የለውም\n\nየእርስዎ UID:\n'+_u+(window.ADM_DBG?'\n\nምክንያት: '+window.ADM_DBG:'')+'\n\nመፍትሄ: Firebase Console → Realtime Database → Data → \"admins\" ኖድ ውስጥ ይህን UID ቁልፍ አድርገው እሴቱን true ያድርጉ (admins → '+_u+' : true)');try{navigator.clipboard.writeText(_u)}catch(e){}adminLogout();return}
+  if(window.PAGE_ROLE&&window.ROLE!==window.PAGE_ROLE&&window.ROLE!=='host'){alert('ይህ ገጽ ለ '+window.PAGE_ROLE.toUpperCase()+' ብቻ ነው። ትክክለኛውን ገጽ ይክፈቱ።');window.ROLE=null;adminLogout();return}
   if(window.ROLE==='admin'){
    document.getElementById('adminLogin').classList.add('hidden');body.classList.remove('hidden');
    [...body.children].forEach((c,i)=>{c.style.display=(i===0||c.id==='secSeller'||c.id==='secChat')?'':'none'});
    await sellerRender();try{renderChatAdmin()}catch(e){}return;
+  }
+  if(window.ROLE==='host'){
+   document.getElementById('adminLogin').classList.add('hidden');body.classList.remove('hidden');
+   const OK=['secBuy','secSell','secRev','secKyc','secNote','secUsers','secChat'];const show=()=>[...body.children].forEach((c,i)=>{c.style.display=(i===0||OK.includes(c.id))?'':'none'});
+   show();try{await _orig.apply(this,arguments)}catch(e){}show();try{document.body.classList.add('d27host')}catch(e){}return;
   }
   [...body.children].forEach(c=>{c.style.display=''});document.getElementById('secSeller').style.display='none';
   const r=await _orig.apply(this,arguments);try{await staffRender()}catch(e){}
@@ -3002,6 +3007,74 @@ function build(){var body=document.getElementById('opsBody');if(!body||document.
  document.getElementById('ccBlock').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-go]');if(!b)return;var a=document.querySelector('a[href="'+b.getAttribute('data-go')+'"]');if(a)a.click();else{var s=document.querySelector(b.getAttribute('data-go'));if(s)s.scrollIntoView({behavior:'smooth'})}});
  paint();load()}
 setInterval(function(){try{if(typeof admToken==='undefined'||!admToken||window.ROLE==='admin')return;build();paint();load()}catch(e){}},1500);
+})();
+</script>
+<script id="d27helper">
+/* ===== ረዳት (host) — ያጣራል፤ Owner ያጸድቃል። ብር አያንቀሳቅስም ===== */
+(function(){
+ const isHost=()=>window.ROLE==='host',isOwner=()=>window.ROLE==='owner';
+ const jwt=()=>{try{return JSON.parse(atob(admToken.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))}catch(e){return {}}};
+ const who=()=>{const j=jwt();return {by:j.user_id||'',name:(j.name||j.email||'ረዳት').slice(0,40),ts:Date.now()}};
+ const fb=(m,p,b)=>fetch(FB_URL+'/'+p+'.json?auth='+admToken,{method:m,body:b===undefined?undefined:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+ const ping=txt=>{try{fetch('/api/tg',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+admToken},body:JSON.stringify({text:txt})})}catch(e){}};
+ async function mark(path,label){const w=who();await fb('PATCH',path,{chk:w});ping('✅ ረዳት አረጋግጧል — Owner ማጽደቅ ይጠበቃል\n'+label+'\n👤 '+w.name+'\n\n👉 Owner Panel → «በረዳት የተረጋገጡ»');alert('✅ ተረጋግጧል — ለ Owner ተልኳል። ብሩን/USDT-ውን የሚያንቀሳቅሰው Owner ነው።')}
+ function wrap(name,pathOf,labelOf,confirmTxt){
+  const orig=window[name];if(typeof orig!=='function'||orig._h)return;
+  const f=async function(id,ok){
+   if(isHost()&&ok){
+    if(name==='adminDecide'){let od=null;try{od=await fb('GET','orders/'+id)}catch(e){}
+     if(od&&od.binanceId==='WALLET'&&od.uid&&od.status==='pending'){
+      if(!confirm('ክፍያው ('+(od.etb||'')+' ብር) ባንክዎ/ቴሌብርዎ ውስጥ መግባቱን አረጋግጠዋል?\n\n'+od.usdt+' USDT ወደ ተጠቃሚው Wallet ይገባል።'))return;
+      const d=await api({action:'buy',id});alert(d.ok?'✅ ጸድቋል — '+od.usdt+' USDT ወደ Wallet ገብቷል።':'አልተሳካም: '+errTx(d.error));try{window.renderAdmin&&renderAdmin()}catch(e){}return}}
+    if(!confirm(confirmTxt))return;try{await mark(pathOf(id),labelOf(id))}catch(e){alert('አልተሳካም: '+(e.message||e))}try{window.renderAdmin&&renderAdmin()}catch(e){}return}
+   return orig.apply(this,arguments)};
+  f._h=1;f._orig=orig;window[name]=f}
+ const API=/^https?:$/.test(location.protocol)?location.origin:'';
+ async function api(body){try{const r=await fetch(API+'/api/approve',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+admToken},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(r.status===401&&window.refreshAdminTok){await window.refreshAdminTok();return api(body)}if(!r.ok&&!d.error)d.error=r.status;return d}catch(e){return {ok:false,error:'network'}}}
+ const errTx=e=>({notfound:'አልተገኘም',already:'ቀድሞ ተወስኗል',dup:'ቀድሞ ገብቷል',funds:'ተጠቃሚው በቂ ሂሳብ የለውም',big:'ትልቅ መጠን ነው — Owner ብቻ',limit:'የዕለት ገደብ አልፏል',kyc:'KYC አልጸደቀም',binance:'ይህ ትዕዛዝ በ Binance የሚላክ ነው — Owner ይልካል',role:'ፈቃድ የለዎትም','not configured':'ሰርቨሩ ገና አልተዘጋጀም (FIREBASE_SA)',network:'ኢንተርኔት / ሰርቨር አልተገናኘም'})[e]||('ስህተት: '+e);
+ /* ---- ረዳት፦ የወጪ ጥያቄዎች ---- */
+ async function wdBox(){if(!isHost())return;const body=document.getElementById('adminBody');if(!body)return;let box=document.getElementById('d27wd');
+  if(!box){box=document.createElement('section');box.id='d27wd';body.insertBefore(box,document.getElementById('secBuy'))}
+  const d=await api({action:'list'});const it=(d&&d.items)||[];
+  box.innerHTML='<div class="d27qh">💸 የወጪ (Withdraw) ጥያቄዎች <i>'+it.length+'</i></div>'+(d&&d.ok?'':'<div style="font-size:12px;color:#fda4af;margin-top:6px">'+errTx(d&&d.error)+'</div>')
+   +it.map(x=>'<div class="d27qr"><span class="d27qi">💸</span><div class="d27qt"><b>'+((+x.amt||0)/100).toFixed(2)+' USDT</b><small>'+E(x.net)+' · '+E(x.dest)+'</small><small>'+new Date(x.ts||0).toLocaleString()+'</small></div><button onclick="d27wdOk(\''+E(x.uid)+'\',\''+E(x.rid)+'\','+((+x.amt||0)/100)+')">ልኬያለሁ</button></div>').join('')}
+ window.d27wdOk=async function(uid,rid,amt){const tx=(prompt(amt+' USDT ልከዋል? TxID ያስገቡ (አማራጭ):','')||'');if(tx===null)return;if(!confirm(amt+' USDT ከተጠቃሚው Wallet ይቀነሳል። ይቀጥል?'))return;
+  const d=await api({action:'withdraw',uid,rid,txid:tx.trim()});alert(d.ok?'✅ ጸድቋል — ከ Wallet ተቀንሷል።':'አልተሳካም: '+errTx(d.error));wdBox()};
+ setInterval(wdBox,25000);setTimeout(wdBox,3500);
+ function hook(){
+  wrap('adminDecide',id=>'orders/'+id,id=>'🛒 የ USDT ግዢ #'+id,'ክፍያው ባንክዎ/ቴሌብርዎ ውስጥ መግባቱን አረጋግጠዋል?\n\n«ተረጋግጧል» ብለው ለ Owner ይላካል።');
+  wrap('sellDecide',id=>'sellOrders/'+id,id=>'💱 የ USDT ሽያጭ #'+id,'USDT መድረሱን አረጋግጠዋል?\n\n«ተረጋግጧል» ብለው ለ Owner ይላካል (ብሩን የሚልከው Owner ነው)።');
+  wrap('kycDecide',uid=>'kyc/'+uid,uid=>'🪪 KYC · '+uid,'መታወቂያው እና ሴልፊው ተመሳሳይ ናቸው?\n\n«ተረጋግጧል» ብለው ለ Owner ይላካል።')}
+ hook();setTimeout(hook,1500);setTimeout(hook,5000);
+
+ /* ---- Owner: «በረዳት የተረጋገጡ» ዝርዝር ---- */
+ const E=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ async function queue(){
+  if(!isOwner()||typeof admToken==='undefined'||!admToken)return;
+  let box=document.getElementById('d27q');const body=document.getElementById('adminBody');if(!body)return;
+  if(!box){box=document.createElement('section');box.id='d27q';const ref=document.getElementById('admStats');body.insertBefore(box,ref||body.children[1]||null)}
+  let O={},S={},K={};
+  try{O=(await fetch(FB_URL+'/orders.json?orderBy=%22status%22&equalTo=%22pending%22&auth='+admToken).then(r=>r.json()))||{}}catch(e){}
+  try{S=(await fetch(FB_URL+'/sellOrders.json?orderBy=%22status%22&equalTo=%22pending%22&auth='+admToken).then(r=>r.json()))||{}}catch(e){}
+  try{K=(await fetch(FB_URL+'/kyc.json?orderBy=%22status%22&equalTo=%22pending%22&auth='+admToken).then(r=>r.json()))||{}}catch(e){}
+  const row=(ic,t,sub,c,btn)=>'<div class="d27qr"><span class="d27qi">'+ic+'</span><div class="d27qt"><b>'+t+'</b><small>'+sub+'</small><small class="d27qc">✅ '+E(c.name||'ረዳት')+' · '+new Date(c.ts||0).toLocaleString()+'</small></div>'+btn+'</div>';
+  const it=[];
+  Object.entries(O||{}).forEach(([id,o])=>{if(o&&o.chk)it.push(row('🛒',E(o.usdt)+' USDT · '+E(o.userName||''),'ግዢ #'+E(o.orderId||id)+(o.etb?' · '+E(o.etb)+' ብር':''),o.chk,'<button onclick="adminDecide(\''+E(id)+'\',true)">አጽድቅ</button>'))});
+  Object.entries(S||{}).forEach(([id,o])=>{if(o&&o.chk)it.push(row('💱',E(o.usdt)+' USDT · '+E(o.name||''),'ሽያጭ #'+E(id)+' → '+E(o.account||''),o.chk,'<button onclick="sellDecide(\''+E(id)+'\',true)">ብር ተልኳል</button>'))});
+  Object.entries(K||{}).forEach(([id,o])=>{if(o&&o.chk)it.push(row('🪪',E(o.name||id),'KYC',o.chk,'<button onclick="kycDecide(\''+E(id)+'\',true)">አጽድቅ</button>'))});
+  box.style.display=it.length?'':'none';
+  box.innerHTML='<div class="d27qh">✅ በረዳት የተረጋገጡ — ማጽደቅዎን የሚጠብቁ <i>'+it.length+'</i></div>'+it.join('')}
+ setInterval(queue,20000);setTimeout(queue,3000);
+ const _ra=window.renderAdmin;if(typeof _ra==='function')window.renderAdmin=async function(){const r=await _ra.apply(this,arguments);try{hook();queue()}catch(e){}return r};
+
+ const css=document.createElement('style');css.textContent=`
+ #d27q,#d27wd{margin:12px 0;padding:14px;border-radius:18px;background:linear-gradient(180deg,rgba(25,227,161,.10),rgba(25,227,161,.03));border:1px solid rgba(25,227,161,.35)}
+ #d27q .d27qh,#d27wd .d27qh{font-weight:800;font-size:13px;color:#d1fae5;margin-bottom:10px}#d27q .d27qh i,#d27wd .d27qh i{font-style:normal;background:#19E3A1;color:#04131A;border-radius:999px;padding:1px 9px;margin-left:6px}
+ #d27q .d27qr,#d27wd .d27qr{display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;background:rgba(0,0,0,.25);margin-top:8px}
+ #d27q .d27qi,#d27wd .d27qi{font-size:20px}#d27q .d27qt,#d27wd .d27qt{flex:1;min-width:0;display:flex;flex-direction:column}#d27q .d27qt b{color:#fff;font-size:13px}#d27q .d27qt small{color:#94a3b8;font-size:11px}#d27q .d27qc{color:#6ee7b7!important}
+ #d27q button,#d27wd button{padding:8px 14px;border-radius:12px;background:linear-gradient(135deg,#19E3A1,#0FC2F0);color:#04131A;font-weight:800;font-size:12px;border:0;cursor:pointer}
+ body.d27host #secBuy button[onclick*="adminDecide"][onclick*="true"]::after,body.d27host #secSell button[onclick*="sellDecide"][onclick*="true"]::after,body.d27host #secKyc button[onclick*="kycDecide"][onclick*="true"]::after{content:" · አረጋግጥ";}
+ `;document.head.appendChild(css);
 })();
 </script>
 </body>

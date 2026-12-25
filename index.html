@@ -1686,7 +1686,7 @@ async function doAuth(){
   }else{
    btn.disabled=true;
    const d=await phoneSignIn(phone,pass);setAU(d);
-   const prof=await fbReq('GET','users/'+AU.uid,undefined,d.idToken);if(!prof||!prof.phone)throw new Error('NOPROFILE');await finish(prof)}
+   let prof=await fbReq('GET','users/'+AU.uid,undefined,d.idToken);if(!prof||!prof.phone){const fix={phone,name:(prof&&prof.name)||d.displayName||phone};if(!prof||!prof.createdAt)fix.createdAt=Date.now();try{await fbReq('PATCH','users/'+AU.uid,fix,d.idToken)}catch(x){throw new Error('DB')}prof=Object.assign({},prof||{},fix)}await finish(prof)}
  }catch(e){err.innerText=em(e)}finally{btn.disabled=false}}
 // ===== Tabs =====
 let curTab='home';
@@ -2434,8 +2434,8 @@ window.doAuth=async function(){
    let d;try{d=await idp('accounts:signInWithPassword',{email,password:pass,returnSecureToken:true})}
    catch(x0){const m0=await mapGet(email);if(!m0||!m0.e)throw x0;d=await idp('accounts:signInWithPassword',{email:m0.e,password:pass,returnSecureToken:true})}
    setAU(d);
-   const prof=await fbReq('GET','users/'+AU.uid,undefined,d.idToken);
-   if(!prof||!(prof.phone||prof.email))throw new Error('NOPROFILE');if(prof.phone&&prof.email==email)mapSet(prof.phone,email,AU.uid,d.idToken).catch(()=>{});
+   let prof=await fbReq('GET','users/'+AU.uid,undefined,d.idToken);
+   if(!prof||!(prof.phone||prof.email)){const fix={email:String(d.email||email).toLowerCase(),name:(prof&&prof.name)||d.displayName||String(d.email||email).split('@')[0]};if(!prof||!prof.createdAt)fix.createdAt=Date.now();try{await fbReq('PATCH','users/'+AU.uid,fix,d.idToken)}catch(x){throw new Error('DB')}prof=Object.assign({},prof||{},fix)}if(prof.phone&&prof.email==email)mapSet(prof.phone,email,AU.uid,d.idToken).catch(()=>{});
    await finish(prof);
    vStatus().then(v=>{if(v&&!v.ok)toast('✉️ Gmail አልተረጋገጠም — በ "እኔ" ገጽ ውስጥ "አረጋግጥ" ይንኩ')})}
  }catch(e){err.innerText=(e.message||'').indexOf('EMAIL_EXISTS')==0?'ይህ Gmail ተመዝግቧል — "ግባ" ይጠቀሙ':(e.message||'').indexOf('EMAIL_NOT_FOUND')==0?'ይህ Gmail አልተመዘገበም — "ተመዝገብ" ይጠቀሙ':em(e)}
@@ -4868,84 +4868,59 @@ body.gl>#landing{display:block}
 @media(max-width:420px){.lf-lnk{display:none}.lf-brand{font-size:18px}}
 </style>
 <script id="landingJs">
+/* ===== DEBO 2027 — ቀላል የመግቢያ ገጽ ===== */
 (function(){
-  var st={mode:'buy',val:'',lang:null,rate:null};
+  var st={mode:'buy',val:'1000',lang:null,rate:null};
   var en=function(){try{return typeof LANG!=='undefined'&&LANG==='en'}catch(e){return false}};
   var T=function(a,e){return en()?e:a};
   function rates(){try{return{buy:+appConfig.rate||0,sell:+appConfig.sellRate||0}}catch(e){return{buy:0,sell:0}}}
   function fmt(n){return n>0?n.toLocaleString('en-US',{maximumFractionDigits:2,minimumFractionDigits:2}):'--'}
-  window.lfGo=function(id){var el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return false};
-  window.lfAuth=function(){try{openAuth()}catch(e){}};
+  window.lfAuth=function(m){try{openAuth();if(m&&typeof authMode==='function')setTimeout(function(){try{authMode(m)}catch(e){}},50)}catch(e){}};
+  window.lfGo=function(){return false};
   window.lfMode=function(m){st.mode=m;st.val=m==='buy'?'1000':'10';render()};
   window.lfIn=function(v){st.val=v;calc()};
+  window.lfLang=function(){try{toggleLang()}catch(e){}render()};
   function calc(){
-    var r=rates(),v=parseFloat(st.val)||0,out=document.getElementById('lfOut'),rt=document.getElementById('lfRate'),ph=document.getElementById('lfPhRate');
-    var rate=st.mode==='buy'?r.buy:r.sell;
-    if(out)out.value=(v>0&&rate>0)?fmt(st.mode==='buy'?v/rate:v*rate):'--';
-    if(rt)rt.textContent=rate>0?'1 USDT = '+fmt(rate)+' ETB':'--';
-    if(ph)ph.textContent=r.buy>0?fmt(r.buy):'--';
+    var r=rates(),v=parseFloat(st.val)||0,out=document.getElementById('lnOut'),rate=st.mode==='buy'?r.buy:r.sell;
+    if(out)out.textContent=(v>0&&rate>0)?fmt(st.mode==='buy'?v/rate:v*rate):'--';
+    var b=document.getElementById('lnBuy'),s=document.getElementById('lnSell');
+    if(b)b.textContent=r.buy>0?fmt(r.buy):'--';if(s){s.textContent=r.sell>0?fmt(r.sell):'--';s.parentElement.style.display=r.sell>0?'':'none'}
     st.rate=r.buy+'|'+r.sell;
   }
   function html(){
     var buy=st.mode==='buy';
-    var feats=[
-      ['fa-bolt',T('ፈጣን የክፍያ ማረጋገጫ','Fast payment confirmation'),T('በቴሌብር ወይም በንግድ ባንክ ይክፈሉ፤ ክፍያው ሲረጋገጥ USDT በቀጥታ ወደ Debo Wallet ይገባል።','Pay with Telebirr or CBE. Once payment is confirmed, the USDT goes straight into your Debo Wallet.')],
-      ['fa-building-columns',T('የሀገር ውስጥ የክፍያ መንገዶች','Local payment rails'),T('በቴሌብር እና በኢትዮጵያ ንግድ ባንክ — ለእርስዎ በሚመች ዘዴ ይገበያዩ።','Trade with Telebirr and the Commercial Bank of Ethiopia, using whichever works for you.')],
-      ['fa-wallet',T('Debo Wallet','Debo Wallet'),T('ከማንኛውም crypto wallet USDT ያስገቡ፣ ወደ Binance፣ Trust Wallet ወይም MetaMask ያውጡ፣ ለሌላ ተጠቃሚ ያስተላልፉ።','Deposit USDT from any crypto wallet, withdraw to Binance, Trust Wallet or MetaMask, or transfer to another user.')],
-      ['fa-lock',T('የአካውንት ደህንነት','Account security'),T('KYC ማረጋገጫ፣ 2FA (Authenticator) እና passkey ለአካውንትዎ እና ለ wallet ጥበቃ።','KYC verification, 2FA (authenticator app) and passkeys protect your account and wallet.')],
-      ['fa-chart-line',T('ግልጽ ዋጋ','Transparent pricing'),T('ከማዘዝዎ በፊት የአሁኑን ዋጋ እና የሚከፍሉትን ትክክለኛ መጠን ያያሉ።','See the live rate and the exact amount you will pay before you order.')],
-      ['fa-headset',T('የንግድ ድጋፍ','Trade support'),T('የድጋፍ ቻት፣ Telegram እና የክርክር መፍቻ ሂደት — ችግር ሲኖር ሁልጊዜ ድጋፍ ያገኛሉ።','Support chat, Telegram and a dispute process, so help is there when something goes wrong.')]
-    ].map(function(f){return '<div class="lf-card"><i class="fa-solid '+f[0]+'"></i><h3>'+f[1]+'</h3><p>'+f[2]+'</p></div>'}).join('');
-    var steps=[
-      ['01',T('ይመዝገቡ እና ያረጋግጡ','Register & verify'),T('በስልክ ቁጥር ወይም በ Google በነጻ አካውንት ይክፈቱ፤ KYC ሲጸድቅ የ 2.50 USDT ቦነስ ያገኛሉ።','Create a free account with your phone number or Google. Get a 2.50 USDT bonus when your KYC is approved.')],
-      ['02',T('ትዕዛዝ ያስገቡ','Place your order'),T('የሚፈልጉትን የ USDT መጠን ያስገቡ፣ በቴሌብር ወይም በንግድ ባንክ ይክፈሉ፣ ከዚያ ስክሪንሾት ወይም Transaction ID ያስገቡ።','Enter the USDT amount, pay by Telebirr or CBE, then submit your screenshot or Transaction ID.')],
-      ['03',T('USDT ወደ Wallet ይገባል','Receive USDT in your wallet'),T('ክፍያው ሲረጋገጥ USDT ወደ Debo Wallet ይገባል፤ ያውጡት፣ ያስተላልፉት ወይም ይሽጡት።','Once confirmed, the USDT lands in your Debo Wallet. Withdraw it, transfer it or sell it.')]
-    ].map(function(s){return '<div class="lf-step"><b>'+s[0]+'</b><h3>'+s[1]+'</h3><p>'+s[2]+'</p></div>'}).join('');
-    var stats=[['2',T('የክፍያ ዘዴዎች','PAYMENT METHODS'),'TELEBIRR · CBE'],['USDT','DEBO WALLET','DEPOSIT · WITHDRAW'],['2FA',T('የአካውንት ደህንነት','ACCOUNT SECURITY'),'AUTHENTICATOR · PASSKEY'],['P2P',T('ቀጥታ ግብይት','DIRECT SETTLEMENT'),'ETB ⇄ USDT']]
-      .map(function(s){return '<div><b>'+s[0]+'</b><small>'+s[1]+'</small><span>'+s[2]+'</span></div>'}).join('');
-    return ''+
-    '<nav class="lf-nav"><div class="lf-w lf-nav-in">'+
-      '<a class="lf-brand" href="#" onclick="window.scrollTo({top:0,behavior:\'smooth\'});return false"><img data-logo alt="ደቦ"><span>ደቦ <em>Exchange</em></span></a>'+
-      '<div class="lf-links"><a href="#lf-features" onclick="return lfGo(\'lf-features\')">'+T('ገጽታዎች','Features')+'</a><a href="#lf-how" onclick="return lfGo(\'lf-how\')">'+T('እንዴት ይሠራል','How it works')+'</a><a href="#" onclick="try{instGo()}catch(e){};return false"><i class="fa-solid fa-mobile-screen-button"></i> '+T('መተግበሪያ ጫን','Download App')+'</a></div>'+
-      '<div class="lf-act"><button class="lf-ic" type="button" onclick="toggleTheme()" aria-label="Theme"><i class="fa-solid fa-circle-half-stroke"></i></button><button class="lf-ic" type="button" onclick="toggleLang()">'+(en()?'አማ':'EN')+'</button><button class="lf-lnk" type="button" onclick="lfAuth()">'+T('ግባ','Sign in')+'</button><button class="lf-btn" type="button" onclick="lfAuth()">'+T('ጀምር','Get started')+'</button></div>'+
-    '</div></nav>'+
-    '<div class="lf-w"><section class="lf-hero"><div>'+
-      '<span class="lf-chip"><i class="fa-solid fa-right-left"></i>'+T('P2P ገበያ','P2P MARKETPLACE')+' <b>USDT / ETB</b></span>'+
-      '<h1 class="lf-h1">'+(en()?'Buy &amp; Sell USDT':'USDT ግዛ · ሽጥ')+'<span>'+(en()?'with Ethiopian Birr.':'በኢትዮጵያ ብር።')+'</span></h1>'+
-      '<p class="lf-sub">'+T('ከተረጋገጡ ተጠቃሚዎች ጋር በቀጥታ ይገበያዩ — በቴሌብር ወይም በንግድ ባንክ ይክፈሉ፣ USDT በደቂቃዎች ውስጥ ወደ Wallet ይገባል።','Peer-to-peer crypto exchange. Trade directly with verified users — pay by Telebirr or CBE and get your USDT in minutes.')+'</p>'+
-      '<div class="lf-trust"><i class="fa-solid fa-user-group"></i><div><b>'+T('አስተማማኝ P2P ማህበረሰብ','A trusted P2P community')+'</b><small>'+T('በኢትዮጵያ እያደገ ያለ የ USDT መድረክ','A growing USDT marketplace in Ethiopia')+'</small></div><i class="fa-solid fa-shield-halved"></i></div>'+
-      '<div class="lf-calc"><div class="lf-calc-h"><span>'+T('የቀጥታ ዋጋ ማስያ','LIVE RATE P2P CALCULATOR')+'</span><b id="lfRate">--</b></div>'+
-        '<div class="lf-seg"><button type="button" class="'+(buy?'on':'')+'" onclick="lfMode(\'buy\')">'+T('USDT ግዛ','Buy USDT')+'</button><button type="button" class="'+(buy?'':'on')+'" onclick="lfMode(\'sell\')">'+T('USDT ሽጥ','Sell USDT')+'</button></div>'+
-        '<div class="lf-io"><div class="lf-fld"><div><label>'+(buy?T('ይከፍላሉ (ETB)','PAY (ETB)'):T('ይሸጣሉ (USDT)','SELL (USDT)'))+'</label><input type="number" inputmode="decimal" min="0" value="'+st.val+'" oninput="lfIn(this.value)"></div><span>'+(buy?'ETB':'USDT')+'</span></div>'+
-        '<div class="lf-fld"><div><label>'+(buy?T('ያገኛሉ (USDT)','RECEIVE (USDT)'):T('ያገኛሉ (ETB)','RECEIVE (ETB)'))+'</label><input id="lfOut" type="text" readonly value="--"></div><span>'+(buy?'USDT':'ETB')+'</span></div></div>'+
-        '<div class="lf-pay"><b>'+T('የክፍያ ዘዴዎች','Payment methods')+'</b><span>Telebirr · CBE</span></div>'+
-        '<p class="lf-note">'+T('ግምታዊ ስሌት — ትክክለኛው ዋጋ ሲያዙ ይታያል።','Estimate only — the final price is shown when you order.')+'</p>'+
-        '<button class="lf-btn big" type="button" onclick="lfAuth()">'+T('በነጻ መገበያየት ጀምር','Start trading free')+' <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:13px"></i></button></div>'+
-    '</div>'+
-    '<div class="lf-phone-wrap"><div class="lf-phone"><div class="lf-scr">'+
-      '<div class="lf-scr-top"><span>3:33</span><span>5G 82%</span></div>'+
-      '<div class="lf-scr-user"><i>D</i>Debo Exchange</div>'+
-      '<div class="lf-scr-g">'+T('እንኳን ደህና መጡ፣','Welcome,')+' <b>'+T('ተጠቃሚ','trader')+'</b></div>'+
-      '<div class="lf-w1"><small>'+T('ጠቅላላ የ WALLET ቀሪ ሂሳብ','TOTAL WALLET BALANCE')+'</small><strong>500.00<em>USDT</em></strong>'+
-        '<div class="lf-qa"><div class="b"><i class="fa-solid fa-arrow-trend-up"></i>'+T('ግዛ','Buy')+'</div><div class="s"><i class="fa-solid fa-arrow-trend-down"></i>'+T('ሽጥ','Sell')+'</div><div><i class="fa-solid fa-arrow-down"></i>'+T('አስገባ','Deposit')+'</div><div><i class="fa-solid fa-arrow-up"></i>'+T('አውጣ','Withdraw')+'</div></div></div>'+
-      '<div class="lf-w2"><small>'+T('የቀጥታ የገበያ ዋጋ','LIVE INDEX RATE')+'</small><strong><span id="lfPhRate">--</span><em>ETB</em></strong><p>'+T('በ1 USDT','PER USDT')+'</p></div>'+
-      '<div class="lf-demo">'+T('ምሳሌ','demo')+'</div>'+
-    '</div></div></div></section></div>'+
-    '<div class="lf-stats"><div class="lf-w">'+stats+'</div></div>'+
-    '<div class="lf-w"><section class="lf-sec" id="lf-features"><div class="lf-eyb">'+T('ለኢትዮጵያ የተሠራ','BUILT FOR ETHIOPIA')+'</div><h2 class="lf-h2">'+T('ለአስተማማኝ የሀገር ውስጥ ግብይት የተሠራ መድረክ።','A focused exchange for secure local settlement.')+'</h2><div class="lf-grid">'+feats+'</div></section>'+
-    '<section class="lf-sec" id="lf-how"><div class="lf-eyb">'+T('እንዴት ይሠራል','HOW IT WORKS')+'</div><h2 class="lf-h2">'+T('በደቂቃዎች ውስጥ መገበያየት ይጀምሩ።','Start trading in minutes.')+'</h2><div class="lf-steps">'+steps+'</div></section>'+
-    '<section class="lf-cta"><div><div class="lf-eyb">'+T('ለመገበያየት ዝግጁ ነዎት?','READY TO TRADE?')+'</div><h2 class="lf-h2">'+T('የእርስዎ ETB / USDT ገበያ ክፍት ነው።','Your ETB / USDT market is open.')+'</h2></div><button class="lf-btn" type="button" onclick="lfAuth()">'+T('በነጻ አካውንት ክፈት','Create free account')+' <i class="fa-solid fa-arrow-right"></i></button></section></div>'+
-    '<footer class="lf-foot"><div class="lf-w"><div class="lf-soc"><a data-ct="tg" href="https://t.me/Debo_hube_support" target="_blank" rel="noopener"><i class="fa-brands fa-telegram"></i>Telegram</a><a data-ct="ig" href="https://www.instagram.com/debo_hube" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i>Instagram</a><a data-ct="tt" href="https://www.tiktok.com/@debo.p2p" target="_blank" rel="noopener"><i class="fa-brands fa-tiktok"></i>TikTok</a><a data-ct="ph" href="tel:+251974944043"><i class="fa-solid fa-phone"></i>+251 974 944 043</a></div>'+
-    '<div class="lf-fl"><button type="button" onclick="try{openHelp()}catch(e){}">'+T('እገዛ እና ደንቦች','Help &amp; rules')+'</button><a href="#" onclick="try{instGo()}catch(e){};return false">'+T('መተግበሪያ ጫን','Download App')+'</a></div>'+
-    '<p class="lf-about"><strong>Debo Exchange</strong> — '+T('በኢትዮጵያ የ P2P crypto መድረክ፤ USDT በኢትዮጵያ ብር (ETB) በቴሌብር እና በንግድ ባንክ ይግዙ እና ይሽጡ።','a peer-to-peer (P2P) crypto platform in Ethiopia where you buy and sell USDT with Ethiopian Birr (ETB) via Telebirr and CBE.')+' © 2026 ደቦ</p></div></footer>';
+    return '<div class="ln">'+
+     '<header class="ln-top"><div class="ln-brand"><img data-logo alt="Debo" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><b>ደቦ <span>Exchange</span></b></div>'+
+      '<div class="ln-act"><button type="button" class="ln-ghost" onclick="lfLang()">'+(en()?'አማ':'EN')+'</button><button type="button" class="ln-ghost" onclick="lfAuth(\'in\')">'+T('ግባ','Log in')+'</button></div></header>'+
+     '<main class="ln-hero"><div class="ln-copy">'+
+      '<span class="ln-chip"><i></i>'+T('ቀጥታ ዋጋ · ቴሌብር እና ንግድ ባንክ','Live rate · Telebirr & CBE')+'</span>'+
+      '<h1>'+T('USDT ይግዙ፣ ይሽጡ','Buy & sell USDT')+'<br><em>'+T('በኢትዮጵያ ብር','with Ethiopian Birr')+'</em></h1>'+
+      '<p>'+T('ቀላል፣ ፈጣን እና የተጠበቀ። ይክፈሉ — USDT በቀጥታ ወደ Debo Wallet ይገባል።','Simple, fast and secure. Pay — and USDT lands straight in your Debo Wallet.')+'</p>'+
+      '<div class="ln-rates"><div><small>'+T('የግዢ ዋጋ','Buy rate')+'</small><b id="lnBuy">--</b><span>ETB</span></div><div><small>'+T('የሽያጭ ዋጋ','Sell rate')+'</small><b id="lnSell">--</b><span>ETB</span></div></div>'+
+      '<div class="ln-cta"><button type="button" class="ln-btn" onclick="lfAuth(\'up\')">'+T('በነጻ ጀምር','Get started free')+' <i class="fa-solid fa-arrow-right"></i></button><button type="button" class="ln-link" onclick="lfAuth(\'in\')">'+T('አካውንት አለኝ — ግባ','I have an account — Log in')+'</button></div>'+
+     '</div>'+
+     '<div class="ln-card"><div class="ln-tabs"><button type="button" class="'+(buy?'on':'')+'" onclick="lfMode(\'buy\')">'+T('USDT ግዛ','Buy USDT')+'</button><button type="button" class="'+(!buy?'on':'')+'" onclick="lfMode(\'sell\')">'+T('USDT ሽጥ','Sell USDT')+'</button></div>'+
+      '<label class="ln-f"><small>'+(buy?T('ይከፍላሉ','You pay'):T('ይሸጣሉ','You sell'))+'</small><div><input inputmode="decimal" value="'+st.val+'" oninput="lfIn(this.value)"><span>'+(buy?'ETB':'USDT')+'</span></div></label>'+
+      '<div class="ln-arrow"><i class="fa-solid fa-arrow-down"></i></div>'+
+      '<div class="ln-f ln-out"><small>'+T('ያገኛሉ','You get')+'</small><div><b id="lnOut">--</b><span>'+(buy?'USDT':'ETB')+'</span></div></div>'+
+      '<button type="button" class="ln-btn ln-full" onclick="lfAuth(\'up\')">'+(buy?T('USDT ግዛ','Buy USDT'):T('USDT ሽጥ','Sell USDT'))+'</button>'+
+      '<div class="ln-pay"><span>telebirr</span><span>CBE</span><span>USDT · BEP-20</span></div>'+
+     '</div></main>'+
+     '<section class="ln-feat">'+
+      [['fa-bolt',T('ፈጣን','Fast'),T('ክፍያ ሲረጋገጥ በደቂቃዎች ውስጥ','Minutes after payment is confirmed')],
+       ['fa-shield-halved',T('የተጠበቀ','Secure'),T('KYC፣ 2FA እና የክርክር ድጋፍ','KYC, 2FA and dispute support')],
+       ['fa-headset',T('ድጋፍ','Support'),T('ቻት እና ቴሌግራም — ሁሌም ዝግጁ','Chat and Telegram — always ready')]]
+      .map(function(f){return '<div><i class="fa-solid '+f[0]+'"></i><b>'+f[1]+'</b><small>'+f[2]+'</small></div>'}).join('')+
+     '</section>'+
+     '<footer class="ln-foot"><div class="ln-soc"><a href="https://t.me/Debo_hube_support" target="_blank" rel="noopener" aria-label="Telegram"><i class="fa-brands fa-telegram"></i></a><a href="https://www.instagram.com/debo_hube" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a><a href="https://www.tiktok.com/@debo.p2p" target="_blank" rel="noopener" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a></div>'+
+      '<div class="ln-fl"><button type="button" onclick="try{openHelp()}catch(e){}">'+T('እገዛ እና ደንቦች','Help & terms')+'</button><button type="button" onclick="try{instGo()}catch(e){}">'+T('መተግበሪያ ጫን','Install app')+'</button></div>'+
+      '<p>© 2026 '+T('ደቦ — በኢትዮጵያ የ USDT P2P መድረክ','Debo — Ethiopia’s USDT P2P platform')+'</p></footer>'+
+    '</div>';
   }
   function render(){
     var root=document.getElementById('landing');if(!root)return;
-    if(!st.val)st.val=st.mode==='buy'?'1000':'10';
-    st.lang=en();
-    var f=document.activeElement&&root.contains(document.activeElement);
-    root.innerHTML=html();
-    try{var lg=document.querySelector('img[data-logo]:not(#landing img)');var src=lg&&lg.getAttribute('src');if(src)root.querySelectorAll('img[data-logo]').forEach(function(i){i.src=src})}catch(e){}
+    st.lang=en();root.innerHTML=html();
+    try{var lg=document.querySelector('img[data-logo]:not(#landing img)');var src=lg&&lg.getAttribute('src');if(src&&src.indexOf('R0lGOD')<0)root.querySelectorAll('img[data-logo]').forEach(function(i){i.src=src})}catch(e){}
     calc();
   }
   function isGuest(){try{return !curAcc()}catch(e){return !(localStorage.getItem('debo_account')&&localStorage.getItem('debo_auth'))}}
@@ -4957,9 +4932,63 @@ body.gl>#landing{display:block}
     if(!g&&was)try{window.scrollTo(0,0)}catch(e){}
   }
   var root=document.getElementById('landing');
-  if(root){render();sync();setInterval(sync,400)}
+  if(root){render();sync();setInterval(sync,400);setTimeout(render,1200)}
 })();
 </script>
+<style id="lnCss">
+body.gl{padding:0!important}
+body.gl #cbFab,body.gl #playFab,body.gl #instBar{display:none!important}
+#landing .ln{min-height:100vh;display:flex;flex-direction:column;max-width:1180px;margin:0 auto;padding:0 20px;font-family:'Outfit','Noto Sans Ethiopic',system-ui,sans-serif;color:var(--tx)}
+#landing .ln-top{display:flex;align-items:center;justify-content:space-between;height:72px}
+#landing .ln-brand{display:flex;align-items:center;gap:10px;font-size:19px}
+#landing .ln-brand img{width:38px;height:38px;border-radius:12px;object-fit:cover}
+#landing .ln-brand span{background:var(--brand);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#landing .ln-act{display:flex;gap:8px}
+#landing .ln-ghost{height:40px;padding:0 16px;border-radius:14px;background:var(--field);border:1px solid var(--line);color:var(--tx);font-weight:700;font-size:14px}
+#landing .ln-hero{flex:1;display:grid;gap:28px;align-items:center;padding:28px 0 36px}
+#landing .ln-chip{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:rgba(25,227,161,.1);border:1px solid rgba(25,227,161,.3);color:#7CF5CD;font-size:12.5px;font-weight:700}
+#landing .ln-chip i{width:8px;height:8px;border-radius:50%;background:#19E3A1;box-shadow:0 0 0 4px rgba(25,227,161,.2);animation:d27pulse 1.6s infinite}
+#landing h1{font-size:clamp(36px,9vw,64px);line-height:1.05;font-weight:800;margin:18px 0 14px;letter-spacing:-.02em}
+#landing h1 em{font-style:normal;background:var(--brand);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#landing .ln-copy p{color:var(--mut);font-size:16.5px;line-height:1.6;max-width:520px;margin:0}
+#landing .ln-rates{display:flex;gap:12px;margin:22px 0}
+#landing .ln-rates div{flex:1;max-width:190px;padding:14px 16px;border-radius:18px;background:var(--field);border:1px solid var(--line)}
+#landing .ln-rates small{display:block;color:var(--mut);font-size:12px;font-weight:600}
+#landing .ln-rates b{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+#landing .ln-rates span{color:var(--mut);font-size:12px;margin-left:4px}
+#landing .ln-cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+#landing .ln-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:54px;padding:0 26px;border-radius:16px;border:0;background:var(--brand);color:#04131A;font-weight:800;font-size:16px;box-shadow:0 16px 36px -14px rgba(25,227,161,.75);cursor:pointer;transition:transform .15s}
+#landing .ln-btn:hover{transform:translateY(-2px)}
+#landing .ln-link{background:none;border:0;color:var(--tx);font-weight:700;font-size:14.5px;text-decoration:underline;text-underline-offset:4px;opacity:.85;cursor:pointer}
+#landing .ln-card{position:relative;padding:20px;border-radius:26px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));border:1px solid var(--line);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+#landing .ln-card::before{content:"";position:absolute;inset:-1px;border-radius:27px;padding:1px;background:linear-gradient(140deg,rgba(25,227,161,.6),transparent 40%,transparent 60%,rgba(255,201,74,.45));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+#landing .ln-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:16px;background:var(--field);margin-bottom:14px}
+#landing .ln-tabs button{height:42px;border-radius:12px;border:0;background:transparent;color:var(--mut);font-weight:700;font-size:14.5px;cursor:pointer}
+#landing .ln-tabs button.on{background:var(--brand);color:#04131A}
+#landing .ln-f{display:block;padding:12px 14px;border-radius:16px;background:var(--field);border:1px solid var(--line)}
+#landing .ln-f small{color:var(--mut);font-size:12px;font-weight:600}
+#landing .ln-f div{display:flex;align-items:center;gap:8px;margin-top:4px}
+#landing .ln-f input{background:transparent!important;flex:1;min-width:0;background:transparent;border:0!important;outline:0;color:var(--tx);font-size:26px;font-weight:800;box-shadow:none!important;padding:0}
+#landing .ln-f b{flex:1;font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+#landing .ln-f span{font-weight:800;color:var(--mut);font-size:14px}
+#landing .ln-out{background:rgba(25,227,161,.07);border-color:rgba(25,227,161,.25)}
+#landing .ln-arrow{display:grid;place-items:center;margin:-8px auto;position:relative;z-index:1;width:34px;height:34px;border-radius:12px;background:#0E1526;border:1px solid var(--line);color:#19E3A1}
+#landing .ln-full{width:100%;margin-top:14px}
+#landing .ln-pay{display:flex;justify-content:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+#landing .ln-pay span{font-size:11.5px;font-weight:700;color:var(--mut);padding:5px 10px;border-radius:999px;border:1px solid var(--line)}
+#landing .ln-feat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:8px 0 28px}
+#landing .ln-feat div{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:18px;background:var(--field);border:1px solid var(--line)}
+#landing .ln-feat i{color:#19E3A1;font-size:18px;margin-bottom:4px}
+#landing .ln-feat b{font-size:14.5px}#landing .ln-feat small{color:var(--mut);font-size:12px;line-height:1.4}
+#landing .ln-foot{border-top:1px solid var(--line);padding:22px 0 30px;text-align:center}
+#landing .ln-soc{display:flex;justify-content:center;gap:10px}
+#landing .ln-soc a{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:var(--field);border:1px solid var(--line);color:var(--tx);font-size:18px}
+#landing .ln-fl{display:flex;justify-content:center;gap:18px;margin:14px 0 8px}
+#landing .ln-fl button{background:none;border:0;color:var(--mut);font-size:13px;font-weight:600;cursor:pointer}
+#landing .ln-foot p{color:var(--mut);font-size:12px;margin:0}
+@media (max-width:640px){#landing .ln-feat{grid-template-columns:1fr}#landing .ln-feat div{flex-direction:row;align-items:center;gap:12px}#landing .ln-feat div small{margin-left:auto;text-align:right}#landing .ln-btn{width:100%}#landing .ln-link{width:100%;text-align:center}}
+@media (min-width:1000px){#landing .ln{padding:0 36px}#landing .ln-hero{grid-template-columns:1.1fr .9fr;gap:56px}#landing .ln-top{height:84px}}
+</style>
 <style id="auroraSkin">
 /* HABESHA GOLD — final skin */
 html:root{--bg:#0D0A06;--panel:#17120B;--card:#1A150D;--card2:#211A10;--field:#241C11;--field2:#32281A;--line:rgba(245,179,1,.22);--tx:#FFF6E0;--mut:#B3A27E;--yel:#F5B301;--yel-tx:#1A1100;--buy:#2ECC71;--sell:#FF4D4D;--nav:#0D0A06;--g-a:#F5B301;--g-b:#FF8A00;--g-c:#E8590C;--g-brand:linear-gradient(135deg,#FFD84D,#F5B301 50%,#E8590C);--glowA:rgba(245,179,1,.16);--glowB:rgba(46,204,113,.10);--hd:rgba(13,10,6,.92);--shadow:0 12px 32px -14px rgba(0,0,0,.45)}
@@ -5649,13 +5678,34 @@ html.light #kcSheet .sh{background:#fff;color:#0f172a}
   if(flt==='buy')return it.t==='buy'||it.t==='pbuy';
   if(flt==='sell')return it.t==='sell'||it.t==='psell';
   return it.st==='pending'||it.st==='paid'}
+
+ function track(it){
+  const st=String(it.st||'').toLowerCase();
+  const done=['done','acc','released','fulfilled','closed','completed','approved','success'].includes(st);
+  const bad=['rejected','rej','cancelled','canceled','failed','expired'].includes(st);
+  const mid=['paid','processing','active'].includes(st);
+  const sell=it.t==='sell'||it.t==='psell';
+  const L3=sell?[Lg('ትዕዛዝ ገብቷል','Order placed'),Lg('USDT እየተረጋገጠ','Verifying USDT'),Lg('ብር ተልኳል','ETB sent')]
+               :[Lg('ትዕዛዝ ገብቷል','Order placed'),Lg('ክፍያ እየተረጋገጠ','Verifying payment'),Lg('USDT ገብቷል','USDT delivered')];
+  let cls=['ok','now',''];
+  if(mid)cls=['ok','ok','now'];if(done)cls=['ok','ok','ok'];if(bad)cls=['ok','bad',''];
+  const ic=(c,n)=>c==='ok'?'<i class="fa-solid fa-check"></i>':c==='bad'?'<i class="fa-solid fa-xmark"></i>':'<i>'+n+'</i>';
+  const lab=(c,i)=>bad&&i===1?Lg('ውድቅ ሆኗል','Rejected'):L3[i];
+  const eta=done?`<span>✅ ${Lg('ተጠናቋል','Completed')}</span>`:bad?`<span>${Lg('ጥያቄ ካለዎት ቻት ላይ ይጻፉ','Questions? Write in chat')}</span>`
+   :`<span>⏱ ${Lg('ከገባ','Since placed')} <b class="d27ago" data-ts="${+it.ts||0}">${ago(it.ts)}</b></span><span>${Lg('አድሚን እያየው ነው','Admin is reviewing')}</span>`;
+  return `<div class="d27trk"><ol>${cls.map((c,i)=>`<li class="${c}">${ic(c,i+1)}${lab(c,i)}</li>`).join('')}</ol><div class="d27eta">${eta}</div></div>`}
+ function ago(ts){ts=+ts||0;if(!ts)return '—';const m=Math.max(0,Math.floor((Date.now()-ts)/60000));
+  if(m<1)return Lg('አሁን','just now');if(m<60)return m+' '+Lg('ደቂቃ','min');const h=Math.floor(m/60);if(h<24)return h+' '+Lg('ሰዓት','h')+' '+(m%60)+' '+Lg('ደቂቃ','min');return Math.floor(h/24)+' '+Lg('ቀን','d')}
+ window._d27card=it=>card(it);
+ setInterval(()=>{try{document.querySelectorAll('.d27ago').forEach(b=>b.textContent=ago(b.dataset.ts))}catch(e){}},30000);
+ setInterval(()=>{try{if(panel.style.display==='block'&&!loading&&items.some(i=>['pending','paid','processing','active'].includes(String(i.st||'').toLowerCase())))load()}catch(e){}},25000);
  function card(it){
   const s=ST[it.st]||['•',it.st||'-',it.st||'-','m'],t=TY[it.t];
   const acts=(it.k&&typeof ordActs==='function')?ordActs(it.id,it.st,it.k):'';
   const go=it.t==='pbuy'?`<button type="button" class="op-go" onclick="ordP2P('${E(it.ad)}')">${Lg('ክፈት','Open')}</button>`:it.t==='psell'?`<button type="button" class="op-go" onclick="ordClose();adOpen('sell')">${Lg('ክፈት','Open')}</button>`:'';
   return `<div class="op-card"><div class="op-ic op-${t[3]}">${t[0]}</div><div class="op-b"><div class="op-top"><b>${fx(it.usdt)} USDT</b><span class="op-st op-${s[3]}">${s[0]} ${Lg(s[1],s[2])}</span></div>`
    +`<div class="op-ty">${Lg(t[1],t[2])}${it.who?' · '+E(it.who):''}</div>`
-   +`<div class="op-meta">${it.etb?fx(it.etb)+' '+Lg('ብር','ETB')+' · ':''}${dtf(it.ts)} · #${E(String(it.id).slice(0,18))}</div>${acts}${go}</div></div>`}
+   +`<div class="op-meta">${it.etb?fx(it.etb)+' '+Lg('ብር','ETB')+' · ':''}${dtf(it.ts)} · #${E(String(it.id).slice(0,18))}</div>${track(it)}${acts}${go}</div></div>`}
  function paint(){
   const n=k=>items.filter(i=>k==='all'?true:k==='buy'?(i.t==='buy'||i.t==='pbuy'):k==='sell'?(i.t==='sell'||i.t==='psell'):(i.st==='pending'||i.st==='paid')).length;
   const ch=(k,a,e)=>`<button type="button" class="op-chip${flt===k?' on':''}" onclick="ordFilter('${k}')">${Lg(a,e)} <i>${n(k)}</i></button>`;
@@ -6367,5 +6417,174 @@ html body .lf-stats b,html body .lf-stats .n{font-family:'Fraunces','Noto Serif 
 html body .tabwrap{box-shadow:0 -1px 0 rgba(245,196,81,.25),0 20px 50px -18px rgba(0,0,0,.8)!important}
 html.light body::after{opacity:.6}
 </style>
+<style id="debo27">
+/* ===== DEBO 2027 — final design layer (mobile + desktop) ===== */
+html:root:root{--bg:#060912;--panel:rgba(255,255,255,.045);--card:rgba(255,255,255,.05);--card2:rgba(255,255,255,.08);--field:rgba(255,255,255,.06);--field2:rgba(255,255,255,.1);--line:rgba(255,255,255,.09);--tx:#F3F6FB;--mut:#8D9AB2;--yel:#FFC94A;--yel-tx:#1A1200;--acc:#19E3A1;--buy:#19E3A1;--sell:#FF5C7A;--nav:rgba(10,14,26,.82);--hd:rgba(6,9,18,.72);--neo:#19E3A1;--brand:linear-gradient(135deg,#19E3A1 0%,#0FC2F0 100%);--g-brand:linear-gradient(135deg,#19E3A1 0%,#0FC2F0 100%);--sellg:linear-gradient(135deg,#FF5C7A 0%,#FF8A3D 100%);--gold:linear-gradient(135deg,#FFE08A 0%,#FFC94A 45%,#F59E0B 100%);--glowA:rgba(25,227,161,.22);--glowB:rgba(15,194,240,.16);--shadow:0 24px 60px -28px rgba(0,0,0,.85);--r:22px}
+html.light:root:root{--bg:#F4F7FB;--panel:#fff;--card:#fff;--card2:#EEF2F8;--field:#EEF2F8;--field2:#E2E8F1;--line:rgba(15,23,42,.09);--tx:#0D1626;--mut:#5B6A82;--yel:#C27C0E;--nav:rgba(255,255,255,.9);--hd:rgba(255,255,255,.85);--glowA:rgba(25,227,161,.16);--glowB:rgba(15,194,240,.12);--shadow:0 18px 44px -26px rgba(15,23,42,.28)}
+html body,html body.bg-slate-950{background:var(--bg)!important;color:var(--tx)!important;font-family:'Outfit','Noto Sans Ethiopic',system-ui,sans-serif!important}
+/* living aurora background */
+html body::before{display:block!important;content:""!important;position:fixed!important;inset:-10%!important;z-index:-1!important;pointer-events:none!important;opacity:1!important;
+ background:radial-gradient(38% 32% at 12% 8%,var(--glowA),transparent 70%),radial-gradient(34% 30% at 92% 18%,var(--glowB),transparent 70%),radial-gradient(40% 34% at 70% 96%,rgba(255,201,74,.10),transparent 70%)!important;
+ animation:d27aur 22s ease-in-out infinite alternate!important}
+html body::after{display:block!important;content:""!important;position:fixed!important;inset:0!important;z-index:-1!important;pointer-events:none!important;
+ background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px)!important;background-size:44px 44px!important;
+ -webkit-mask-image:radial-gradient(70% 60% at 50% 0%,#000 30%,transparent 80%);mask-image:radial-gradient(70% 60% at 50% 0%,#000 30%,transparent 80%)}
+html.light body::after{background-image:linear-gradient(rgba(15,23,42,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(15,23,42,.04) 1px,transparent 1px)!important}
+@keyframes d27aur{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(3%,2%,0) scale(1.06)}100%{transform:translate3d(-2%,3%,0) scale(1.02)}}
+@media (prefers-reduced-motion:reduce){html body::before{animation:none!important}}
+
+/* header — clean glass bar, flag hairline */
+html body header.sticky,html body > header{background:var(--hd)!important;-webkit-backdrop-filter:blur(18px) saturate(1.4)!important;backdrop-filter:blur(18px) saturate(1.4)!important;border:0!important;border-bottom:1px solid var(--line)!important;border-image:none!important;box-shadow:none!important}
+html body > header::after{content:""!important;display:block!important;position:absolute!important;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,#19E3A1 0 33.3%,#FFC94A 33.3% 66.6%,#FF5C7A 66.6%)!important;opacity:.85}
+html body > header button{border-radius:14px!important;background:var(--field)!important;border:1px solid var(--line)!important;color:var(--tx)!important;box-shadow:none!important;transition:transform .15s,background .2s}
+html body > header button:hover{background:var(--field2)!important;transform:translateY(-1px)}
+
+/* cards — glass with gradient hairline */
+html body #hub .greet,html body #walletCard > div,html body .qa-card,html body .trust > div,html body .steps,html body .op-card,html body #buyArea .rounded-3xl,html body #sellArea .rounded-3xl,html body #chatArea .rounded-3xl,html body .rounded-3xl.border,html body .rounded-2xl.border{
+ background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025))!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;box-shadow:var(--shadow)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html.light body #hub .greet,html.light body #walletCard > div,html.light body .qa-card,html.light body .trust > div,html.light body .steps,html.light body .op-card,html.light body .rounded-3xl.border,html.light body .rounded-2xl.border{background:#fff!important}
+html body #walletCard > div:first-child{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 0% 0%,rgba(25,227,161,.22),transparent 55%),radial-gradient(90% 80% at 100% 100%,rgba(15,194,240,.18),transparent 60%),linear-gradient(160deg,#0E1526,#0A0F1C)!important;border:1px solid rgba(25,227,161,.28)!important}
+html.light body #walletCard > div:first-child{background:radial-gradient(120% 90% at 0% 0%,rgba(25,227,161,.18),transparent 55%),radial-gradient(90% 80% at 100% 100%,rgba(15,194,240,.14),transparent 60%),#fff!important}
+html body #walletCard > div:first-child::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:conic-gradient(from 0deg,rgba(25,227,161,.0),rgba(25,227,161,.35),rgba(15,194,240,.0));filter:blur(30px);animation:d27spin 12s linear infinite;pointer-events:none}
+@keyframes d27spin{to{transform:rotate(360deg)}}
+html body .qa-card{transition:transform .2s,border-color .2s!important}
+html body .qa-card:hover{transform:translateY(-3px);border-color:rgba(25,227,161,.45)!important}
+html body .qa-ic{background:var(--brand)!important;color:#04131A!important;border-radius:14px!important;box-shadow:0 10px 24px -10px rgba(25,227,161,.7)}
+html body .steps ol li b{background:var(--brand)!important;color:#04131A!important}
+html body .gtext,html body h1 .gtext{background:var(--brand)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important}
+
+/* primary buttons */
+html body .bg-amber-400,html body button.bg-amber-400{background:var(--gold)!important;color:#1A1200!important;border:0!important;box-shadow:0 12px 28px -12px rgba(255,201,74,.75)!important}
+html body .bg-emerald-500,html body .bg-teal-400,html body .from-emerald-500{background:var(--brand)!important;color:#04131A!important}
+html body input,html body select,html body textarea{border-radius:14px!important}
+html body input:focus,html body select:focus,html body textarea:focus{outline:none!important;border-color:rgba(25,227,161,.6)!important;box-shadow:0 0 0 4px rgba(25,227,161,.14)!important}
+
+/* mobile dock */
+@media (max-width:1099px){
+ html body .tabs{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;top:auto!important;border-radius:24px!important;background:var(--nav)!important;-webkit-backdrop-filter:blur(20px) saturate(1.5)!important;backdrop-filter:blur(20px) saturate(1.5)!important;border:1px solid var(--line)!important;box-shadow:0 20px 50px -18px rgba(0,0,0,.8)!important;height:auto!important;padding:6px 0!important}
+ html body .tabs::before{display:none!important}
+ html body .tabbtn{border-radius:16px!important;color:var(--mut)!important;font-weight:600!important;transition:color .2s}
+ html body .tabbtn.on{color:var(--tx)!important;background:transparent!important}
+ html body .tabbtn.on i{color:#19E3A1!important;filter:drop-shadow(0 0 10px rgba(25,227,161,.7))}
+ html body .tabbtn.on::before{content:""!important;display:block!important;position:absolute!important;top:-7px!important;left:30%!important;right:30%!important;height:3px!important;border-radius:3px!important;background:var(--brand)!important;box-shadow:0 0 14px rgba(25,227,161,.9)!important}
+ html body .tabbtn{position:relative}
+ html body{padding-bottom:96px!important}
+ html body #cbFab{bottom:100px!important}
+ html body #playFab{bottom:100px!important}
+}
+
+/* ===== DESKTOP: sidebar + wide pages ===== */
+@media (min-width:1100px){
+ html body{padding-left:256px!important;padding-bottom:0!important}
+ html body #instBar,html body #playFab,html body #hub .instBtn{display:none!important}
+ html body .tabs{position:fixed!important;left:0!important;top:0!important;bottom:0!important;right:auto!important;width:256px!important;height:100vh!important;z-index:50!important;display:block!important;pointer-events:auto!important;
+  background:linear-gradient(180deg,rgba(10,15,28,.92),rgba(6,9,18,.96))!important;border:0!important;border-right:1px solid var(--line)!important;border-radius:0!important;padding:0!important;box-shadow:none!important;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+ html.light body .tabs{background:#fff!important}
+ html body .tabs>div{max-width:none!important;width:100%!important;margin:0!important;padding:0 16px!important}
+ html body .tabs .d27brand{display:flex;align-items:center;gap:12px;height:72px;padding:0 8px;margin-bottom:10px;border-bottom:1px solid var(--line);font-weight:800;font-size:18px;color:var(--tx)}
+ html body .tabs .d27brand img{width:38px;height:38px;border-radius:12px;object-fit:cover}
+ html body .tabs .d27brand span{background:var(--brand);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+ html body .tabwrap{display:flex!important;flex-direction:column!important;grid-template-columns:none!important;gap:4px!important;padding:6px 0!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+ html body .tabbtn{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;gap:14px!important;width:100%!important;padding:13px 16px!important;font-size:15px!important;font-weight:600!important;border-radius:14px!important;color:var(--mut)!important;background:transparent!important;cursor:pointer;position:relative;transition:background .2s,color .2s}
+ html body .tabbtn i{font-size:17px!important;width:22px;text-align:center}
+ html body .tabbtn:hover{background:var(--field)!important;color:var(--tx)!important}
+ html body .tabbtn.on{background:linear-gradient(90deg,rgba(25,227,161,.16),rgba(25,227,161,.02))!important;color:var(--tx)!important}
+ html body .tabbtn.on i{color:#19E3A1!important}
+ html body .tabbtn.on::before{content:""!important;display:block!important;position:absolute!important;left:-16px!important;top:10px!important;bottom:10px!important;width:4px!important;height:auto!important;right:auto!important;border-radius:0 4px 4px 0!important;background:var(--brand)!important;box-shadow:0 0 14px rgba(25,227,161,.8)}
+ html body .tabs .d27side{position:absolute;left:16px;right:16px;bottom:20px;padding:16px;border-radius:18px;background:radial-gradient(120% 120% at 0 0,rgba(25,227,161,.18),transparent 60%),var(--field);border:1px solid var(--line);font-size:12.5px;color:var(--mut);line-height:1.5}
+ html body .tabs .d27side b{display:block;color:var(--tx);font-size:14px;margin-bottom:4px}
+ html body .tabs .d27side a{display:inline-flex;margin-top:10px;padding:8px 12px;border-radius:12px;background:var(--brand);color:#04131A;font-weight:700;text-decoration:none}
+
+ html body > header.sticky{top:0!important}
+ html body > header.sticky>div{max-width:1240px!important;padding:0 36px!important;height:72px!important;margin:0 auto!important}
+ html body > header .text-2xl,html body > header a:first-child img{}
+ html body #hub,html body main#buyArea,html body main#sellArea,html body main#chatArea,html body main#mktArea,html body main#walletArea,html body #profArea{max-width:1240px!important;width:100%!important;margin-left:auto!important;margin-right:auto!important;padding-left:36px!important;padding-right:36px!important}
+ html body #hub:not(.hidden){display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)!important;gap:22px 28px!important;align-items:start!important;align-content:start!important;padding-top:30px!important;grid-template-rows:auto auto min-content 1fr!important;row-gap:0!important}
+ html body #hub:not(.hidden) > *{margin-bottom:22px!important}
+ html body #hub > #kycBar_hub{grid-row:1}
+ html body #hub > #hubGreetBox{grid-row:2}
+ html body #hub > .trust{grid-row:5}
+ html body #hub > .mt-6.max-w-xl{grid-row:6}
+ html body #hub > .steps{grid-row:7}
+ html body #hub > .text-center.mt-8{grid-row:8}
+ html body #hub > *{grid-column:1/-1;max-width:none!important;margin-left:0!important;margin-right:0!important;width:auto!important}
+ html body #hub > #walletCard{grid-column:1!important;grid-row:3 / span 2;margin:0!important}
+ html body #hub > .text-center.max-w-3xl{grid-row:3;grid-column:2!important;align-self:start!important;text-align:left!important;padding:30px 32px!important;border-radius:var(--r);border:1px solid var(--line);background:radial-gradient(90% 120% at 100% 0%,rgba(255,201,74,.14),transparent 55%),linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02))}
+ html body #hub > .text-center.max-w-3xl .hub-h1{font-size:54px!important;line-height:1.02!important}
+ html body #hub > .qa{grid-column:2!important;align-self:start!important;grid-row:4;display:grid!important;grid-template-columns:1fr!important;gap:12px!important;margin:0!important}
+ html body #hub > .trust{grid-column:1/-1!important;margin:0!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important}
+ html body #hub > .text-center.mt-8{display:none!important}
+ html body #hub > .steps ol{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+ html body #hub > .mt-6.max-w-xl{text-align:center}
+ html body main#buyArea,html body main#sellArea{max-width:980px!important}
+ html body #cbFab{right:28px!important;bottom:28px!important}
+ html body footer{padding-bottom:40px!important}
+ html body .menu-dd{right:36px!important;top:78px!important}
+ html body #ordPanel,html body #cardPanel,html body #profPanel,html body #infoPanel,html body #setRoom,html body #kycRoom,html body #trRoom,html body #adPanel,html body #walletModal,html body #notifModal{left:256px!important}
+ html body #ordPanel > *,html body #walletModal > *,html body #notifModal > *{max-width:880px;margin-left:auto;margin-right:auto}
+}
+
+html body .tabs .d27brand,html body .tabs .d27side{display:none}
+@media (min-width:1100px){html body .tabs .d27brand{display:flex}html body .tabs .d27side{display:block}html body > header.sticky>div>a:first-child,html body > header.sticky>div>div:first-child:has(img){visibility:hidden}html body .tabs::before,html body .tabs::after{display:none!important}html body #cbFab{left:auto!important}}
+html body > header .max-w-5xl>div:last-child{background:transparent!important;border:0!important;box-shadow:none!important}
+/* ===== order tracker ===== */
+.op-card .d27trk ~ .xt,.op-card .d27trk ~ * .xt{display:none!important}
+.d27trk{margin:12px 0 4px;padding:12px 12px 10px;border-radius:16px;background:var(--field);border:1px solid var(--line)}
+.d27trk ol{display:flex;list-style:none;margin:0;padding:0;position:relative}
+.d27trk li{flex:1;text-align:center;position:relative;font-size:11px;color:var(--mut);font-weight:600;line-height:1.25}
+.d27trk li::before{content:"";position:absolute;top:13px;left:-50%;right:50%;height:3px;background:var(--line);border-radius:3px;z-index:0}
+.d27trk li:first-child::before{display:none}
+.d27trk li i{position:relative;z-index:1;display:grid;place-items:center;width:28px;height:28px;margin:0 auto 6px;border-radius:50%;background:var(--card2);border:2px solid var(--line);color:var(--mut);font-size:12px;font-style:normal}
+.d27trk li.ok{color:var(--tx)}
+.d27trk li.ok i{background:var(--brand);border-color:transparent;color:#04131A}
+.d27trk li.ok::before{background:var(--brand)}
+.d27trk li.now i{background:#0E1526;border-color:#19E3A1;color:#19E3A1;box-shadow:0 0 0 5px rgba(25,227,161,.15);animation:d27pulse 1.6s ease-in-out infinite}
+.d27trk li.now::before{background:linear-gradient(90deg,#19E3A1,var(--line))}
+.d27trk li.bad i{background:#FF5C7A;border-color:transparent;color:#fff}
+.d27trk li.bad{color:#FF8DA2}
+.d27trk .d27eta{display:flex;justify-content:space-between;gap:8px;margin-top:10px;padding-top:9px;border-top:1px dashed var(--line);font-size:11.5px;color:var(--mut)}
+.d27trk .d27eta b{color:var(--tx);font-variant-numeric:tabular-nums}
+@keyframes d27pulse{50%{box-shadow:0 0 0 9px rgba(25,227,161,0)}}
+
+</style>
+<script id="d27js">
+(function(){
+ var T=function(a,e){return (typeof LANG!=='undefined'&&LANG==='en')?e:a};
+ function side(){var tb=document.getElementById('tabBar');if(!tb)return;var w=tb.firstElementChild;if(!w||w.querySelector('.d27brand'))return;
+  var lg=document.querySelector('header img');var b=document.createElement('div');b.className='d27brand';
+  b.innerHTML=(lg&&lg.src?'<img alt="" src="'+lg.src+'">':'')+'<div>ደቦ <span>Exchange</span></div>';w.insertBefore(b,w.firstChild);
+  var c=document.createElement('div');c.className='d27side';c.id='d27side';tb.appendChild(c);txt()}
+ function txt(){var c=document.getElementById('d27side');if(!c)return;
+  c.innerHTML='<b>'+T('ድጋፍ ይፈልጋሉ?','Need help?')+'</b>'+T('ጥያቄ ካለዎት በቴሌግራም በፍጥነት እንመልሳለን።','Ask us on Telegram — we reply fast.')+'<br><a href="https://t.me/Debo_hube_support" target="_blank" rel="noopener"><i class="fa-brands fa-telegram"></i>&nbsp;Telegram</a>'}
+ try{if(typeof EN==='object')Object.assign(EN,{"ዋሌት":"Wallet","ገበያ":"Market","ካርድ":"Card","ቻት":"Chat","መገለጫ":"Profile","መነሻ":"Home"})}catch(e){}
+ function trTabs(){try{if(typeof LANG!=='undefined'&&LANG==='en'&&typeof trTree==='function'){var t=document.getElementById('tabBar');if(t)trTree(t)}}catch(e){}}
+ setTimeout(trTabs,300);setTimeout(trTabs,1600);
+ try{if(typeof EN==='object')Object.assign(EN,{
+  "USDT ግዛ • ወደ Debo Wallet በቀጥታ":"Buy USDT • straight to your Debo Wallet",
+  "በማጣራት ላይ...":"Checking...",
+  "በቴሌብር ወይም በንግድ ባንክ ይላኩ፤ የክፍያ ስክሪንሾት ወይም Transaction ID ያስገቡ።":"Pay via Telebirr or Commercial Bank, then add the payment screenshot or Transaction ID.",
+  "ትዕዛዝዎ በተሳካ ሁኔታ ደርሷል!":"Your order was received successfully!",
+  "ክፍያዎ በ ደቦ P2P እየተረጋገጠ ነው። ከተረጋገጠ በኋላ USDT ወደ Debo Wallet ይገባል።":"Debo P2P is verifying your payment. Once confirmed, USDT is added to your Debo Wallet.",
+  "የሚገባበት:":"Delivered to:",
+  "የ USDT መጠን ያስገቡ፤ በቴሌብር ወይም በኢትዮጵያ ንግድ ባንክ ይክፈሉ፤ USDT በቀጥታ ወደ Debo Wallet ይገባል።":"Enter the USDT amount, pay via Telebirr or Commercial Bank of Ethiopia, and USDT goes straight to your Debo Wallet.",
+  "የሚፈልጉትን የ USDT መጠን ያስገቡ፤ Binance ID አያስፈልግም።":"Enter the USDT amount you want — no Binance ID needed.",
+  "① USDT እንዴት ይልካሉ?":"① How will you send USDT?",
+  "💼 የገዙት USDT በቀጥታ ወደ የእርስዎ Debo Wallet ይገባል።":"💼 The USDT you buy goes straight to your Debo Wallet.",
+  "ስለ ደቦ (Debo Exchange)፦":"About Debo (Debo Exchange):",
+  "ደቦ በኢትዮጵያ የሚገኝ የፒ2ፒ (P2P) ክሪፕቶ መገበያያ መድረክ ነው። በቴሌብር እና በንግድ ባንክ (CBE) አማካኝነት USDT በኢትዮጵያ ብር (ETB) በፍጥነት እና በደህንነት መግዛትና መሸጥ ያስችላል፤ እያንዳንዱ ግብይት በኤስክሮ ይጠበቃል።":"Debo is an Ethiopian P2P crypto exchange. Buy and sell USDT with Ethiopian Birr (ETB) quickly and safely via Telebirr and Commercial Bank (CBE); every trade is protected by escrow."
+ })}catch(e){}
+ var FIX=['succTitle','succStatus','succDesc','orderSuccessModal','sellForm','p2pOrderForm','buyArea','sellArea','hub'];
+ function fixEN(){try{var en=typeof LANG!=='undefined'&&LANG==='en',E=/[\u1200-\u137f]/;
+  var roots=FIX.map(function(i){return document.getElementById(i)}).filter(Boolean);document.querySelectorAll('body > footer').forEach(function(f){roots.push(f)});
+  roots.forEach(function(r){var w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT),n;while(n=w.nextNode()){var v=n.nodeValue;
+   if(en){if(!E.test(v))continue;var src=n.__d27am&&n.nodeValue===n.__d27t?n.__d27am:(n.__am||v);var core=src.trim();var out=(EN[core]?v.replace(v.trim(),EN[core]):null);if(out&&out!==v){n.__d27am=src;n.nodeValue=out;n.__d27t=out}}
+   else if(n.__d27am&&n.nodeValue===n.__d27t){n.nodeValue=n.__d27am;n.__d27am=null}}})}catch(e){}}
+ setTimeout(fixEN,400);setTimeout(fixEN,1800);setInterval(fixEN,2500);
+
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',side);else side();
+ setTimeout(side,1500);
+ var _tl=window.toggleLang;if(typeof _tl==='function')window.toggleLang=function(){var r=_tl.apply(this,arguments);try{txt();trTabs();fixEN()}catch(e){}return r};
+})();
+</script>
 </body>
 </html>

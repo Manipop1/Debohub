@@ -31,6 +31,7 @@
 | `TG_CHAT` | `7362297113` |
 | `TG_USER_TOKEN` | የተጠቃሚዎች ቦት ቶከን (ከሌለ ባዶ ይተዉ) |
 | `GEMINI_KEY` | አዲሱ የ Gemini ቁልፍ |
+| `FIREBASE_SA` | የFirebase Service Account JSON ሙሉውን (ለረዳት ማጽደቅ) |
 
 3. **Deploy** → ከዚያ **Settings → Domains** → `debohub.com` ጨምሩ።
 
@@ -40,3 +41,12 @@
 "secrets": { ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
              ".write": "auth != null && root.child('admins').child(auth.uid).val() === true" }
 ```
+
+## 5. Firebase Rules
+`database.rules.json` የተስተካከለው ሩል ነው። Firebase Console → Realtime Database → **Rules** ውስጥ ሙሉውን ለጥፈው **Publish** ይበሉ።
+
+## 6. ረዳት (Support) አካውንት
+1. Owner Panel → 👥 ሰራተኞች → አዲስ ሰራተኛ → ሚና፦ **ረዳት (Support)**።
+2. ረዳቱ በ owner.html ይገባል፤ የሚያየው፦ ግዢ፣ ሽያጭ፣ KYC፣ ቻት፣ ተጠቃሚዎች፣ የወጪ ጥያቄዎች።
+3. ረዳቱ የWallet ግዢ እና ወጪ ሲያጸድቅ ገንዘቡን **ሰርቨሩ** (`api/approve.js`) ያንቀሳቅሳል፤ ረዳቱ ባላንስ በእጁ መቀየር አይችልም።
+4. ለዚህ `FIREBASE_SA` ያስፈልጋል፦ Firebase Console → ⚙️ Project settings → **Service accounts** → **Generate new private key** → የወረደውን JSON ሙሉ ይዘት ኮፒ አድርገው Vercel env ውስጥ `FIREBASE_SA` ብለው ይለጥፉ። ይህ ፋይል በጣም ሚስጥር ነው — ለማንም አይስጡ፣ GitHub ላይ አይጫኑ።
