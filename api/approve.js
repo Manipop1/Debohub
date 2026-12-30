@@ -18,7 +18,7 @@ function bonusProg(w, cents, uid, up, now, need) {
   if (v >= (+w.bneed || need)) {
     up[`wallets/${uid}/lock`] = 0;
     up[`ledger/${uid}/bunlock`] = { t: "bonus_unlock", amt: 0, ts: now, note: "Bonus unlocked" };
-    up[`notices/${uid}/${nid(now)}`] = { ts: now, t: "🔓 Bonus", m: "🔓 " + (+w.lock / 100).toFixed(2) + " USDT bonus ተከፍቷል — አሁን ማውጣት ይችላሉ።", go: "w" };
+    up[`notices/${uid}/${nid(now)}`] = { ts: now, t: "🔓 Bonus", m: "🔓 " + (+w.lock / 100).toFixed(2) + " USDT bonus ተከፍቷል — አሁን ማውጣት ይችላሉ።", te: "🔓 Bonus", me: "🔓 " + (+w.lock / 100).toFixed(2) + " USDT bonus unlocked — you can withdraw it now.", go: "w" };
   }
 }
 
@@ -57,7 +57,7 @@ async function creditBuy(db, id, by) {
       if (amt > 0) up[`refEarn/${rb}/${id}`] = { amt, pct, orderId: o.orderId || id, from: o.userName || "", ts: now };
     }
   }
-  up[`notices/${o.uid}/${nid(now)}`] = { ts: now, t: "✅ ግዢ ተጠናቋል", m: `✅ ግዢዎ #${o.orderId || id} (${o.usdt} USDT) ተረጋግጧል፤ USDT ወደ Debo Wallet ገብቷል።`, go: "w" };
+  up[`notices/${o.uid}/${nid(now)}`] = { ts: now, t: "✅ ግዢ ተጠናቋል", m: `✅ ግዢዎ #${o.orderId || id} (${o.usdt} USDT) ተረጋግጧል፤ USDT ወደ Debo Wallet ገብቷል።`, te: "✅ Buy completed", me: `✅ Your buy #${o.orderId || id} (${o.usdt} USDT) is confirmed. The USDT is now in your Debo Wallet.`, go: "w" };
   await db.ref().update(up);
   return { ok: true, bal, usdt: o.usdt, who: o.userName || "" };
 }
@@ -91,7 +91,7 @@ async function withdraw(db, uid, rid, txid, by, isOwner) {
     const cf = (await db.ref("feeStats/wd").get()).val(); up["feeStats/wd"] = (+cf || 0) + fee;
   }
   up[`ledger/${uid}/w${rid}`] = { t: "withdraw", amt: -amt, ts: now, note: String(r.dest || "").slice(0, 60) };
-  up[`notices/${uid}/${nid(now)}`] = { ts: now, t: "✅ ወጪ ሆኗል", m: "✅ " + (amt / 100).toFixed(2) + " USDT ወደ " + String(r.dest || "አድራሻዎ").slice(0, 120) + " ተልኳል።" + (txid ? " TxID: " + txid : ""), go: "w" };
+  up[`notices/${uid}/${nid(now)}`] = { ts: now, t: "✅ ወጪ ሆኗል", m: "✅ " + (amt / 100).toFixed(2) + " USDT ወደ " + String(r.dest || "አድራሻዎ").slice(0, 120) + " ተልኳል።" + (txid ? " TxID: " + txid : ""), te: "✅ Withdrawal sent", me: "✅ " + (amt / 100).toFixed(2) + " USDT was sent to " + String(r.dest || "your address").slice(0, 120) + "." + (txid ? " TxID: " + txid : ""), go: "w" };
   await db.ref().update(up);
   return { ok: true, amt, dest: r.dest || "" };
 }
