@@ -83,7 +83,38 @@ function bonusProg(w, cents, uid, up, now, need) {
     up[`notices/${uid}/${nid(now)}`] = { ts: now, t: "🔓 Bonus", m: "🔓 " + (+w.lock / 100).toFixed(2) + " USDT bonus ተከፍቷል — አሁን ማውጣት ይችላሉ።", te: "🔓 Bonus", me: "🔓 " + (+w.lock / 100).toFixed(2) + " USDT bonus unlocked — you can withdraw it now.", go: "w" };
   }
 }
+// የደንበኛ የግል አድራሻ (any amount) — {addr: {u,i}}
+let PA = {};
+async function handlePersonal(l, out, to) {
+  const key = l.transactionHash.slice(2) + "_" + parseInt(l.logIndex, 16), now = Date.now();
+  if (await F.db("GET", "depDone/" + key).catch(() => null)) return;
+  const pa = PA[to]; if (!pa || !pa.u) return;
+  const val = BigInt(l.data), from = "0x" + String(l.topics[1]).slice(26), cents = Number(val / 10000000000000000n);
+  const cfg = (await F.db("GET", "settings").catch(() => null)) || {}, min = Math.round(Math.max(0.5, parseFloat(cfg.minDep) || 1) * 100);
+  if (cents < min || cents > 1e10) { await F.claimOnce("depDone/" + key, { st: "unmatched", why: "small", cents, u: pa.u, to, from, tx: l.transactionHash, ts: now }); out.unmatched++; return; }
+  if (!(await F.claimOnce("depDone/" + key, { st: "busy", ts: now }))) return;
+  try {
+    const w = (await F.db("GET", "wallets/" + pa.u)) || {}, sw = (await F.db("GET", "depSweep/" + to).catch(() => null)) || {};
+    const up = {}, k = "dp" + now.toString(36) + Math.random().toString(36).slice(2, 5);
+    bonusProg(w, cents, pa.u, up, now, Math.round((parseFloat(cfg.bonusNeed) || 50) * 100));
+    up[`wallets/${pa.u}/bal`] = (+w.bal || 0) + cents;
+    up[`ledger/${pa.u}/${k}`] = { t: "deposit", amt: cents, ts: now, note: "Auto · BEP-20 · " + to.slice(0, 6) + "…" + to.slice(-4) };
+    up["depDone/" + key] = { st: "done", u: pa.u, amt: cents, to, from, tx: l.transactionHash, ts: now, by: "server", personal: 1 };
+    up["depSweep/" + to] = { u: pa.u, i: pa.i, due: (+sw.due || 0) + cents, n: (+sw.n || 0) + 1, last: now, swept: sw.swept || 0 };
+    up[`notices/${pa.u}/${nid(now)}`] = { ts: now, t: "✅ USDT ገብቷል", m: "✅ " + f2(cents / 100) + " USDT ወደ Wallet ገብቷል (ራስ-ሰር ማስገባት)", te: "✅ USDT received", me: "✅ " + f2(cents / 100) + " USDT was added to your Wallet (auto deposit)", go: "w" };
+    up[`audit/${now}-srv${Math.random().toString(36).slice(2, 6)}`] = { ts: now, by: "server", role: "server", act: "ራስ-ሰር Deposit (የግል አድራሻ)", detail: (pa.u + " · " + f2(cents / 100) + " USDT · " + l.transactionHash).slice(0, 200) };
+    await F.db("PATCH", "", up);
+    out.credited++;
+    const usr = await F.db("GET", "users/" + pa.u).catch(() => null) || {};
+    await F.pushTo(pa.u, "ደቦ — USDT ገብቷል", "✅ " + f2(cents / 100) + " USDT ወደ Wallet ገብቷል", F.SITE + "/", "Debo — USDT received", "✅ " + f2(cents / 100) + " USDT was added to your Wallet");
+    await F.tgOwner("⚡ ራስ-ሰር Deposit ገብቷል (የግል አድራሻ)\n💰 " + f2(cents / 100) + " USDT (BEP-20)\n👤 " + (usr.name || "") + " " + (usr.phone || "") + "\n🏦 " + to + "\n🔗 https://bscscan.com/tx/" + l.transactionHash);
+  } catch (e) {
+    await F.db("DELETE", "depDone/" + key).catch(() => {});
+    throw e;
+  }
+}
 async function handleLog(l, out) {
+  { const to = "0x" + String(l.topics[2] || "").slice(26).toLowerCase(); if (PA[to]) return handlePersonal(l, out, to); }
   const key = l.transactionHash.slice(2) + "_" + parseInt(l.logIndex, 16), now = Date.now();
   if (await F.db("GET", "depDone/" + key).catch(() => null)) return;
   const val = BigInt(l.data), from = "0x" + String(l.topics[1]).slice(26), exact = (val % E18 === 0n), units = Number(val / E18);
@@ -117,17 +148,25 @@ async function handleLog(l, out) {
 async function scanChain(out) {
   if (await F.db("GET", "settings/autoDepOff").catch(() => null)) { out.chain = "off"; return; }
   DL = Date.now() + 22000;
-  const A = await depAddr(), topic = "0x" + "0".repeat(24) + A.slice(2);
+  const A = await depAddr(), T = a => "0x" + "0".repeat(24) + a.slice(2).toLowerCase();
+  PA = (await F.db("GET", "depAddrIdx").catch(() => null)) || {};
+  const all = [T(A)].concat(Object.keys(PA).filter(a => /^0x[0-9a-f]{40}$/.test(a)).map(T)), groups = [];
+  for (let g = 0; g < all.length; g += 150) groups.push(all.slice(g, g + 150));
   const latest = parseInt(await rpc("eth_blockNumber", []), 16) - 5;
   const sb = await F.db("GET", "depState/blk").catch(() => null);
   let from = sb ? (+sb + 1) : latest - 1500;
   if (from < latest - 30000) from = latest - 30000; // ከ3 ሰዓት በላይ የቆየ ጥያቄ ጊዜው ያልፋል
   while (from <= latest && left() > 1500) {
     const to = Math.min(from + CH - 1, latest);
-    const r = await logsRange(from, to, topic);
-    for (const l of r.logs || []) await handleLog(l, out);
-    if (r.done >= from) await F.db("PUT", "depState/blk", r.done);
-    if (r.done < to) break;
+    let done = to;
+    for (const grp of groups) {
+      const r = await logsRange(from, to, grp.length === 1 ? grp[0] : grp);
+      for (const l of r.logs || []) await handleLog(l, out);
+      done = Math.min(done, r.done);
+      if (r.done < to) break;
+    }
+    if (done >= from) await F.db("PUT", "depState/blk", done);
+    if (done < to) break;
     from = to + 1;
   }
   out.behind = Math.max(0, latest - from + 1);
