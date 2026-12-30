@@ -173,7 +173,7 @@ html body .admin-hd .flex.items-center.gap-3.shrink-0{margin-right:96px}
           <h2 class="text-lg font-black text-white">ደቦ P2P - Owner Panel</h2>
           <p class="text-[11px] text-slate-400">የሁሉም መቆጣጠሪያ — ሰራተኞች፣ ትዕዛዞች፣ ቅንብሮች እና ማሳወቂያ</p>
         </div>
-        <button onclick="adminLogout()" class="text-rose-400 hover:text-rose-300 text-xs font-semibold"><i class="fa-solid fa-right-from-bracket mr-1"></i>ውጣ</button>
+        <a href="/?userview=1" class="text-sky-300 hover:text-sky-200 text-xs font-semibold mr-3"><i class="fa-solid fa-user mr-1"></i><span id="cusLnk">የደንበኛ ገጽ</span></a><button onclick="adminLogout(true)" class="text-rose-400 hover:text-rose-300 text-xs font-semibold"><i class="fa-solid fa-right-from-bracket mr-1"></i>ውጣ</button>
       </div>
 
       <nav class="flex gap-2 overflow-x-auto pb-1" aria-label="ክፍሎች">
@@ -320,6 +320,8 @@ html body .admin-hd .flex.items-center.gap-3.shrink-0{margin-right:96px}
     const FB_URL    = "https://debo-p2p-default-rtdb.firebaseio.com";
     const FB_KEY    = "AIzaSyC2aRYreA3BSwnyGNeeSabTdTDgDO8CMdE";
 
+// debohub.com ላይ የገባ Owner እዚህ በቀጥታ እንዲገባ (አንድ የመግቢያ ገጽ)
+try{if(!sessionStorage.getItem('adm_token')){const _au=JSON.parse(localStorage.getItem('debo_auth')||'null');if(_au&&_au.idToken&&_au.refresh){sessionStorage.setItem('adm_token',_au.idToken);sessionStorage.setItem('adm_refresh',_au.refresh);sessionStorage.setItem('adm_from_user','1')}}}catch(e){}
 let admToken = sessionStorage.getItem('adm_token');
 let admData = {};
 const T = s => s;
@@ -445,7 +447,7 @@ async function chatPost(u,from,text,file,token,meta){const to=(meta&&meta.to)||c
  up[`chatIdx/${to}/${u}/unread`]=from=='user';
  if(meta&&meta.name){up[`chatIdx/${to}/${u}/name`]=meta.name;up[`chatIdx/${to}/${u}/phone`]=meta.phone}
  await rt('PATCH','',up,token)}
-function noteUp(u,text,meta,go){const now=Date.now(),up={},s=String(text||''),t=s.split(/[።\n]/)[0].trim().slice(0,90);up[`notices/${u}/n${now.toString(36)}${Math.random().toString(36).slice(2,5)}`]={ts:now,t,m:s.slice(0,600),go:go||(/KYC/.test(s)?'p':'h')};return up}
+function noteUp(u,text,meta,go,en){const now=Date.now(),up={},s=String(text||''),t=s.split(/[።\n]/)[0].trim().slice(0,90),rec={ts:now,t,m:s.slice(0,600),go:go||(/KYC/.test(s)?'p':'h')};if(en){const e=String(en);rec.te=e.split(/[.\n]/)[0].trim().slice(0,90);rec.me=e.slice(0,600)}up[`notices/${u}/n${now.toString(36)}${Math.random().toString(36).slice(2,5)}`]=rec;return up}
 const errImg=e=>e&&e.message=='BIG'?'ምስሉ በጣም ትልቅ ነው':'አልተላከም፤ እንደገና ይሞክሩ';
 
 const API=/^https?:$/.test(location.protocol)?location.origin:'';
@@ -483,10 +485,12 @@ async function notifyTg(uid,text){if(!API||!admToken)return;try{let d=await apiC
       }
     }
 
-    function adminLogout() {
+    function adminLogout(full) {
       admToken = null;
       sessionStorage.removeItem('adm_token');
       sessionStorage.removeItem('adm_refresh');
+      if(full===true){try{localStorage.removeItem('debo_auth');localStorage.removeItem('debo_account');sessionStorage.removeItem('debo_uview')}catch(e){}}
+      if((full===true||sessionStorage.getItem('adm_from_user')==='1')&&/^https?:$/.test(location.protocol)){try{sessionStorage.removeItem('adm_from_user')}catch(e){}location.replace('/');return}
       renderAdmin();
     }
     async function renderAdmin() {
@@ -650,8 +654,11 @@ document.getElementById('admPriceMax').value = appConfig.priceMax ?? '';
           const msg = ok
             ? `✅ ግዢዎ #${oid} (${_prev.usdt} USDT) ተረጋግጧል፤ ${_prev.binanceId === 'WALLET' ? 'USDT ወደ Debo Wallet ገብቷል። Wallet ውስጥ ያረጋግጡ — እናመሰግናለን!' : `USDT ወደ Binance አካውንትዎ${bid} ተልኳል።${_tx ? '\n🔗 TxID: ' + _tx : ''}\nእባክዎ Binance ላይ ያረጋግጡ — እናመሰግናለን!`}`
             : `❌ ግዢዎ #${oid} (${_prev.usdt} USDT) ክፍያው ሊረጋገጥ አልቻለም። እባክዎ የከፈሉበትን ደረሰኝ ይፈትሹ፤ ችግር ካለ በድጋፍ ቻት ያነጋግሩን።`;
+          const msgEn = ok
+            ? `✅ Your buy #${oid} (${_prev.usdt} USDT) is confirmed. ${_prev.binanceId === 'WALLET' ? 'The USDT is now in your Debo Wallet — thank you!' : `The USDT was sent to your Binance account${bid}.${_tx ? '\n🔗 TxID: ' + _tx : ''}\nPlease check Binance — thank you!`}`
+            : `❌ Your buy #${oid} (${_prev.usdt} USDT): the payment could not be confirmed. Please check your receipt and contact us in support chat if there is a problem.`;
           if (_prev.uid) {
-            try { await fbReq('PATCH', '', noteUp(_prev.uid, msg, { name: _prev.userName, phone: _prev.phone }), admToken); } catch (e3) { console.warn('buyer note failed', e3); }
+            try { await fbReq('PATCH', '', noteUp(_prev.uid, msg, { name: _prev.userName, phone: _prev.phone }, undefined, msgEn), admToken); } catch (e3) { console.warn('buyer note failed', e3); }
             try {
               const em = String(await fbReq('GET', 'users/' + _prev.uid + '/email', undefined, admToken) || '').trim().toLowerCase();
               if (em && em.indexOf('@debo-phone.app') < 0 && window.bcMailOne) {
@@ -701,7 +708,7 @@ appConfig.priceMin = _pn('admPriceMin', 0); appConfig.priceMax = _pn('admPriceMa
 if (appConfig.priceMax > 0 && appConfig.priceMin > appConfig.priceMax) { alert('ዝቅተኛው ዋጋ ከከፍተኛው መብለጥ አይችልም'); return; }
 
       try {
-        await fbReq('PUT', 'settings', appConfig, admToken);
+        await fbReq('PATCH', 'settings', Object.assign({}, appConfig, {ownerOtpOn: undefined}), admToken);
         alert(T('ዋጋ እና አካውንቶች በዳታቤዝ ላይ ተዘምነዋል!'));
       } catch (e) {
         alert(T('ማዘመን አልተቻለም'));
@@ -714,7 +721,7 @@ async function renderSellAdm(){const box=$('sellAdm');if(!box)return;let O={};tr
  box.innerHTML=`<div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 space-y-3"><h3 class="font-black text-white text-sm">💱 የ USDT ሽያጭ ትዕዛዞች (${os.length})</h3>${os.map(o=>`<div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 space-y-2"><div class="text-xs font-black text-white">#${esc(o.id)} · ${o.usdt} USDT × ${o.rate}${cdBadge(o.ts,true)}</div><div class="text-sm font-black text-emerald-400">መክፈል ያለብዎት፦ ${f2(o.usdt*o.rate)} ብር</div><div class="text-[11px] text-slate-400">${esc(o.name)} · ${esc(o.phone)}</div><div class="text-[11px] text-amber-300 font-mono break-all">${o.methodName?'🏦 '+esc(o.methodName):(o.method=='cbe'?'🏦 CBE':'📱 ቴሌብር')}: ${esc(o.account)} (${esc(o.holder)})</div>${o.buyer?'<div class="text-[11px] text-fuchsia-300 font-bold">🟣 ገዢ፦ '+esc((window._sellerNames||{})[o.buyer]||String(o.buyer).slice(0,8))+' (Admin)</div>':''}${o.via==='wallet'?'<div class="text-[11px] text-emerald-300 font-bold">💼 ከተጠቃሚው Wallet ይቀነሳል (ስክሪንሾት የለም)</div>':'<div class="text-[11px] text-sky-300">'+(o.via==='addr'?'🔗 በአድራሻ ('+esc(o.net||'')+')':'🟡 Binance Pay')+' — ስክሪንሾት በ Telegram ላይ ነው</div>'}<div class="flex gap-2"><button onclick="sellDecide('${esc(o.id)}',true)" class="flex-1 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 font-black text-xs">✅ ብር ተልኳል</button><button onclick="sellDecide('${esc(o.id)}',false)" class="flex-1 py-2 rounded-xl bg-rose-500/20 text-rose-300 font-black text-xs">❌ ውድቅ</button></div></div>`).join('')||'<p class="text-xs text-slate-500">በመጠባበቅ ላይ ያለ ሽያጭ የለም</p>'}</div>`}
 async function sellDecide(id,ok){try{const o=await rt('GET','sellOrders/'+id,undefined,admToken);if(!o||o.status!='pending'){renderSellAdm();return}
  if(ok&&!confirm(f2(o.usdt*o.rate)+' ብር ወደ '+o.account+' ልከዋል? '+(o.via==='wallet'?'(Accept ካደረጉ '+o.usdt+' USDT ከተጠቃሚው Wallet ይቀነሳል)':'(USDT መድረሱን አረጋግጠዋል?)')))return;
- const up=Object.assign({['sellOrders/'+id+'/status']:ok?'acc':'rej'},noteUp(o.uid,ok?`✅ ሽያጭዎ #${id} (${o.usdt} USDT) ተረጋግጧል፤ ${f2(o.usdt*o.rate)} ብር ወደ ${o.methodName?o.methodName:(o.method=='cbe'?'ንግድ ባንክ':'ቴሌብር')} ${o.account} ተልኳል። እናመሰግናለን!`:(o.via==='wallet'?`❌ ሽያጭዎ #${id} (${o.usdt} USDT) ውድቅ ሆኗል — USDT ከ Wallet አልተቀነሰም። እባክዎ በድጋፍ ቻት ያነጋግሩን።`:`❌ ሽያጭዎ #${id} (${o.usdt} USDT) USDT በ Binance ላይ ሊረጋገጥ አልቻለም። እባክዎ በድጋፍ ቻት ያነጋግሩን።`),{name:o.name,phone:o.phone}));
+ const up=Object.assign({['sellOrders/'+id+'/status']:ok?'acc':'rej'},noteUp(o.uid,ok?`✅ ሽያጭዎ #${id} (${o.usdt} USDT) ተረጋግጧል፤ ${f2(o.usdt*o.rate)} ብር ወደ ${o.methodName?o.methodName:(o.method=='cbe'?'ንግድ ባንክ':'ቴሌብር')} ${o.account} ተልኳል። እናመሰግናለን!`:(o.via==='wallet'?`❌ ሽያጭዎ #${id} (${o.usdt} USDT) ውድቅ ሆኗል — USDT ከ Wallet አልተቀነሰም። እባክዎ በድጋፍ ቻት ያነጋግሩን።`:`❌ ሽያጭዎ #${id} (${o.usdt} USDT) USDT በ Binance ላይ ሊረጋገጥ አልቻለም። እባክዎ በድጋፍ ቻት ያነጋግሩን።`),{name:o.name,phone:o.phone},undefined,ok?`✅ Your sell #${id} (${o.usdt} USDT) is confirmed. ${f2(o.usdt*o.rate)} ETB was sent to ${o.methodName?o.methodName:(o.method=='cbe'?'CBE':'Telebirr')} ${o.account}. Thank you!`:(o.via==='wallet'?`❌ Your sell #${id} (${o.usdt} USDT) was rejected — no USDT was taken from your Wallet. Please contact us in support chat.`:`❌ Your sell #${id} (${o.usdt} USDT): the USDT could not be confirmed on Binance. Please contact us in support chat.`)));
  if(ok){const uc=Math.round((+o.usdt||0)*100),cents=o.via==='wallet'?uc:0;
   let vp=(o.vatPct!=null&&+o.vatPct>=0)?+o.vatPct:null;if(vp==null){try{const sv=await rt('GET','settings/sellVatPct',undefined,admToken);vp=(sv!=null&&+sv>=0)?+sv:5}catch(e){vp=5}}
   const vatC=Math.round(uc*vp/100);
@@ -990,11 +997,11 @@ async function kycBonus(uid,up){try{
  up['wallets/'+uid+'/bal']=(+w.bal||0)+cents;up['wallets/'+uid+'/lock']=(+w.lock||0)+cents;up['wallets/'+uid+'/bvol']=0;up['wallets/'+uid+'/bneed']=need;
  up['ledger/'+uid+'/kycb']={t:'bonus',amt:cents,ts:now,note:'KYC bonus (locked)'};
  up['expenses/kb'+uid]={t:'kycb',amt:cents/100,cur:'USDT',note:'KYC bonus',ts:now,uid:uid};
- up['notices/'+uid+'/'+nid]={ts:now,t:'\ud83c\udf81 KYC Bonus',m:'\ud83c\udf81 '+(cents/100).toFixed(2)+' USDT \u12c8\u12f0 Wallet \u1308\u1265\u1277\u120d\u1362 '+(need/100)+' USDT \u130d\u12e2/deposit \u1232\u12eb\u12f0\u122d\u1309 \u12ed\u12a8\u1348\u1273\u120d\u1362',go:'w'};
+ up['notices/'+uid+'/'+nid]={ts:now,t:'\ud83c\udf81 KYC Bonus',m:'\ud83c\udf81 '+(cents/100).toFixed(2)+' USDT \u12c8\u12f0 Wallet \u1308\u1265\u1277\u120d\u1362 '+(need/100)+' USDT \u130d\u12e2/deposit \u1232\u12eb\u12f0\u122d\u1309 \u12ed\u12a8\u1348\u1273\u120d\u1362',te:'\ud83c\udf81 KYC Bonus',me:'\ud83c\udf81 '+(cents/100).toFixed(2)+' USDT was added to your Wallet. It unlocks after you buy/deposit '+(need/100)+' USDT.',go:'w'};
 }catch(e){}}
 window.bonusProg=function(w,cents,uid,up,now){if(!((+w.lock||0)>0))return;const v=(+w.bvol||0)+cents;up['wallets/'+uid+'/bvol']=v;
  if(v>=(+w.bneed||BONUS_NEED)){up['wallets/'+uid+'/lock']=0;up['ledger/'+uid+'/bunlock']={t:'bonus_unlock',amt:0,ts:now,note:'Bonus unlocked'};
-  const nid='n'+now.toString(36)+Math.random().toString(36).slice(2,5);up['notices/'+uid+'/'+nid]={ts:now,t:'\ud83d\udd13 Bonus',m:'\ud83d\udd13 '+(+w.lock/100).toFixed(2)+' USDT bonus \u1270\u12a8\u134d\u1277\u120d \u2014 \u12a0\u1201\u1295 \u121b\u12cd\u1323\u1275 \u12ed\u127d\u120b\u1209\u1362',go:'w'}}};
+  const nid='n'+now.toString(36)+Math.random().toString(36).slice(2,5);up['notices/'+uid+'/'+nid]={ts:now,t:'\ud83d\udd13 Bonus',m:'\ud83d\udd13 '+(+w.lock/100).toFixed(2)+' USDT bonus \u1270\u12a8\u134d\u1277\u120d \u2014 \u12a0\u1201\u1295 \u121b\u12cd\u1323\u1275 \u12ed\u127d\u120b\u1209\u1362',te:'\ud83d\udd13 Bonus',me:'\ud83d\udd13 '+(+w.lock/100).toFixed(2)+' USDT bonus unlocked \u2014 you can withdraw it now.',go:'w'}}};
 /* ===== ገደቦች፣ የድርጊት መዝገብ፣ ፈጣን መልሶች፣ ማስታወሻ ===== */
 window.auditLog=function(act,detail){try{const p=JSON.parse(atob(admToken.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))),id=Date.now()+'-'+Math.random().toString(36).slice(2,6);
  rt('PUT','audit/'+id,{ts:Date.now(),by:p.user_id||'',email:p.email||'',role:window.ROLE||'',act:String(act).slice(0,80),detail:String(detail||'').slice(0,200)},admToken).catch(()=>{})}catch(e){}};
@@ -1017,7 +1024,7 @@ async function kycDecide(uid,ok){try{const k=await rt('GET','kyc/'+uid,undefined
  if(ok){if(!confirm((k.name||'')+' — መታወቂያው እና ሴልፊው ተመሳሳይ መሆናቸውን አረጋግጠዋል? ይጸድቅ?'))return}
  else{const n=prompt('ውድቅ የተደረገበት ምክንያት (ለተጠቃሚው ይታያል):','');if(n===null)return;note=n.trim()}
  const up=Object.assign({['kyc/'+uid+'/status']:ok?'approved':'rejected',['kyc/'+uid+'/note']:note||null,['kyc/'+uid+'/decidedTs']:Date.now()},
-  noteUp(uid,ok?'✅ KYC ማረጋገጫዎ ጸድቋል። እናመሰግናለን!':'❌ KYC ማረጋገጫዎ አልተፈቀደም'+(note?': '+note:'')+'። እባክዎ በትክክለኛ ሰነዶች እንደገና ይላኩ።',{name:k.name,phone:k.phone}));
+  noteUp(uid,ok?'✅ KYC ማረጋገጫዎ ጸድቋል። እናመሰግናለን!':'❌ KYC ማረጋገጫዎ አልተፈቀደም'+(note?': '+note:'')+'። እባክዎ በትክክለኛ ሰነዶች እንደገና ይላኩ።',{name:k.name,phone:k.phone},undefined,ok?'✅ Your KYC verification is approved. Thank you!':'❌ Your KYC verification was not approved'+(note?': '+note:'')+'. Please send correct documents again.'));
  if(ok)await kycBonus(uid,up);
  auditLog('KYC '+(ok?'✅ አጽድቋል':'❌ ውድቅ'),uid+' · '+(k.name||''));
  await rt('PATCH','',up,admToken)}catch(e){alert('አልተሳካም — አስተዳዳሪ መሆንዎን ያረጋግጡ')}renderKycAdm()}
@@ -1351,6 +1358,7 @@ window.stSetRole=async function(uid){const r=(prompt('ሚና፦ owner / admin','
  window.renderAdmin=async function(){
   if(!admToken){window.ROLE=null;ME=null;seen=null;return _orig.apply(this,arguments)}
   if(!window.ROLE)await detect();
+  if(window.ROLE==='none'&&sessionStorage.getItem('adm_from_user')==='1'){adminLogout();return}
   if(window.ROLE==='none'){const _u=(ME&&ME.uid)||'?';alert(window.ROLE==='host'?'የ Host ሚና ተሰርዟል። Owner ሚናዎን ወደ Admin እንዲቀይር ይጠይቁ።':'ይህ መለያ የአድሚን ፈቃድ የለውም\n\nየእርስዎ UID:\n'+_u+(window.ADM_DBG?'\n\nምክንያት: '+window.ADM_DBG:'')+'\n\nመፍትሄ: Firebase Console → Realtime Database → Data → \"admins\" ኖድ ውስጥ ይህን UID ቁልፍ አድርገው እሴቱን true ያድርጉ (admins → '+_u+' : true)');try{navigator.clipboard.writeText(_u)}catch(e){}adminLogout();return}
   if(window.PAGE_ROLE&&window.ROLE!==window.PAGE_ROLE&&window.ROLE!=='host'){alert('ይህ ገጽ ለ '+window.PAGE_ROLE.toUpperCase()+' ብቻ ነው። ትክክለኛውን ገጽ ይክፈቱ።');window.ROLE=null;adminLogout();return}
   if(window.ROLE==='admin'){
@@ -1411,7 +1419,22 @@ if(BOT){const nf=FOUND.filter(f=>!CONN[f.id]);h+=card('<div class="font-bold tex
 const ids=Object.keys(CONN);
 if(!ids.some(i=>(CONN[i]||{}).role==='owner'||!(CONN[i]||{}).role))h='<div class="rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-300 p-3 font-bold mb-2">⚠ ምንም Owner አልተገናኘም — ምዝገባ፣ ትዕዛዝ እና መልዕክት ማሳወቂያ ወደ Telegram አይላክም። ከታች ② እና ③ ን ይከተሉ።</div>'+h;
 h+=card('<div class="font-bold text-white mb-2">✅ የተገናኙ ('+ids.length+') — ትዕዛዝ ወደ ሁሉም ይላካል</div>'+(ids.map(id=>{const c=CONN[id]||{};return '<div class="py-2 border-t border-slate-800 flex items-center gap-2"><div class="flex-1 min-w-0"><b class="text-white">'+E(c.name||id)+'</b> <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-300">'+E({owner:'👑 Owner',host:'🏪 Host',admin:'🧑‍💼 Admin'}[c.role||'owner']||'')+'</span> '+(c.user?'<span class="text-sky-300">@'+E(c.user)+'</span>':'')+'<div class="font-mono text-[10px] text-slate-500">ID: '+E(id)+'</div></div>'+btn("tgTest('"+E(id)+"')",'📨','bg-sky-500/20 text-sky-300')+btn("tgDel('"+E(id)+"')",'🗑','bg-rose-500/20 text-rose-300')+'</div>'}).join('')||'<div class="text-slate-500">ገና ማንም አልተገናኘም</div>'));
+var OL=window.OL||function(a){return a};h=card('<div class="font-bold text-white mb-1">🧪 '+OL('የሰርቨር ፍተሻ — ደንበኞች ሲገዙ መልዕክት ይደርሳል?','Server check — do customer orders reach you?')+'</div><div class="text-slate-400 mb-2">'+OL('ደንበኞች የሚልኩት በሰርቨሩ (Vercel) በኩል ነው። ይህ ሙከራ ሰርቨሩ ትክክለኛ ቶከን እንዳለውና ወደ እርስዎ መላክ እንደሚችል ያረጋግጣል።','Customer alerts are sent by the server (Vercel). This test checks that the server has the right token and can reach you.')+'</div>'+btn('tgSrvTest()','🧪 '+OL('የሰርቨር ፍተሻ አድርግ','Run server check'),'bg-emerald-500 text-slate-950')+'<div id="tgSrv" class="mt-2"></div>')+h;
 el.innerHTML=h}
+window.tgSrvTest=async function(){var OL=window.OL||function(a){return a};const o=g('tgSrv');if(!o)return;o.innerHTML='<div class="text-slate-400">⏳</div>';
+ let d={},st=0;try{let t=admToken;let r=await fetch((API||'')+'/api/tg',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify({test:1})});if(r.status===401&&window.refreshAdminTok){t=await window.refreshAdminTok();r=await fetch((API||'')+'/api/tg',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify({test:1})})}st=r.status;d=await r.json().catch(()=>({}))}catch(e){st=0}
+ const ok=x=>'<div class="text-emerald-400">✅ '+x+'</div>',bad=x=>'<div class="text-rose-400 font-bold">❌ '+x+'</div>',tip=x=>'<div class="text-amber-300 mt-1">👉 '+x+'</div>';
+ if(st===404||st===405||st===0){o.innerHTML=bad(OL('ሰርቨሩ አልተገኘም (/api/tg)','Server not found (/api/tg)'))+tip(OL('የ api ፎልደር GitHub ላይ መጫኑን ያረጋግጡ፤ ገጹን debohub.com ላይ ይክፈቱ።','Make sure the api folder is uploaded to GitHub, and open the page on debohub.com.'));return}
+ if(st===403){o.innerHTML=bad(OL('ይህ ፍተሻ ለ Owner/ሰራተኛ ብቻ ነው','This check is for the owner/staff only'));return}
+ const i=d.info||{};let h='';
+ if(!i.token){o.innerHTML=bad(OL('Vercel ውስጥ TG_TOKEN የለም','TG_TOKEN is missing in Vercel'))+tip(OL('Vercel → debohub ፕሮጀክት → Settings → Environment Variables → TG_TOKEN = የቦቱ ቶከን (ከ @BotFather) → Save → Deployments → ⋯ → Redeploy።','Vercel → debohub project → Settings → Environment Variables → TG_TOKEN = the bot token (from @BotFather) → Save → Deployments → ⋯ → Redeploy.'));return}
+ if(!i.bot){o.innerHTML=bad(OL('TG_TOKEN ትክክል አይደለም','TG_TOKEN is not valid')+' ('+E(i.botError||'')+')')+tip(OL('ቶከኑ ተቀይሮ (Revoke) ሊሆን ይችላል። @BotFather → /mybots → ቦቱ → API Token ኮፒ አድርገው Vercel ውስጥ TG_TOKEN ን ይተኩ፣ ከዚያ Redeploy።','The token may have been revoked. @BotFather → /mybots → your bot → API Token, copy it into TG_TOKEN in Vercel, then Redeploy.'));return}
+ h+=ok(OL('የሰርቨሩ ቦት፦ ','Server bot: ')+'@'+E(i.bot));
+ if(BOT&&BOT.username&&BOT.username!==i.bot)h+=bad(OL('ማስጠንቀቂያ፦ እዚህ ፓነል ላይ ያለው ቦት @'+E(BOT.username)+' ነው፣ ሰርቨሩ ግን @'+E(i.bot)+' ይጠቀማል','Warning: this panel uses @'+E(BOT.username)+' but the server uses @'+E(i.bot)))+tip(OL('ሁለቱም አንድ ቦት መሆን አለባቸው፤ ወይም @'+E(i.bot)+' ላይ /start ብለው ከላይ ያገናኙ።','Both must be the same bot — or send /start to @'+E(i.bot)+' and connect it above.'));
+ if(!(i.chats||[]).length)h+=bad(OL('የሚላክለት Chat የለም','No chat to send to'))+tip(OL('ከላይ ② እና ③ ን ይከተሉ (ቦቱ ላይ /start → አገናኝ)።','Follow ② and ③ above (/start on the bot → connect).'));
+ (i.chats||[]).forEach(c=>{h+=c.ok?ok(OL('ወደ '+E(c.id)+' ተልኳል — Telegram ይመልከቱ','Sent to '+E(c.id)+' — check Telegram')):bad(OL('ወደ '+E(c.id)+' አልተላከም፦ ','Not sent to '+E(c.id)+': ')+E(c.error))+(/chat not found|blocked|deactivated/i.test(c.error)?tip(OL('በ Telegram @'+E(i.bot)+' ን ከፍተው Start ይጫኑ፣ ከዚያ እንደገና ይፈትሹ።','Open @'+E(i.bot)+' in Telegram, tap Start, then check again.')):'')});
+ if((i.recent||[]).length)h+='<div class="text-slate-400 mt-2">'+OL('ቦቱ ላይ /start ያደረጉ፦ ','Sent /start to the bot: ')+i.recent.map(r=>'<span class="font-mono text-sky-300">'+E(r.id)+'</span> '+E(r.name)).join(' · ')+'</div>';
+ o.innerHTML=h};
 window.tgSaveTok=async function(){const t=(g('tgTokIn').value||'').trim();try{localStorage.setItem(KEY,t)}catch(e){}BOT=null;FOUND=[];render()};
 window.tgFetch=async function(){try{await run()}catch(e){if(e.code===409){if(confirm('Webhook ንቁ ነው፤ /start ለማንበብ መጥፋት አለበት። ይጥፋ?')){try{await tg('deleteWebhook',{drop_pending_updates:false});await run()}catch(e2){alert('አልተሳካም: '+e2.message)}}}else alert('አልተሳካም: '+e.message)}render()};
 async function run(){const ups=await tg('getUpdates',{limit:100,timeout:0});const m=new Map();ups.forEach(u=>{const msg=u.message||u.edited_message||(u.my_chat_member&&{chat:u.my_chat_member.chat,from:u.my_chat_member.from});if(!msg||!msg.chat)return;const c=msg.chat,f=msg.from||{};m.set(String(c.id),{id:String(c.id),type:c.type,name:(c.type==='private'?[c.first_name,c.last_name].filter(Boolean).join(' '):c.title)||f.first_name||'',user:c.username||f.username||''})});FOUND=[...m.values()]}
@@ -2359,12 +2382,12 @@ body.sx #adminBody>section.hidden{display:none!important}
     return o.apply(this,arguments)
   };
   /* sections / nav links are created and hidden dynamically after login: keep one valid section on screen */
-  var AUTO={secOps:['fa-gauge-high','ዳሽቦርድ'],secWallet:['fa-wallet','Wallet ጥያቄ'],secAdmReq:['fa-user-check','Admin ጥያቄ','arCount'],secTgu:['fa-robot','Telegram Bot'],secStaff:['fa-users-gear','ሰራተኞች'],secVat:['fa-percent','VAT / ሽያጭ'],secBanks:['fa-building-columns','ባንኮች'],secTg:['fa-paper-plane','Telegram'],secNets:['fa-network-wired','ኔትወርኮች'],secProt:['fa-shield-halved','ጥበቃ'],secSeller:['fa-cart-shopping','የእኔ ሽያጭ']};
+  var AUTO={secOps:['fa-gauge-high','ዳሽቦርድ'],secSrv:['fa-server','ሰርቨር እና ጥበቃ'],secWallet:['fa-wallet','Wallet ጥያቄ'],secAdmReq:['fa-user-check','Admin ጥያቄ','arCount'],secTgu:['fa-robot','Telegram Bot'],secStaff:['fa-users-gear','ሰራተኞች'],secVat:['fa-percent','VAT / ሽያጭ'],secBanks:['fa-building-columns','ባንኮች'],secTg:['fa-paper-plane','Telegram'],secNets:['fa-network-wired','ኔትወርኮች'],secProt:['fa-shield-halved','ጥበቃ'],secSeller:['fa-cart-shopping','የእኔ ሽያጭ']};
   /* sections created by other scripts (staff, Admin requests, banks, VAT ...) have no menu entry: add one so nothing becomes unreachable */
   function ensureLinks(){
     var nav=document.querySelector('#adminBody>nav');if(!nav)return;
     var anchor=nav.querySelector('a:not([data-auto])');
-    var PRI=['secOps','secAdmReq','secStaff','secWallet','secVat','secBanks','secTg','secTgu','secNets','secProt','secSeller'];
+    var PRI=['secOps','secSrv','secAdmReq','secStaff','secWallet','secVat','secBanks','secTg','secTgu','secNets','secProt','secSeller'];
     secs().slice().sort(function(a,b){var x=PRI.indexOf(a.id),y=PRI.indexOf(b.id);return (x<0?99:x)-(y<0?99:y)}).forEach(function(s){
       if(!s.id||!secOk(s))return;
       if(nav.querySelector('a[href="#'+s.id+'"]'))return;
@@ -2410,18 +2433,21 @@ ids.forEach(function(i){send(i[0],i[1])})}
 window.fetch=async function(u,o){var r=await _f(u,o);try{hook(u,o,r)}catch(e){}return r};
 function ld(src){return new Promise(function(ok,no){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 async function reg(ask){
-if(VAPID.indexOf('PASTE')===0||!('Notification' in window)||!('serviceWorker' in navigator)||location.protocol!=='https:')return;
-var uid=getUid();if(!uid)return;
-if(Notification.permission==='denied')return;
-if(Notification.permission==='default'){if(!ask)return banner();if(await Notification.requestPermission()!=='granted')return}
-if(!window.firebase)await ld('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
-if(!firebase.messaging)await ld('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
-if(!firebase.apps.length)firebase.initializeApp(CFG);
-var sw=await navigator.serviceWorker.register('/firebase-messaging-sw.js',{scope:'/firebase-cloud-messaging-push-scope'});
-var t=await firebase.messaging().getToken({vapidKey:VAPID,serviceWorkerRegistration:sw});if(!t)return;
-var at=await getTok();
-await _f(DB+'/fcmTokens/'+uid+'/'+t.slice(-24).replace(/[^\w:-]/g,'_')+'.json?auth='+at,{method:'PUT',body:JSON.stringify({t:t,ts:Date.now()})})}
-function banner(){if(document.getElementById('fcmBn'))return;var b=document.createElement('button');b.id='fcmBn';b.textContent='🔔 ማሳወቂያ ፍቀድ';
+if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window)||location.protocol!=='https:')return false;
+var uid=getUid();if(!uid)return false;
+if(Notification.permission==='denied')return false;
+if(Notification.permission==='default'){if(!ask)return banner();if(await Notification.requestPermission()!=='granted')return false}
+var kj=await _f('/api/push?vapid=1').then(function(r){return r.json()}).catch(function(){return{}});if(!kj.key)return false;
+var rg=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;
+var s=kj.key.replace(/-/g,'+').replace(/_/g,'/'),bs=atob(s+'='.repeat((4-s.length%4)%4)),ak=new Uint8Array(bs.length);for(var i=0;i<bs.length;i++)ak[i]=bs.charCodeAt(i);
+var sub=await rg.pushManager.getSubscription();
+if(sub){var same=false;try{var c=new Uint8Array(sub.options.applicationServerKey);same=c.length===ak.length&&c.every(function(v,i){return v===ak[i]})}catch(e){}if(!same){try{await sub.unsubscribe()}catch(e){}sub=null}}
+if(!sub)sub=await rg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ak});
+var j=sub.toJSON(),id=j.endpoint.slice(-40).replace(/[^\w-]/g,'_'),at=await getTok();
+var w=await _f(DB+'/push/'+uid+'/'+id+'.json?auth='+at,{method:'PUT',body:JSON.stringify({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,lang:(function(){try{return localStorage.getItem('ow_lang')==='en'?'en':'am'}catch(e){return 'am'}})(),ts:Date.now()})});
+return w.ok}
+window.debPush=function(){return reg(true)};
+function banner(){if(document.getElementById('fcmBn'))return;var b=document.createElement('button');b.id='fcmBn';b.textContent=(window.OL?window.OL('🔔 አዲስ ትዕዛዝ ሲመጣ በስልክዎ ማሳወቂያ ይድረስዎ — ፍቀድ','🔔 Get a phone alert for every new order — Allow'):'🔔 አዲስ ትዕዛዝ ሲመጣ በስልክዎ ማሳወቂያ ይድረስዎ — ፍቀድ');
 b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:99999;background:#F5B301;color:#1A1100;font-weight:900;border:0;border-radius:999px;padding:12px 20px;box-shadow:0 10px 26px -8px rgba(245,179,1,.7);font-size:14px';
 b.onclick=function(){b.remove();reg(true).catch(function(){})};document.body.appendChild(b)}
 var n=0,iv=setInterval(function(){n++;if(getUid()){clearInterval(iv);reg(false).catch(function(){})}else if(n>400)clearInterval(iv)},3000);
@@ -2705,7 +2731,7 @@ html body{overflow-x:clip}
 </style>
 <div id="owLang"><button id="owAm" type="button">አማ</button><button id="owEn" type="button">EN</button></div>
 <script>(function(){
-var D={"ግዢ": "Buy", "ሽያጭ": "Sell", "ግምገማ": "Reviews", "ቡድን": "Team", "ማስታወሻ": "Notes", "ተጠቃሚዎች": "Users", "ገቢ/ወጪ": "Income/Expense", "ቁጥጥር": "Controls", "ማሳወቂያ": "Notifications", "መልዕክቶች": "Messages", "ቅንብር": "Settings", "ጤና ፍተሻ": "Health check", "አድስ": "Refresh", "ቅንብሩን ሴቭ አድርግ": "Save settings", "ፈትሽ": "Check", "የ USDT ግዢ ትዕዛዞች (ተጠቃሚ ይገዛል)": "USDT buy orders (user buys)", "የ USDT ሽያጭ ትዕዛዞች": "USDT sell orders", "የዳታቤዝ ጤና ፍተሻ": "Database health check", "ስም የለም": "No name", "የተቆለፈ ቦነስ": "Locked bonus", "የተጠቃሚ ብዛት": "Total users", "ተጨማሪ መረጃ በመጫን ላይ": "Loading more info", "የመገለጫ ፎቶ": "Profile photo", "ፎቶ አልጫነም": "No photo", "የክፍያ ዘዴዎች": "Payment methods", "የማውጫ Whitelist": "Withdrawal whitelist", "የጋበዛቸው ሰዎች": "Invited people", "የራሱ ጋባዥ ኮድ": "Own referral code", "ጋባዥ": "Invited by", "በርቷል": "On", "ጠፍቷል": "Off", "አልተገናኘም": "Not connected", "ተገናኝቷል": "Connected", "አልተመዘገበም": "Not registered", "ተመዝግቧል": "Registered", "ተቀበል": "Approve", "ውድቅ": "Reject", "ጸድቋል": "Approved", "በመጠባበቅ": "Pending", "ሁሉም": "All", "ዛሬ": "Today", "ንቁ": "Active", "ፎቶ": "Photo", "ግዢዎች": "Purchases", "ሰርዝ": "Delete", "ላክ": "Send", "ሴቭ": "Save", "ዝጋ": "Close", "ፈልግ": "Search", "ዋጋ": "Rate", "ስልክ": "Phone", "ስም": "Name", "መጠን": "Amount", "ሁኔታ": "Status", "ቀን": "Date", "አካውንት": "Account", "ቴሌብር": "Telebirr", "ንግድ ባንክ": "CBE", "ደንበኛ": "Customer", "ተ.እ.ታ": "VAT", "የሽያጭ ተመን": "Sell rate", "ዝቅተኛ": "Minimum", "ከፍተኛ": "Maximum", "የማስታወቂያ ጽሑፍ": "Notice text", "Card ወረፋ": "Card queue", "ጠቅላላ": "Total", "ትርፍ": "Profit", "ወጪ": "Expense", "ገቢ": "Income", "አስቀምጥ እና አረጋግጥ": "Save & verify", "አስቀምጥ": "Save", "ብር": "ETB", "ምንም የለም": "None", "ገና የለም": "None yet", "እስካሁን የለም": "None yet", "ደግመህ ሞክር": "Try again", "ጨምር": "Add", "የሚጠባበቁ": "Pending", "ቀሪ": "Remaining", "የቅርብ ጊዜ": "Recent", "ገቢ የተረጋገጠ": "Income confirmed", "Owner መግቢያ": "Owner login", "ለተፈቀዱ አስተዳዳሪዎች ብቻ": "Authorized admins only", "ግባ": "Sign in", "እንደ መተግበሪያ ጫን": "Install as app", "ውጣ": "Sign out", "አዲስ Update ሲኖር እዚህ ይጻፉ": "Write new updates here", "በመተግበሪያ ውስጥ": "In-app", "በ Gmail ኢሜይልም ላክ": "Also send by Gmail", "ተቀባዮች እየተቆጠሩ ነው": "Counting recipients", "ለራሴ ሙከራ": "Test to myself", "ቀሪ የዕለት ኮታ": "Remaining daily quota", "ድጋፍ ቻት": "Support chat", "የተጠቃሚ ጥያቄዎች": "user requests", "ተረጋግጧል": "Verified", "ስክሪንሾት": "Screenshot", "በሂደት ላይ": "In progress", "አድራሻ ያረጋግጡ": "Check the address", "ሌላ ጥያቄ": "Another question", "ዋጋ እና የክፍያ አካውንቶች": "Rates & payment accounts", "የደቦ Binance Pay ID (USDT የሚቀበሉበት)": "Debo Binance Pay ID (where USDT is received)", "ማስገቢያ አድራሻ": "deposit address", "ከተጠቃሚው Wallet ይቀነሳል": "Deducted from the user’s Wallet", "ስክሪንሾት የለም": "no screenshot", "ብር ተልኳል": "ETB sent", "ሂሳብ ቀንስ (Owner ብቻ)": "Deduct balance (Owner only)", "ሂሳብ ቀንስ": "Deduct balance", "ቀንስ": "Deduct", "ተጠቃሚ አልተገኘም": "User not found", "ማንበብ አልተቻለም": "Could not read", "ያረጋግጡ": "check", "ውጤት": "Result", "አዲስ መጀመሪያ": "Newest first", "ድሮ መጀመሪያ": "Oldest first", "ገቢ እና ወጪ": "Income & expense", "በዓይነት": "By type", "ምንም አጠራጣሪ ምልክት አልተገኘም": "No suspicious signs found", "የማውጫ ገደቦች እና ቦነስ": "Withdrawal limits & bonus", "ከዚህ በላይ Owner ብቻ": "Above this: Owner only", "ገደብ የለም": "no limit", "ተዘግቷል": "closed", "ለመክፈት ግዢ": "Purchase to unlock", "የእርስዎ Binance ቀሪ": "Your Binance balance", "የዕለት ሪፖርት": "Daily report", "የዛሬን ሪፖርት ወደ Telegram ላክ": "Send today’s report to Telegram", "የድርጊት መዝገብ": "Activity log", "የመጨረሻ": "last", "ገና መልዕክት የለም": "No messages yet", "የመጀመሪያውን ይጻፉ": "write the first one", "KYC ማረጋገጫ": "KYC verification", "ፎቶ የለም": "No photo", "መልዕክት የለም": "No messages", "ዳሽቦርድ እና ክትትል": "Dashboard & monitoring", "ትዕዛዝ": "order", "ክፍት ክርክሮች": "Open disputes", "አነጋግር": "Contact", "ዳታ ምትኬ አውርድ": "Download data backup", "Wallet ጥያቄዎች": "Wallet requests", "ዛሬ የወጣ": "Withdrawn today", "ዛሬ የገባ": "Deposited today", "ጥያቄ": "request", "አዲስ አድራሻ": "New address", "ወጪ ጠይቋል": "Requested withdrawal", "ማስገባት": "Deposit", "የተመደበ": "Allocated", "የተሸጠ": "Sold", "የእኔ የክፍያ መቀበያ ሂሳቦች": "My payment accounts", "ሌሎች የክፍያ መቀበያ ዘዴዎች": "Other payment methods", "አብራ": "Turn on", "አጥፋ": "Turn off", "አጽድቅ (USDT ላክ)": "Approve (send USDT)", "አጽድቅ": "Approve", "ሰራተኞች": "Staff", "ታግዷል": "Blocked", "ሚና ቀይር": "Change role", "ጨምር USDT": "Add USDT", "አዲስ ሰራተኛ": "New staff", "ፍጠር": "Create", "ሁሉንም": "All", "አገናኝ": "Link", "የሸጠው USDT": "USDT sold", "የተሰበሰበ VAT": "Collected VAT", "ገቢ ሊያደርግ የሚገባ": "To be remitted", "ገቢ የሚጠባበቁ": "Awaiting remittance", "ተቀብያለሁ": "I received it", "ገና Admin የለም": "No admins yet", "የተመዘገቡ": "Registered", "ገና ምንም አልተጨመረም": "Nothing added yet", "አዲስ ባንክ / ዘዴ": "New bank / method", "የእኔ ፕሮፋይል": "My profile", "የ Admin ጥያቄዎች": "Admin requests", "ምንም ጥያቄ የለም": "No requests", "በመጫን ላይ": "Loading", "የእኔ Wallet": "My Wallet", "ቀሪ (ለመሸጥ ያለዎት)": "Balance (available to sell)", "ከ Owner የተመደበ": "Allocated by Owner", "ዛሬ የተሸጠ": "Sold today", "ከደንበኞች የገዙት USDT": "USDT bought from customers", "ከደንበኞች መግዛት": "Buy from customers", "የተሸጡ": "Sold", "የተገዙ": "Bought", "ገና የተሸጠ ትዕዛዝ የለም": "No sold orders yet", "ክፍት": "Open", "ብሩን ወደዚህ ይላኩ": "Send the ETB here", "ብር ልኬያለሁ": "I sent the ETB", "አቋርጥ": "Abort", "የተገናኙ": "Connected", "ወረፋ": "Queue", "አሁን አምጣ": "Fetch now", "የማውጣት ጥበቃ": "Withdrawal protection", "Admin የለም": "No admin", "የዳታ ምትኬ": "Data backup", "ሰዓት አልፏል": "hours ago", "ገና ምትኬ አልወረደም": "No backup downloaded yet", "የ KYC እና የቻት ምስሎችንም ያካትት": "Include KYC and chat images", "ትልቅ ፋይል": "large file", "የተሰበሰበ": "Collected", "የማውጫ ክፍያ": "Withdrawal fee", "የቅርብ ጊዜ ክፍያዎች": "Recent fees", "የክፍያ ቅንብሮች": "Fee settings", "Telegram mini app ሊንክ": "Telegram mini app link", "አንቃ": "Enable", "አቁም": "Stop", "ክፈል": "Pay", "እስካሁን Giveaway የለም": "No giveaways yet", "ተጠናቅቋል": "Completed", "ልቀቅ": "Release", "ተቀናሽ": "Deducted", "እስካሁን ትዕዛዝ የለም": "No orders yet", "ተው": "Cancel"},K=Object.keys(D).sort(function(a,b){return b.length-a.length}),L=localStorage.getItem('ow_lang')||'am',M=new WeakMap(),busy=false,tm=0;
+var D={"ሰርቨር እና ጥበቃ": "Server & security", "የደንበኛ ገጽ": "Customer page", "ግዢ": "Buy", "ሽያጭ": "Sell", "ግምገማ": "Reviews", "ቡድን": "Team", "ማስታወሻ": "Notes", "ተጠቃሚዎች": "Users", "ገቢ/ወጪ": "Income/Expense", "ቁጥጥር": "Controls", "ማሳወቂያ": "Notifications", "መልዕክቶች": "Messages", "ቅንብር": "Settings", "ጤና ፍተሻ": "Health check", "አድስ": "Refresh", "ቅንብሩን ሴቭ አድርግ": "Save settings", "ፈትሽ": "Check", "የ USDT ግዢ ትዕዛዞች (ተጠቃሚ ይገዛል)": "USDT buy orders (user buys)", "የ USDT ሽያጭ ትዕዛዞች": "USDT sell orders", "የዳታቤዝ ጤና ፍተሻ": "Database health check", "ስም የለም": "No name", "የተቆለፈ ቦነስ": "Locked bonus", "የተጠቃሚ ብዛት": "Total users", "ተጨማሪ መረጃ በመጫን ላይ": "Loading more info", "የመገለጫ ፎቶ": "Profile photo", "ፎቶ አልጫነም": "No photo", "የክፍያ ዘዴዎች": "Payment methods", "የማውጫ Whitelist": "Withdrawal whitelist", "የጋበዛቸው ሰዎች": "Invited people", "የራሱ ጋባዥ ኮድ": "Own referral code", "ጋባዥ": "Invited by", "በርቷል": "On", "ጠፍቷል": "Off", "አልተገናኘም": "Not connected", "ተገናኝቷል": "Connected", "አልተመዘገበም": "Not registered", "ተመዝግቧል": "Registered", "ተቀበል": "Approve", "ውድቅ": "Reject", "ጸድቋል": "Approved", "በመጠባበቅ": "Pending", "ሁሉም": "All", "ዛሬ": "Today", "ንቁ": "Active", "ፎቶ": "Photo", "ግዢዎች": "Purchases", "ሰርዝ": "Delete", "ላክ": "Send", "ሴቭ": "Save", "ዝጋ": "Close", "ፈልግ": "Search", "ዋጋ": "Rate", "ስልክ": "Phone", "ስም": "Name", "መጠን": "Amount", "ሁኔታ": "Status", "ቀን": "Date", "አካውንት": "Account", "ቴሌብር": "Telebirr", "ንግድ ባንክ": "CBE", "ደንበኛ": "Customer", "ተ.እ.ታ": "VAT", "የሽያጭ ተመን": "Sell rate", "ዝቅተኛ": "Minimum", "ከፍተኛ": "Maximum", "የማስታወቂያ ጽሑፍ": "Notice text", "Card ወረፋ": "Card queue", "ጠቅላላ": "Total", "ትርፍ": "Profit", "ወጪ": "Expense", "ገቢ": "Income", "አስቀምጥ እና አረጋግጥ": "Save & verify", "አስቀምጥ": "Save", "ብር": "ETB", "ምንም የለም": "None", "ገና የለም": "None yet", "እስካሁን የለም": "None yet", "ደግመህ ሞክር": "Try again", "ጨምር": "Add", "የሚጠባበቁ": "Pending", "ቀሪ": "Remaining", "የቅርብ ጊዜ": "Recent", "ገቢ የተረጋገጠ": "Income confirmed", "Owner መግቢያ": "Owner login", "ለተፈቀዱ አስተዳዳሪዎች ብቻ": "Authorized admins only", "ግባ": "Sign in", "እንደ መተግበሪያ ጫን": "Install as app", "ውጣ": "Sign out", "አዲስ Update ሲኖር እዚህ ይጻፉ": "Write new updates here", "በመተግበሪያ ውስጥ": "In-app", "በ Gmail ኢሜይልም ላክ": "Also send by Gmail", "ተቀባዮች እየተቆጠሩ ነው": "Counting recipients", "ለራሴ ሙከራ": "Test to myself", "ቀሪ የዕለት ኮታ": "Remaining daily quota", "ድጋፍ ቻት": "Support chat", "የተጠቃሚ ጥያቄዎች": "user requests", "ተረጋግጧል": "Verified", "ስክሪንሾት": "Screenshot", "በሂደት ላይ": "In progress", "አድራሻ ያረጋግጡ": "Check the address", "ሌላ ጥያቄ": "Another question", "ዋጋ እና የክፍያ አካውንቶች": "Rates & payment accounts", "የደቦ Binance Pay ID (USDT የሚቀበሉበት)": "Debo Binance Pay ID (where USDT is received)", "ማስገቢያ አድራሻ": "deposit address", "ከተጠቃሚው Wallet ይቀነሳል": "Deducted from the user’s Wallet", "ስክሪንሾት የለም": "no screenshot", "ብር ተልኳል": "ETB sent", "ሂሳብ ቀንስ (Owner ብቻ)": "Deduct balance (Owner only)", "ሂሳብ ቀንስ": "Deduct balance", "ቀንስ": "Deduct", "ተጠቃሚ አልተገኘም": "User not found", "ማንበብ አልተቻለም": "Could not read", "ያረጋግጡ": "check", "ውጤት": "Result", "አዲስ መጀመሪያ": "Newest first", "ድሮ መጀመሪያ": "Oldest first", "ገቢ እና ወጪ": "Income & expense", "በዓይነት": "By type", "ምንም አጠራጣሪ ምልክት አልተገኘም": "No suspicious signs found", "የማውጫ ገደቦች እና ቦነስ": "Withdrawal limits & bonus", "ከዚህ በላይ Owner ብቻ": "Above this: Owner only", "ገደብ የለም": "no limit", "ተዘግቷል": "closed", "ለመክፈት ግዢ": "Purchase to unlock", "የእርስዎ Binance ቀሪ": "Your Binance balance", "የዕለት ሪፖርት": "Daily report", "የዛሬን ሪፖርት ወደ Telegram ላክ": "Send today’s report to Telegram", "የድርጊት መዝገብ": "Activity log", "የመጨረሻ": "last", "ገና መልዕክት የለም": "No messages yet", "የመጀመሪያውን ይጻፉ": "write the first one", "KYC ማረጋገጫ": "KYC verification", "ፎቶ የለም": "No photo", "መልዕክት የለም": "No messages", "ዳሽቦርድ እና ክትትል": "Dashboard & monitoring", "ትዕዛዝ": "order", "ክፍት ክርክሮች": "Open disputes", "አነጋግር": "Contact", "ዳታ ምትኬ አውርድ": "Download data backup", "Wallet ጥያቄዎች": "Wallet requests", "ዛሬ የወጣ": "Withdrawn today", "ዛሬ የገባ": "Deposited today", "ጥያቄ": "request", "አዲስ አድራሻ": "New address", "ወጪ ጠይቋል": "Requested withdrawal", "ማስገባት": "Deposit", "የተመደበ": "Allocated", "የተሸጠ": "Sold", "የእኔ የክፍያ መቀበያ ሂሳቦች": "My payment accounts", "ሌሎች የክፍያ መቀበያ ዘዴዎች": "Other payment methods", "አብራ": "Turn on", "አጥፋ": "Turn off", "አጽድቅ (USDT ላክ)": "Approve (send USDT)", "አጽድቅ": "Approve", "ሰራተኞች": "Staff", "ታግዷል": "Blocked", "ሚና ቀይር": "Change role", "ጨምር USDT": "Add USDT", "አዲስ ሰራተኛ": "New staff", "ፍጠር": "Create", "ሁሉንም": "All", "አገናኝ": "Link", "የሸጠው USDT": "USDT sold", "የተሰበሰበ VAT": "Collected VAT", "ገቢ ሊያደርግ የሚገባ": "To be remitted", "ገቢ የሚጠባበቁ": "Awaiting remittance", "ተቀብያለሁ": "I received it", "ገና Admin የለም": "No admins yet", "የተመዘገቡ": "Registered", "ገና ምንም አልተጨመረም": "Nothing added yet", "አዲስ ባንክ / ዘዴ": "New bank / method", "የእኔ ፕሮፋይል": "My profile", "የ Admin ጥያቄዎች": "Admin requests", "ምንም ጥያቄ የለም": "No requests", "በመጫን ላይ": "Loading", "የእኔ Wallet": "My Wallet", "ቀሪ (ለመሸጥ ያለዎት)": "Balance (available to sell)", "ከ Owner የተመደበ": "Allocated by Owner", "ዛሬ የተሸጠ": "Sold today", "ከደንበኞች የገዙት USDT": "USDT bought from customers", "ከደንበኞች መግዛት": "Buy from customers", "የተሸጡ": "Sold", "የተገዙ": "Bought", "ገና የተሸጠ ትዕዛዝ የለም": "No sold orders yet", "ክፍት": "Open", "ብሩን ወደዚህ ይላኩ": "Send the ETB here", "ብር ልኬያለሁ": "I sent the ETB", "አቋርጥ": "Abort", "የተገናኙ": "Connected", "ወረፋ": "Queue", "አሁን አምጣ": "Fetch now", "የማውጣት ጥበቃ": "Withdrawal protection", "Admin የለም": "No admin", "የዳታ ምትኬ": "Data backup", "ሰዓት አልፏል": "hours ago", "ገና ምትኬ አልወረደም": "No backup downloaded yet", "የ KYC እና የቻት ምስሎችንም ያካትት": "Include KYC and chat images", "ትልቅ ፋይል": "large file", "የተሰበሰበ": "Collected", "የማውጫ ክፍያ": "Withdrawal fee", "የቅርብ ጊዜ ክፍያዎች": "Recent fees", "የክፍያ ቅንብሮች": "Fee settings", "Telegram mini app ሊንክ": "Telegram mini app link", "አንቃ": "Enable", "አቁም": "Stop", "ክፈል": "Pay", "እስካሁን Giveaway የለም": "No giveaways yet", "ተጠናቅቋል": "Completed", "ልቀቅ": "Release", "ተቀናሽ": "Deducted", "እስካሁን ትዕዛዝ የለም": "No orders yet", "ተው": "Cancel"},K=Object.keys(D).sort(function(a,b){return b.length-a.length}),L=localStorage.getItem('ow_lang')||'am',M=new WeakMap(),busy=false,tm=0;
 function tr(s){for(var i=0;i<K.length;i++){if(s.indexOf(K[i])>-1)s=s.split(K[i]).join(D[K[i]])}return s}
 function node(n){var v=n.nodeValue;if(!/[\u1200-\u137F]/.test(v)&&!M.has(n))return;var m=M.get(n);if(m&&v!==m.t)m=null;if(!m){m={o:v,t:v}}
  var t=L==='en'?tr(m.o):m.o;if(t!==v)n.nodeValue=t;m.t=t;M.set(n,m)}
@@ -2816,7 +2842,7 @@ window.adsRelease=async function(ad,b){if(window.ROLE!=='owner')return;try{var o
  var now=Date.now(),k='ar'+now.toString(36),up={};up['wallets/'+sU+'/bal']=sb-c;up['wallets/'+bU+'/bal']=bb+c;
  up['ledger/'+sU+'/'+k+'o']={t:'tr_out',amt:-c,ts:now,note:'Owner — ለገዢ ተልኳል (#'+ad.slice(0,6)+')'};up['ledger/'+bU+'/'+k+'i']={t:'tr_in',amt:c,ts:now,note:'Owner — ከ Ad ሻጭ ተልኳል'};
  up['adOrders/'+ad+'/'+b+'/status']='released';up['adOrders/'+ad+'/'+b+'/releasedBy']='owner';up['adOrders/'+ad+'/'+b+'/releasedAt']=now;
- try{Object.assign(up,noteUp(bU,'✅ '+f2(c/100)+' USDT ወደ Wallet ገብቷል (ሻጩ ባለመላኩ በ Debo ድጋፍ ተልኳል)',null,'w'));Object.assign(up,noteUp(sU,'⚠️ '+f2(c/100)+' USDT ከ Wallet ተቀንሷል — የገዢው ደረሰኝ ደርሶ ባለመላኩ ትዕዛዙ በ Debo ድጋፍ ተጠናቋል',null,'w'))}catch(e){}
+ try{Object.assign(up,noteUp(bU,'✅ '+f2(c/100)+' USDT ወደ Wallet ገብቷል (ሻጩ ባለመላኩ በ Debo ድጋፍ ተልኳል)',null,'w','✅ '+f2(c/100)+' USDT was added to your Wallet (released by Debo support because the seller did not release it)'));Object.assign(up,noteUp(sU,'⚠️ '+f2(c/100)+' USDT ከ Wallet ተቀንሷል — የገዢው ደረሰኝ ደርሶ ባለመላኩ ትዕዛዙ በ Debo ድጋፍ ተጠናቋል',null,'w','⚠️ '+f2(c/100)+' USDT was taken from your Wallet — the buyer sent a receipt and you did not release, so Debo support completed the order'))}catch(e){}
  await rt('PATCH','',up,admToken);try{auditLog('Ad ትዕዛዝ በ Owner ተለቀቀ',ad+' · '+f2(c/100)+' USDT · '+sU+' → '+bU)}catch(e){}alert('✅ ተልኳል — ከሻጩ ተቀንሶ ወደ ገዢው Wallet ገብቷል');load()}catch(e){alert('አልተሳካም ('+(e.message||e)+')')}};
 function init(){var r=G('adsRef');if(!r||r.dataset.on)return;r.dataset.on=1;r.onclick=load;G('adsTS').onclick=function(){tab='sell';op=null;paint()};G('adsTB').onclick=function(){tab='buy';op=null;paint()};load()}
 setInterval(function(){if(!window.ROLE||typeof admToken==='undefined'||!admToken)return;init();if(Date.now()-ld>60000&&!busy)load()},2000)})();</script>
@@ -2828,14 +2854,14 @@ async function settle(ad,b,mode,by,setOrder){var e=await rt('GET','escrow/'+ad+'
  up['wallets/'+to+'/bal']=bal+c;up[p+'st']=mode==='release'?'released':'returned';up[p+'at']=now;up[p+'by']=by||'auto';
  up['ledger/'+to+'/'+k]={t:mode==='release'?'esc_in':'esc_back',amt:c,ts:now,note:mode==='release'?'ከ Escrow ተለቋል':'ከ Escrow ተመልሷል'};
  if(setOrder)up['adOrders/'+ad+'/'+b+'/status']=mode==='release'?'released':'cancelled';
- try{if(mode==='release'){Object.assign(up,noteUp(e.buyer,'✅ '+f2(c/100)+' USDT ከ Escrow ወደ Wallet ገብቷል',null,'w'));Object.assign(up,noteUp(e.seller,'✅ ትዕዛዙ ተጠናቋል — '+f2(c/100)+' USDT ለገዢ ተለቋል',null,'w'))}else{Object.assign(up,noteUp(e.seller,'↩ '+f2(c/100)+' USDT ከ Escrow ወደ Wallet ተመልሷል',null,'w'));Object.assign(up,noteUp(e.buyer,'ትዕዛዙ ተሰርዟል — USDT ለሻጩ ተመልሷል',null,'h'))}}catch(x){}
+ try{if(mode==='release'){Object.assign(up,noteUp(e.buyer,'✅ '+f2(c/100)+' USDT ከ Escrow ወደ Wallet ገብቷል',null,'w','✅ '+f2(c/100)+' USDT moved from escrow to your Wallet'));Object.assign(up,noteUp(e.seller,'✅ ትዕዛዙ ተጠናቋል — '+f2(c/100)+' USDT ለገዢ ተለቋል',null,'w','✅ Order completed — '+f2(c/100)+' USDT released to the buyer'))}else{Object.assign(up,noteUp(e.seller,'↩ '+f2(c/100)+' USDT ከ Escrow ወደ Wallet ተመልሷል',null,'w','↩ '+f2(c/100)+' USDT returned from escrow to your Wallet'));Object.assign(up,noteUp(e.buyer,'ትዕዛዙ ተሰርዟል — USDT ለሻጩ ተመልሷል',null,'h','Order cancelled — the USDT went back to the seller'))}}catch(x){}
  await rt('PATCH','',up,admToken);return true}
 window.escSettle=settle;
 async function lock(ad,b,o){var c=Math.round(+o.usdtC),sU=o.seller,w=(await rt('GET','wallets/'+sU,undefined,admToken))||{},sb=+w.bal||0,now=Date.now(),up={};
  if(!(c>0)||!sU||sU===b)return;
- if(sb<c){up['adOrders/'+ad+'/'+b+'/status']='rejected';up['adOrders/'+ad+'/'+b+'/why']='seller_balance';try{Object.assign(up,noteUp(b,'❌ ትዕዛዙ አልተሳካም — የሻጩ USDT በቂ አይደለም፤ ሌላ Ad ይምረጡ',null,'h'))}catch(x){}await rt('PATCH','',up,admToken);return}
+ if(sb<c){up['adOrders/'+ad+'/'+b+'/status']='rejected';up['adOrders/'+ad+'/'+b+'/why']='seller_balance';try{Object.assign(up,noteUp(b,'❌ ትዕዛዙ አልተሳካም — የሻጩ USDT በቂ አይደለም፤ ሌላ Ad ይምረጡ',null,'h','❌ Order failed — the seller does not have enough USDT; please choose another ad'))}catch(x){}await rt('PATCH','',up,admToken);return}
  up['wallets/'+sU+'/bal']=sb-c;up['escrow/'+ad+'/'+b]={st:'held',usdtC:c,seller:sU,buyer:b,ts:now};up['ledger/'+sU+'/'+key()]={t:'esc_hold',amt:-c,ts:now,note:'ለትዕዛዝ በ Escrow ተቆልፏል'};
- try{Object.assign(up,noteUp(b,'🔒 '+f2(c/100)+' USDT በ Escrow ተቆልፏል — አሁን ክፍያ መፈጸም ይችላሉ',null,'h'));Object.assign(up,noteUp(sU,'🔒 '+f2(c/100)+' USDT ለአዲስ ትዕዛዝ በ Escrow ተቆልፏል። ብሩ ሲደርስዎ «ልቀቅ» ይጫኑ',null,'h'))}catch(x){}
+ try{Object.assign(up,noteUp(b,'🔒 '+f2(c/100)+' USDT በ Escrow ተቆልፏል — አሁን ክፍያ መፈጸም ይችላሉ',null,'h','🔒 '+f2(c/100)+' USDT is locked in escrow — you can pay now'));Object.assign(up,noteUp(sU,'🔒 '+f2(c/100)+' USDT ለአዲስ ትዕዛዝ በ Escrow ተቆልፏል። ብሩ ሲደርስዎ «ልቀቅ» ይጫኑ',null,'h','🔒 '+f2(c/100)+' USDT is locked in escrow for a new order. Tap «Release» when you receive the money'))}catch(x){}
  await rt('PATCH','',up,admToken)}
 async function tick(){if(busy||window.ROLE!=='owner'||typeof admToken==='undefined'||!admToken)return;busy=true;
  try{var from=await rt('GET','settings/escrowFrom',undefined,admToken);if(!from){from=Date.now();await rt('PUT','settings/escrowFrom',from,admToken)}
@@ -2871,7 +2897,7 @@ async function handle(l){var key=l.transactionHash.slice(2)+'_'+parseInt(l.logIn
   up['wallets/'+cl.u+'/bal']=(+w.bal||0)+cents;up['ledger/'+cl.u+'/'+k]={t:'deposit',amt:cents,ts:now,note:'Auto · BEP-20'};
   up['depReq/'+cl.u+'/'+cl.r+'/st']='done';up['depReq/'+cl.u+'/'+cl.r+'/decidedAt']=now;up['depReq/'+cl.u+'/'+cl.r+'/tx']=l.transactionHash;up['depAmt/'+units]=null;
   up['depDone/'+key]={st:'done',u:cl.u,r:cl.r,amt:cents,units:units,from:from,tx:l.transactionHash,ts:now};
-  try{Object.assign(up,noteUp(cl.u,'✅ '+f2(cents/100)+' USDT ወደ Wallet ገብቷል (ራስ-ሰር ማስገባት)',null,'w'))}catch(e){}
+  try{Object.assign(up,noteUp(cl.u,'✅ '+f2(cents/100)+' USDT ወደ Wallet ገብቷል (ራስ-ሰር ማስገባት)',null,'w','✅ '+f2(cents/100)+' USDT was added to your Wallet (auto deposit)'))}catch(e){}
   await rt('PATCH','',up,admToken);ST.cr++;try{auditLog('ራስ-ሰር Deposit',cl.u+' · '+f2(cents/100)+' USDT · '+l.transactionHash)}catch(e){}
  }catch(e){try{await rt('DELETE','depDone/'+key,undefined,admToken)}catch(x){}throw e}}
 async function sweep(){try{var C=await rt('GET','depAmt',undefined,admToken)||{},now=Date.now(),up={};
@@ -3077,5 +3103,71 @@ setInterval(function(){try{if(typeof admToken==='undefined'||!admToken||window.R
  `;document.head.appendChild(css);
 })();
 </script>
+<script>/* ===== ደቦ 2027 — የሰርቨር ሁኔታ፣ የስልክ ኖቲፊኬሽን፣ የኦነር ባለ ሁለት ደረጃ ጥበቃ ===== */(function(){
+var OL=window.OL=function(a,e){try{return localStorage.getItem('ow_lang')==='en'?e:a}catch(x){return a}};
+var E2=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var AP=(typeof API!=='undefined'&&API)||'';
+async function call(path,body,method){var t=(typeof admToken!=='undefined')?admToken:null;var go=function(tk){return fetch(AP+path,{method:method||'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tk},body:method==='GET'?undefined:JSON.stringify(body||{})})};
+ var r=await go(t);if(r.status===401&&window.refreshAdminTok){var nt=await window.refreshAdminTok();if(nt)r=await go(nt)}var d=await r.json().catch(function(){return{}});d._s=r.status;return d}
+window.debCall=call;
+
+/* --- ኦነር ለደንበኛ ማሳወቂያ (notices) ሲጽፍ ወይም ቻት ሲመልስ → ስልኩ ላይ ኖቲፊኬሽን --- */
+var _ff=window.fetch;window.fetch=async function(u,o){var res=await _ff.apply(this,arguments);
+ try{if(res.ok&&typeof u==='string'&&typeof FB_URL!=='undefined'&&u.indexOf(FB_URL)===0&&o&&(o.method==='PATCH'||o.method==='PUT')&&typeof o.body==='string'){
+  var p=decodeURIComponent(u.slice(FB_URL.length+1).split('?')[0].replace(/\.json$/,'')),j=JSON.parse(o.body),items={};
+  if(o.method==='PATCH'&&p===''){var hasOrder=Object.keys(j).some(function(k){return /^(orders|sellOrders)\//.test(k)});
+   Object.keys(j).forEach(function(k){var m=/^notices\/([\w-]{6,64})\/[^/]+$/.exec(k),v=j[k];if(m&&v&&v.m&&!hasOrder)items[m[1]]={b:v.m};
+    var c=/^chatsT\/[^/]+\/([\w-]{6,64})\/[^/]+$/.exec(k);if(c&&v&&v.from==='admin'){var x=v.text||(v.img?'📷':v.aud?'🎤':'');items[c[1]]={b:'💬 ከደቦ ድጋፍ፦ '+x,en:'💬 Debo support: '+x}}})}
+  else{var m2=/^notices\/([\w-]{6,64})\/[^/]+$/.exec(p);if(m2&&j&&j.m)items[m2[1]]={b:j.m}}
+  Object.keys(items).forEach(function(uid){var it=items[uid];call('/api/push',{uid:uid,title:'ደቦ',body:String(it.b).slice(0,220),enTitle:'Debo',enBody:it.en?String(it.en).slice(0,220):undefined}).catch(function(){})})}}catch(e){}
+ return res};
+
+/* --- ባለ ሁለት ደረጃ ጥበቃ (2FA) መግቢያ በር --- */
+var gateShown=false;
+function gate(){if(gateShown)return;gateShown=true;var d=document.createElement('div');d.id='otpGate';
+ d.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(2,6,23,.97);display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,sans-serif';
+ d.innerHTML='<div style="max-width:360px;width:100%;background:#0f172a;border:1px solid #334155;border-radius:20px;padding:22px;color:#e2e8f0;text-align:center"><div style="font-size:40px">🔐</div><div style="font-weight:900;font-size:18px;margin:6px 0">'+OL('የኦነር ጥበቃ','Owner protection')+'</div><div style="font-size:13px;color:#94a3b8;margin-bottom:14px">'+OL('ለደህንነት ሲባል ወደ ቴሌግራምዎ የሚላከውን 6 አሃዝ ኮድ ያስገቡ።','For security, enter the 6-digit code sent to your Telegram.')+'</div><button id="otpSend" style="width:100%;padding:12px;border-radius:12px;border:0;background:#f5b301;color:#1a1100;font-weight:900;font-size:15px">📨 '+OL('ኮድ ወደ ቴሌግራም ላክ','Send code to Telegram')+'</button><input id="otpIn" inputmode="numeric" maxlength="6" placeholder="••••••" style="width:100%;margin-top:12px;padding:12px;border-radius:12px;border:1px solid #334155;background:#020617;color:#fff;font-size:22px;letter-spacing:8px;text-align:center;box-sizing:border-box"><button id="otpGo" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;border:0;background:#10b981;color:#02130c;font-weight:900;font-size:15px">✅ '+OL('አረጋግጥ','Verify')+'</button><div id="otpMsg" style="font-size:13px;margin-top:10px;min-height:18px"></div><button id="otpOut" style="margin-top:8px;background:none;border:0;color:#f87171;font-size:13px">'+OL('ውጣ','Log out')+'</button></div>';
+ document.body.appendChild(d);var msg=function(t,ok){var m=document.getElementById('otpMsg');m.textContent=t;m.style.color=ok?'#34d399':'#f87171'};
+ document.getElementById('otpSend').onclick=async function(){msg('⏳',true);var r=await call('/api/otp',{act:'send'});msg(r.ok?OL('✅ ኮዱ ተልኳል — ቴሌግራምዎን ይመልከቱ','✅ Code sent — check your Telegram'):r._s===429?OL('ትንሽ ቆይተው እንደገና ይሞክሩ','Please wait a moment and try again'):OL('አልተላከም — የቴሌግራም ቦቱ በሰርቨሩ ላይ አልተዘጋጀም','Not sent — the Telegram bot is not set up on the server'),!!r.ok)};
+ document.getElementById('otpGo').onclick=async function(){var c=(document.getElementById('otpIn').value||'').trim();if(!/^\d{6}$/.test(c))return msg(OL('6 አሃዝ ያስገቡ','Enter 6 digits'));var r=await call('/api/otp',{act:'verify',code:c});
+  if(r.ok){msg(OL('✅ ተረጋግጧል','✅ Verified'),true);setTimeout(function(){location.reload()},500)}else msg(r.error==='expired'?OL('ኮዱ ጊዜው አልፏል — አዲስ ይላኩ','The code expired — send a new one'):r.error==='tries'?OL('ብዙ ጊዜ ተሳስቷል — አዲስ ኮድ ይላኩ','Too many wrong tries — send a new code'):OL('ኮዱ ትክክል አይደለም','Wrong code'))};
+ document.getElementById('otpOut').onclick=function(){try{adminLogout(true)}catch(e){location.replace('/')}}}
+
+/* --- የሰርቨር ሁኔታ ካርድ --- */
+function card(h){return '<div class="bg-slate-950 border border-slate-800 rounded-xl p-3 mb-3">'+h+'</div>'}
+function bt(id,t,c){return '<button type="button" id="'+id+'" class="px-3 py-2 rounded-lg '+(c||'bg-amber-400 text-slate-950')+' font-black text-xs mr-2 mb-2">'+t+'</button>'}
+async function build(){if(window.ROLE!=='owner'||document.getElementById('secSrv'))return;var body=document.getElementById('adminBody');if(!body)return;
+ var sec=document.createElement('section');sec.id='secSrv';
+ sec.innerHTML='<details class="bg-slate-900 border border-slate-800 rounded-2xl p-3" open><summary class="text-xs font-bold text-slate-200 cursor-pointer" id="srvTtl"></summary><div class="mt-3 text-xs text-slate-300" id="srvBody">⏳</div></details>';
+ var a=document.getElementById('secTg')||document.getElementById('secStaff')||document.getElementById('secOps');if(a&&a.parentNode)a.parentNode.insertBefore(sec,a);else body.appendChild(sec);await paint()}
+async function paint(){var el=document.getElementById('srvBody');if(!el)return;var tt=document.getElementById('srvTtl');if(tt)tt.textContent='🛡 '+OL('ሰርቨር፣ ኖቲፊኬሽን እና ጥበቃ','Server, notifications and security');
+ var w=await call('/api/watch?test=1',null,'GET').catch(function(){return{}}),i=w.info||{},L=i.last||null,h='';
+ var ok=function(t){return '<div class="text-emerald-400">✅ '+t+'</div>'},bad=function(t){return '<div class="text-rose-400 font-bold">❌ '+t+'</div>'},tip=function(t){return '<div class="text-amber-300">👉 '+t+'</div>'};
+ var CRON='<span class="font-mono select-all text-sky-300">https://debohub.com/api/watch?run=1</span>',s='';
+ if(w._s===404)s+=bad(OL('አዲሶቹ የሰርቨር ፋይሎች አልተጫኑም (api/watch.js)','The new server files are not uploaded (api/watch.js)'));
+ else{s+=i.sa?ok(OL('FIREBASE_SA ተዘጋጅቷል','FIREBASE_SA is set')):bad(OL('Vercel ውስጥ FIREBASE_SA የለም','FIREBASE_SA is missing in Vercel'))+(i.sa?'':tip(OL('Firebase → ⚙️ Project settings → Service accounts → Generate new private key → የወረደውን ፋይል ሙሉ ይዘት Vercel → Settings → Environment Variables → FIREBASE_SA ብለው ይለጥፉ → Redeploy።','Firebase → ⚙️ Project settings → Service accounts → Generate new private key → paste the whole downloaded file into Vercel → Settings → Environment Variables as FIREBASE_SA → Redeploy.')));
+  s+=i.tg?ok(OL('TG_TOKEN ተዘጋጅቷል','TG_TOKEN is set')):bad(OL('Vercel ውስጥ TG_TOKEN የለም','TG_TOKEN is missing in Vercel'));
+  s+=i.chain==='ok'?ok(OL('ብሎክቼይን ይገናኛል','Blockchain connected')+' (Block '+(i.block||'')+')'):bad(OL('ብሎክቼይን አልተገናኘም','Blockchain not connected')+': '+E2(i.chain));
+  if(L&&L.ts){var ago=Math.round((Date.now()-L.ts)/60000);s+=(ago<=15?ok:bad)(OL('ጠባቂው የሰራው ከ '+ago+' ደቂቃ በፊት · በመጨረሻው ፍተሻ የገቡ ራስ-ሰር Deposit፦ ','The watcher last ran '+ago+' min ago · auto deposits in the last run: ')+(L.credited||0)+(L.errors&&L.errors.length?' · '+OL('ስህተት','error')+': '+E2(L.errors[0]):''));if(ago>15)s+=tip(OL('cron-job.org ላይ በየ5 ደቂቃ እንዲጠራ ያዘጋጁ፦ ','Set it on cron-job.org to run every 5 minutes: ')+CRON)}
+  else s+=bad(OL('ጠባቂው (cron) ገና አልሰራም','The watcher (cron) has not run yet'))+tip(OL('cron-job.org → Create cronjob → URL፦ ','cron-job.org → Create cronjob → URL: ')+CRON+OL(' → Every 5 minutes → Create። ይህ ራስ-ሰር Deposit፣ የትዕዛዝ ማሳወቂያ እና የዕለት ባላንስ ቅጂን Owner Panel ክፍት ባይሆንም ያሰራል።',' → Every 5 minutes → Create. This runs auto deposits, order alerts and the daily balance backup even when the Owner Panel is closed.'))}
+ h+=card('<div class="font-bold text-white mb-2">⚙️ '+OL('የሰርቨር ሁኔታ','Server status')+'</div>'+s+'<div class="mt-2">'+bt('srvRe','🔄 '+OL('እንደገና ፈትሽ','Check again'),'bg-slate-700 text-white')+'</div>');
+ var perm=('Notification' in window)?Notification.permission:'none';
+ h+=card('<div class="font-bold text-white mb-1">🔔 '+OL('በዚህ ስልክ ኖቲፊኬሽን','Notifications on this phone')+'</div><div class="text-slate-400 mb-2">'+OL('አዲስ ግዢ፣ ሽያጭ፣ ማውጣት፣ KYC ወይም ቅሬታ ሲመጣ ስልክዎ ላይ ይደርስዎታል። ','Get an alert on your phone for every new buy, sell, withdrawal, KYC or complaint. ')+(perm==='granted'?'<b class="text-emerald-400">'+OL('ተፈቅዷል','Allowed')+'</b>':perm==='denied'?'<b class="text-rose-400">'+OL('ታግዷል — በብራውዘሩ ቅንብር ይፍቀዱ','Blocked — allow it in your browser settings')+'</b>':'')+'</div>'+bt('srvPush','🔔 '+OL('አብራ','Turn on'))+bt('srvPushT','📨 '+OL('ሙከራ','Test'),'bg-sky-500/20 text-sky-300'));
+ var o=window.OTP||await call('/api/otp',{act:'status'}).catch(function(){return{}});window.OTP=o;
+ h+=card('<div class="font-bold text-white mb-1">🔐 '+OL('የኦነር ባለ ሁለት ደረጃ ጥበቃ','Owner two-step protection')+'</div><div class="text-slate-400 mb-2">'+OL('ሲበራ ኦነር ፓነል ለመግባት ከፓስወርድ በተጨማሪ ቴሌግራም ላይ የሚላክ ኮድ ያስፈልጋል — ፓስወርድዎ ቢሰረቅ እንኳ ማንም ገንዘብ መንካት አይችልም። ሁኔታ፦ ','When on, entering the Owner Panel needs a code sent to Telegram as well as the password — even with a stolen password nobody can touch the money. Status: ')+(o.on?'<b class="text-emerald-400">'+OL('በርቷል','On')+'</b>':'<b class="text-amber-300">'+OL('ጠፍቷል','Off')+'</b>')+'</div>'+(o._s===500?bad(OL('መጀመሪያ FIREBASE_SA ያስፈልጋል','FIREBASE_SA is needed first')):bt('otpTgl',o.on?'⏸ '+OL('አጥፋ','Turn off'):'🔐 '+OL('አብራ','Turn on'),o.on?'bg-slate-700 text-white':'bg-emerald-500 text-slate-950'))+'<div id="otpBox"></div>');
+ el.innerHTML=h;
+ document.getElementById('srvRe').onclick=paint;
+ document.getElementById('srvPush').onclick=async function(){try{var r=window.debPush&&await window.debPush();alert(r?OL('✅ በዚህ ስልክ ኖቲፊኬሽን በርቷል','✅ Notifications are on for this phone'):OL('አልበራም — ብራውዘሩ ፈቃድ አልሰጠም ወይም FIREBASE_SA የለም','Not turned on — the browser did not allow it, or FIREBASE_SA is missing'))}catch(e){alert(OL('አልበራም','Not turned on')+': '+e.message)}paint()};
+ document.getElementById('srvPushT').onclick=async function(){var r=await call('/api/push',{test:1});alert(r.ok?OL('✅ ተልኳል — ስልክዎን ይመልከቱ','✅ Sent — check your phone'):OL('አልደረሰም — መጀመሪያ «🔔 አብራ» ይጫኑ','Not delivered — tap «🔔 Turn on» first'))};
+ var tg=document.getElementById('otpTgl');if(tg)tg.onclick=async function(){var want=!o.on,box=document.getElementById('otpBox');
+  var r=await call('/api/otp',{act:'send'});if(!r.ok){alert(OL('ኮዱ አልተላከም — መጀመሪያ የቴሌግራም ማሳወቂያው እንዲሰራ ያድርጉ (Telegram ክፍል → «🧪 የሰርቨር ፍተሻ»)።','The code was not sent — first make Telegram alerts work (Telegram section → «🧪 Server check»).'));return}
+  box.innerHTML='<div class="mt-2 text-slate-300">'+OL('ቴሌግራም ላይ የደረሰዎትን ኮድ ያስገቡ፦','Enter the code you received on Telegram:')+'</div><input id="otpIn2" inputmode="numeric" maxlength="6" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-lg text-white font-mono tracking-widest my-2" />'+bt('otpOk','✅ '+OL('አረጋግጥ','Verify'),'bg-emerald-500 text-slate-950');
+  document.getElementById('otpOk').onclick=async function(){var c=(document.getElementById('otpIn2').value||'').trim();var v=await call('/api/otp',{act:'verify',code:c,enable:want});if(v.ok){alert(want?OL('🔐 ጥበቃው በርቷል። ከአሁን ጀምሮ በየ12 ሰዓቱ ኮድ ይጠየቃሉ።','🔐 Protection is on. From now on a code is asked every 12 hours.'):OL('ጥበቃው ጠፍቷል','Protection is off'));window.OTP=null;paint()}else alert(OL('ኮዱ ትክክል አይደለም ወይም ጊዜው አልፏል','The code is wrong or expired'))}}}
+function lbl(){var a=document.getElementById('cusLnk');if(a)a.textContent=OL('የደንበኛ ገጽ','Customer page')}lbl();
+['owAm','owEn'].forEach(function(id){var b=document.getElementById(id);if(b)b.addEventListener('click',function(){setTimeout(function(){lbl();paint();try{if(window.tgInit)window.tgInit()}catch(e){}},50)})});
+var prev=window.renderAdmin;window.renderAdmin=async function(){try{if(typeof admToken!=='undefined'&&admToken&&!gateShown){var st=await call('/api/otp',{act:'status'});if(st&&st.ok){window.OTP=st;if(st.on&&!st.valid){gate();return}}}}catch(e){}var r=await prev.apply(this,arguments);try{if(window.ROLE==='owner')build()}catch(e){}return r};
+})();</script>
+
+
 </body>
 </html>

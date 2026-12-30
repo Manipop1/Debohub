@@ -6,6 +6,10 @@
 - `api/tg.js` — ከተጠቃሚ ወደ ኦነር የቴሌግራም ማሳወቂያ (ትዕዛዝ፣ ደረሰኝ፣ ቻት)
 - `api/notify.js` — አድሚን ሲመልስ ለተጠቃሚው በቴሌግራም ይደርሰዋል
 - `api/ai.js` — የ AI ረዳት (Gemini) በሰርቨር በኩል
+- `api/watch.js` — ጠባቂ፦ ራስ-ሰር BEP-20 Deposit፣ ለኦነር የትዕዛዝ ማሳወቂያ፣ የዕለት ባላንስ ቅጂ (በ cron በየ5 ደቂቃ)
+- `api/push.js` — የስልክ ኖቲፊኬሽን (Web Push)
+- `api/otp.js` — የኦነር ባለ ሁለት ደረጃ ጥበቃ (የቴሌግራም ኮድ)
+- `favicon*.png`, `favicon.ico`, `og-image.jpg`, `robots.txt`, `sitemap.xml` — ጉግል ሎጎውን እንዲያሳይ
 - `sw.js` — መተግበሪያ ሆኖ እንዲጫን
 - `vercel.json` — የደህንነት ሄደሮች
 
@@ -50,3 +54,8 @@
 2. ረዳቱ በ owner.html ይገባል፤ የሚያየው፦ ግዢ፣ ሽያጭ፣ KYC፣ ቻት፣ ተጠቃሚዎች፣ የወጪ ጥያቄዎች።
 3. ረዳቱ የWallet ግዢ እና ወጪ ሲያጸድቅ ገንዘቡን **ሰርቨሩ** (`api/approve.js`) ያንቀሳቅሳል፤ ረዳቱ ባላንስ በእጁ መቀየር አይችልም።
 4. ለዚህ `FIREBASE_SA` ያስፈልጋል፦ Firebase Console → ⚙️ Project settings → **Service accounts** → **Generate new private key** → የወረደውን JSON ሙሉ ይዘት ኮፒ አድርገው Vercel env ውስጥ `FIREBASE_SA` ብለው ይለጥፉ። ይህ ፋይል በጣም ሚስጥር ነው — ለማንም አይስጡ፣ GitHub ላይ አይጫኑ።
+
+## 7. ጠባቂ (cron) — ግዴታ
+cron-job.org → **Create cronjob** → URL፦ `https://debohub.com/api/watch?run=1` → **Every 5 minutes** → Create።
+ይህ Owner Panel ክፍት ባይሆንም ራስ-ሰር Deposit ያስገባል፣ አዲስ ትዕዛዝ ሲኖር በቴሌግራምና በስልክ ያሳውቃል፣ በየቀኑ የባላንስ ቅጂ ይልካል።
+`FIREBASE_SA` እና `TG_TOKEN` Vercel ውስጥ መኖር አለባቸው። ሁኔታውን Owner Panel → «ሰርቨር እና ጥበቃ» ላይ ይመልከቱ።
