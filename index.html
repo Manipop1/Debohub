@@ -4299,12 +4299,15 @@ window.hubLogo=function(){try{const im=document.querySelector('img.hub-logo[data
  window.tguClose=function(){const ov=g('tguOv');if(ov)ov.style.display='none';if(watch){clearInterval(watch);watch=null}};
  window.tguConnect=async function(){
   const u=me(),b=bot();if(!u||!b||busy)return;busy=true;const m=g('tguMsg');
-  try{const t=await tok();const code=(Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-6)+Math.random().toString(36).slice(2,5)).replace(/[^a-z0-9]/g,'').slice(0,18);
-   await rt('PUT','tgLink/'+code,{uid:u.uid,name:(typeof account!=='undefined'&&account&&account.name)||'',lang:en()?'en':'am',ts:Date.now()},t);
-   window.open('https://t.me/'+b+'?start='+code,'_blank');
+  const tw=window.open('about:blank','_blank');let why='';
+  try{const nm=(typeof account!=='undefined'&&account&&account.name)||'';let code='';
+   try{const s=await window.uapi({act:'mklink',name:nm});if(s&&s.ok)code=s.code;else why=(s&&(s.error||s._s))||''}catch(e){why='net'}
+   if(!code){const t=await tok();code=(Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-6)+Math.random().toString(36).slice(2,5)).replace(/[^a-z0-9]/g,'').slice(0,18);
+    try{await rt('PUT','tgLink/'+code,{uid:u.uid,name:nm,lang:en()?'en':'am',ts:Date.now()},t)}catch(e){why=why+'/'+(e&&e.message||'?');throw e}}
+   const url='https://t.me/'+b+'?start='+code;if(tw&&!tw.closed)tw.location.href=url;else window.open(url,'_blank');
    if(m)m.textContent=tr('⏳ ቦቱ ላይ START ይጫኑ… (እዚህ ሲገናኝ ይታያል)','⏳ Press START in the bot… (it will show here)');
    let n=0;if(watch)clearInterval(watch);watch=setInterval(async()=>{n++;try{await window.uapi({act:'link'})}catch(e){}await status();if(window._tgConn||n>80){clearInterval(watch);watch=null;if(window._tgConn)paintOv();else if(m)m.textContent=tr('አልተገናኘም — ቦቱ ላይ START መጫንዎን ያረጋግጡና እንደገና ይሞክሩ።','Not connected — make sure you pressed START in the bot, then try again.')}},3000)}
-  catch(e){if(m)m.textContent=tr('ማገናኘት አልተቻለም — እንደገና ይሞክሩ','Could not start — try again')}
+  catch(e){try{if(tw)tw.close()}catch(_){}if(m)m.textContent=(why.indexOf('locked')>=0?tr('መጀመሪያ በቴሌግራም ኮድ ይግቡ።','Log in with your Telegram code first.'):tr('ማገናኘት አልተቻለም — እንደገና ይሞክሩ','Could not connect — try again'))+(why?' ('+why+')':'')}
   busy=false};
  window.tguDisc=async function(){const u=me();if(!u)return;if(!confirm(tr('የ Telegram ማሳወቂያን ማቋረጥ ይፈልጋሉ?','Disconnect Telegram notifications?')))return;try{await rt('DELETE','tgUsers/'+u.uid,undefined,await tok());window._tgConn=false;window._tgUser='';window._tgName='';paintRow();paintOv()}catch(e){const c=String(e&&e.message||'?');alert(tr('ማቋረጥ አልተቻለም','Could not disconnect')+' ('+c+')'+((c==='401'||c==='403')?'\n'+tr('Firebase Rules ን ያዘምኑ (tgUsers)','Update Firebase Rules (tgUsers)'):''))}};
  window.tguPref=async function(k){const u=me();if(!u)return;const p=Object.assign({orders:true,pay:true,wallet:true,chat:true},window._tgPrefs||{}),nv=!p[k];p[k]=nv;window._tgPrefs=p;paintOv();try{await rt('PATCH','tgUsers/'+u.uid+'/prefs',{[k]:nv},await tok())}catch(e){window._tgPrefs[k]=!nv;paintOv();alert(tr('መቀየር አልተቻለም','Could not save')+' ('+(e&&e.message||'?')+')')}};
