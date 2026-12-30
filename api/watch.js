@@ -216,7 +216,11 @@ module.exports = async (req, res) => {
     if (info.sa) {
       try { info.last = await F.db("GET", "sys/watchLast"); info.db = true; } catch (e) { info.dbError = e.message; }
     }
-    try { info.block = parseInt(await rpc("eth_blockNumber", []), 16); info.chain = "ok"; } catch (e) { info.chain = e.message; }
+    DL = 0; // ያለፈው ፍተሻ የጊዜ ገደብ እዚህ እንዳይቆጠር
+    try { // ሁሉንም RPC በአንድ ጊዜ ይሞክራል — የመጀመሪያው የመለሰው ያሸንፋል
+      const b = await Promise.any(RPC.map(u => call1(u, "eth_blockNumber", [], 7000)));
+      info.block = parseInt(b, 16); info.chain = "ok";
+    } catch (e) { info.chain = (e && e.errors && e.errors[0] && e.errors[0].message) || e.message; }
     return res.status(200).json({ ok: info.sa && info.db, info });
   }
   if (!q.run) return res.status(400).json({ ok: false });

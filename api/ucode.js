@@ -88,6 +88,17 @@ async function handler(req, res) {
     const tok = await botToken();
     if (!tok) return res.status(200).json({ ok: false, error: "nobot" });
 
+    if (b.act === "mklink") { // ማገናኛ ኮዱን ሰርቨሩ ራሱ ይፈጥራል (በገጹ Rules ላይ አይመሰረትም)
+      if (L.limited("um:" + uid, 10, 10 * 60e3)) return res.status(429).json({ ok: false, error: "wait" });
+      const v = await F.db("GET", "tgVer/" + uid).catch(() => null);
+      if (v && v.lock) { // ጥበቃ ያለው አካውንት — ቴሌግራሙን መቀየር የሚችለው በተረጋገጠ ክፍለ-ጊዜ ብቻ
+        let tg = 0; try { tg = +JSON.parse(Buffer.from(L.bearer(req).split(".")[1], "base64url").toString()).tgok || 0; } catch (e) {}
+        if (!(tg > now)) return res.status(403).json({ ok: false, error: "locked" });
+      }
+      const code = crypto.randomBytes(9).toString("hex");
+      await F.db("PUT", "tgLink/" + code, { uid, name: String(b.name || "").slice(0, 60), lang, ts: now });
+      return res.status(200).json({ ok: true, code });
+    }
     if (b.act === "link") {
       if (L.limited("ul:" + uid, 30, 60e3)) return res.status(429).json({ ok: false });
       const n = await processLinks(tok);
