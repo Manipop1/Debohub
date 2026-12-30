@@ -1643,7 +1643,8 @@ function _setAU0(d,x){AU=Object.assign({},AU&&AU.uid===d.localId?AU:{},{uid:d.lo
  let busy=false;
  window.ownerRoute=async function(){
   if(busy||!AU||!AU.uid||!/^https?:$/.test(location.protocol))return;
-  try{if(sessionStorage.getItem('debo_uview')==='1')return}catch(e){}
+  let uview=false;try{uview=sessionStorage.getItem('debo_uview')==='1'}catch(e){}
+  if(uview&&document.getElementById('ownBtn'))return;
   busy=true;
   try{const t=await tok();if(!t)return;
    const get=p=>fetch(FB_URL+'/'+p+'.json?auth='+t).then(r=>r.ok?r.json():null).catch(()=>null);
@@ -1651,6 +1652,7 @@ function _setAU0(d,x){AU=Object.assign({},AU&&AU.uid===d.localId?AU:{},{uid:d.lo
    if(!go){const s=await get('staff/'+AU.uid);go=!!(s&&s.active!==false&&(s.role==='owner'||s.role==='host'))}
    if(!go)return;
    try{sessionStorage.setItem('adm_token',t);if(AU.refresh)sessionStorage.setItem('adm_refresh',AU.refresh)}catch(e){}
+   if(uview){if(!document.getElementById('ownBtn')){const en=typeof LANG!=='undefined'&&LANG==='en',b=document.createElement('a');b.id='ownBtn';b.href='/owner';b.className='hdr-btn own-btn';b.setAttribute('aria-label','Owner Panel');b.title=en?'Owner Panel':'ወደ Owner ገጽ';b.innerHTML='<span aria-hidden="true">👑</span><em>Owner</em>';const th=document.getElementById('themeBtn');if(th&&th.parentNode)th.parentNode.insertBefore(b,th);else document.body.appendChild(b)}return}
    try{document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;inset:0;z-index:99999;background:#0b1220;color:#fff;display:flex;align-items:center;justify-content:center;font:700 16px system-ui">👑 '+((typeof LANG!=='undefined'&&LANG==='en')?'Opening the Owner Panel…':'Owner Panel እየተከፈተ ነው…')+'</div>')}catch(e){}
    location.replace('/owner');
   }finally{busy=false}};
@@ -5969,6 +5971,12 @@ body.sp-open{overflow:hidden}
 .pr-top small{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:4px 10px;border-radius:99px;background:rgba(46,189,133,.14);color:#2ebd85!important;font-weight:700;font-size:12.5px!important}
 .pr-top small::before{content:"";width:7px;height:7px;border-radius:50%;background:#2ebd85}
 html.light .pr-top{background:linear-gradient(135deg,#fff7d6,#e9f8f1 55%,#eaf0ff);border-color:#f3d77a}
+
+/* Owner ወደ ኦነር ገጽ መመለሻ ቁልፍ (የደንበኛ ገጽ ሲታይ) */
+html body .own-btn{display:inline-flex!important;align-items:center;justify-content:center;gap:4px;background:linear-gradient(135deg,#FFD84D,#F5B301)!important;color:#1A1100!important;border:0!important;font-weight:900;text-decoration:none;box-shadow:0 6px 16px -6px rgba(245,179,1,.7)}
+html body .own-btn em{font-style:normal;font-size:12px;display:none}
+@media(min-width:640px){html body .own-btn{width:auto!important;padding:0 12px!important}html body .own-btn em{display:inline}}
+@media(max-width:639px){html body header:has(#ownBtn) #themeBtn{display:none!important}}
 html body #profArea{display:none!important}
 .pr-ir>span{color:var(--mut);font-size:15px}
 .pr-ir>b{text-align:right;font-size:16px;font-weight:800;color:var(--tx)}
