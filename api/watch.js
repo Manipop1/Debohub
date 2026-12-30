@@ -90,7 +90,7 @@ async function handlePersonal(l, out, to) {
   if (await F.db("GET", "depDone/" + key).catch(() => null)) return;
   const pa = PA[to]; if (!pa || !pa.u) return;
   const val = BigInt(l.data), from = "0x" + String(l.topics[1]).slice(26), cents = Number(val / 10000000000000000n);
-  const cfg = (await F.db("GET", "settings").catch(() => null)) || {}, min = Math.round(Math.max(0.5, parseFloat(cfg.minDep) || 1) * 100);
+  const cfg = (await F.db("GET", "settings").catch(() => null)) || {}, min = 10; // የግል አድራሻ፦ ከ0.10 USDT በላይ ማንኛውም መጠን ይገባል
   if (cents < min || cents > 1e10) { await F.claimOnce("depDone/" + key, { st: "unmatched", why: "small", cents, u: pa.u, to, from, tx: l.transactionHash, ts: now }); out.unmatched++; return; }
   if (!(await F.claimOnce("depDone/" + key, { st: "busy", ts: now }))) return;
   try {
@@ -261,6 +261,36 @@ module.exports = async (req, res) => {
       info.block = parseInt(b, 16); info.chain = "ok";
     } catch (e) { info.chain = (e && e.errors && e.errors[0] && e.errors[0].message) || e.message; }
     return res.status(200).json({ ok: info.sa && info.db, info });
+  }
+  // ---- ባለቤቱ አንድን TxID በእጅ እንዲያስኬድ (ጠባቂው ካመለጠው) ----
+  if (q.tx) {
+    const idToken = L.bearer(req), user = await L.verifyUser(idToken);
+    if (!user || !(await L.isAdmin(user.localId, idToken))) return res.status(403).json({ ok: false });
+    const h = String(q.tx).trim().toLowerCase();
+    if (!/^0x[0-9a-f]{64}$/.test(h)) return res.status(200).json({ ok: false, why: "badtx" });
+    DL = 0;
+    let rc = null;
+    try { rc = await Promise.any(RPC.map(u => call1(u, "eth_getTransactionReceipt", [h], 8000).then(r => r || Promise.reject(new Error("null"))))); } catch (e) {}
+    if (!rc) return res.status(200).json({ ok: false, why: "notfound" });
+    if (rc.status !== "0x1") return res.status(200).json({ ok: false, why: "failed" });
+    PA = (await F.db("GET", "depAddrIdx").catch(() => null)) || {};
+    const A = await depAddr(), out = { credited: 0, unmatched: 0, errors: [] }, items = [];
+    for (const l of rc.logs || []) {
+      if (String(l.address).toLowerCase() !== USDT.toLowerCase() || String(l.topics[0]).toLowerCase() !== TOPIC.toLowerCase()) continue;
+      const to = "0x" + String(l.topics[2] || "").slice(26).toLowerCase(), key = l.transactionHash.slice(2) + "_" + parseInt(l.logIndex, 16);
+      const amt = Number(BigInt(l.data) / 10000000000000000n) / 100, it = { to, amt, personal: !!PA[to], main: to === A.toLowerCase() };
+      const prev = await F.db("GET", "depDone/" + key).catch(() => null);
+      it.before = prev ? prev.st + (prev.why ? ":" + prev.why : "") : "";
+      if (prev && prev.st === "done") { it.result = "already"; items.push(it); continue; }
+      if (!it.personal && !it.main) { it.result = "notours"; items.push(it); continue; }
+      if (prev && prev.st === "unmatched") await F.db("DELETE", "depDone/" + key).catch(() => {});
+      const c0 = out.credited;
+      try { await handleLog(l, out); } catch (e) { it.error = e.message; }
+      it.result = out.credited > c0 ? "credited" : (it.error ? "error" : "unmatched");
+      if (it.result === "unmatched") { const d = await F.db("GET", "depDone/" + key).catch(() => null); it.why = d && d.why; }
+      items.push(it);
+    }
+    return res.status(200).json({ ok: true, items });
   }
   if (!q.run) return res.status(400).json({ ok: false });
   if (process.env.CRON_SECRET && q.key !== process.env.CRON_SECRET) return res.status(403).json({ ok: false });
