@@ -693,7 +693,8 @@ window.cdText=function(ts,adm){var left=window.CD_MS-(Date.now()-(+ts||0)),f=fun
 window.cdBadge=function(ts,adm){var r=window.cdText(ts,adm);return '<span class="cdb" data-cd="'+(+ts||0)+'"'+(adm?' data-adm="1"':'')+' style="display:inline-block;margin-left:6px;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;color:'+r[1]+'">'+r[0]+'</span>'};
 setInterval(function(){document.querySelectorAll('[data-cd]').forEach(function(el){var ts=+el.dataset.cd;if(!ts)return;var r=window.cdText(ts,!!el.dataset.adm);el.textContent=r[0];el.style.color=r[1]})},1000);
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet"></head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style id="qrfix">#wQr{width:196px;height:196px;overflow:hidden;position:relative}#wQr>*{display:none!important}#wQr>:first-child{display:block!important;width:196px!important;height:196px!important}</style>
+</head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-amber-400 selection:text-slate-950">
 <noscript><h1>Debo Exchange (ደቦ) – Buy &amp; Sell USDT with Ethiopian Birr</h1><p>Ethiopia's P2P crypto exchange: buy and sell USDT with ETB via telebirr and CBE. Please enable JavaScript to use Debo Exchange.</p></noscript>
 <script>try{if(!(localStorage.getItem("debo_account")&&localStorage.getItem("debo_auth")))document.body.classList.add("gl")}catch(e){document.body.classList.add("gl")}</script>
@@ -2334,21 +2335,34 @@ async function cbAI(q){
   return txt;
  }finally{clearTimeout(to)}}
 async function cbToAdmin(q){
- if(!(AU&&account))return '🙋 ይህ ጥያቄ ከተዘጋጁት ውጪ ነው። ለአድሚን በውስጥ ለመላክ መጀመሪያ **ይግቡ**፤ ከዚያ ጥያቄዎን እንደገና ይጻፉ።'+CB_HELP;
+ if(!(AU&&account))return B('🙋 ለአድሚን ለመላክ መጀመሪያ **ይግቡ**፤ ከዚያ ጥያቄዎን እንደገና ይጻፉ።','🙋 To send this to the admin, please **log in** first, then write your question again.')+CB_HELP;
  try{
   await chatPost(AU.uid,'user','🤖 ከረዳት (ቦት) የተላለፈ ጥያቄ፦\n'+q,null,await tok(),{name:account.name,phone:account.phone});
   try{tgText('💬 መልዕክት ከ '+account.name+' ('+account.phone+') [ከቦት]:\n'+q)}catch(e){}
   
-  return '✅ ጥያቄዎ ለአድሚን በውስጥ ተልኳል። ምላሹ በ **ቻት** ትር ውስጥ ይደርስዎታል።';
+  return B('✅ ጥያቄዎ ለአድሚን ተልኳል። ምላሹ በ **ቻት** ትር ውስጥ ይደርስዎታል።','✅ Your question was sent to the admin. The reply will arrive in the **Chat** tab.');
  }catch(e){return cbFallback()}
 }
 async function cbSend(){if(cbBusy)return;const inp=document.getElementById('cbIn'),q=inp.value.trim();if(!q)return;inp.value='';cbAdd('me',q);
  document.getElementById('cbChips').classList.add('one');
  cbBusy=true;const t=cbAdd('bot','');t.innerHTML='<span class="cb-dots"><span></span><span></span><span></span></span>';
- let reply=null;try{reply=cbReply(q)}catch(e){reply=null}
- if(reply){await new Promise(r=>setTimeout(r,300))}
- else{reply=await cbToAdmin(q)}
- t.innerHTML=cbHtml(reply);cbBusy=false;const m=document.getElementById('cbMsgs');m.scrollTop=m.scrollHeight}
+ const chip=CB_T.some(x=>x.chip&&cbNorm(x.chip)===cbNorm(q));let reply=null,ai=null;
+ if(chip){try{reply=cbReply(q)}catch(e){reply=null}await new Promise(r=>setTimeout(r,300))}
+ if(!reply){ai=await cbAI2(q);if(ai&&ai.text)reply=ai.text}
+ if(!reply){try{reply=cbReply(q)}catch(e){reply=null}}
+ if(!reply){reply=await cbToAdmin(q)}
+ t.innerHTML=cbHtml(reply);
+ if(ai&&ai.admin){const bx=document.createElement('div');bx.style.cssText='margin-top:8px';const bt=document.createElement('button');bt.type='button';bt.className='cb-chip';bt.textContent=B('🙋 ለአድሚን ላክ','🙋 Send to admin');bt.onclick=async()=>{bt.disabled=true;bt.textContent='⏳';const r=await cbToAdmin(q);bx.innerHTML=cbHtml(r)};bx.appendChild(bt);t.appendChild(bx)}
+ cbBusy=false;const m=document.getElementById('cbMsgs');m.scrollTop=m.scrollHeight}
+/* AI ረዳት (በሰርቨሩ) — የደንበኛውን አካውንት ሁኔታ አውቆ ይመልሳል */
+var cbH2=[];
+async function cbAI2(q){cbH2.push({role:'user',parts:[{text:q}]});cbH2=cbH2.slice(-10);
+ const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),25000);
+ try{const h={'Content-Type':'application/json'};try{if(typeof AU!=='undefined'&&AU){const tk=await tok();if(tk)h.Authorization='Bearer '+tk}}catch(e){}
+  const r=await fetch((typeof API!=='undefined'&&API||'')+'/api/ai',{method:'POST',signal:ctl.signal,headers:h,body:JSON.stringify({lang:(typeof LANG!=='undefined'&&LANG==='en')?'en':'am',contents:cbH2})});
+  const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok||!d.text){cbH2.pop();return null}
+  cbH2.push({role:'model',parts:[{text:d.text}]});cbH2=cbH2.slice(-10);return d}
+ catch(e){cbH2.pop();return null}finally{clearTimeout(to)}}
 </script>
 
 <script>(function(){try{if(OTP_API){var t=document.querySelector('.trust');if(t){var d=document.createElement('div');d.innerHTML='<i class="fa-solid fa-mobile-screen-button"></i>ስልክ ቁጥር በ SMS ኮድ ይረጋገጣል';t.appendChild(d)}}}catch(e){}})();</script>
@@ -3365,7 +3379,7 @@ return '<div class="rounded-3xl border border-slate-800 bg-slate-900 p-5"><div c
   +W.hist.slice(0,W.all?30:5).map(e=>{const x=TL[e.t]||['d',e.t,e.t],up=e.amt<0;return '<div class="flex items-center gap-3 py-3 border-b border-slate-800"><span class="w-12 h-12 rounded-full flex items-center justify-center '+(up?'bg-rose-500/15 text-rose-400':'bg-emerald-500/15 text-emerald-400')+'"><i class="fa-solid '+(up?'fa-arrow-up':'fa-arrow-down')+'"></i></span><div class="flex-1 min-w-0"><div class="text-base font-bold text-white truncate">'+L(x[1],x[2])+'</div><div class="text-xs text-slate-500">'+ago(e.ts)+(e.note?' · '+esc(e.note):'')+'</div></div><div class="font-mono text-base '+(up?'text-rose-400':'text-emerald-400')+'">'+(up?'':'+')+(hide()?'••••':c2(e.amt))+' USDT</div></div>'}).join('');
   el.innerHTML=rows||'<div class="text-sm text-slate-500 py-6 text-center">'+L('ገና እንቅስቃሴ የለም','No activity yet')+'</div>'}
  async function hist(){if(!AU)return;try{const t=await tok(),[l,r]=await Promise.all([rt('GET','ledger/'+AU.uid,undefined,t,'orderBy=%22ts%22&limitToLast=30').catch(()=>null),rt('GET','walletReq/'+AU.uid,undefined,t).catch(()=>null)]);W.hist=Object.values(l||{}).sort((a,b)=>b.ts-a.ts);W.pend=Object.values(r||{}).filter(q=>q.status==='pending');paintAct();trSync()}catch(e){}}
- function qr(t){const el=g('wQr');if(!el)return;el.innerHTML='';const mk=()=>{try{new QRCode(el,{text:t,width:196,height:196,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(e){}};if(window.QRCode)mk();else{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';sc.onload=mk;document.head.appendChild(sc)}}
+ function qr(t){const el=g('wQr');if(!el)return;el.innerHTML='';window._qrT=t;const mk=()=>{const el=g('wQr');if(!el)return;el.innerHTML='';try{new QRCode(el,{text:window._qrT||t,width:196,height:196,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(e){}};if(window.QRCode)mk();else if(window._qrL)window._qrL.push(mk);else{window._qrL=[mk];const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';sc.onload=()=>{const l=window._qrL||[];window._qrL=null;(l[l.length-1]||mk)()};document.head.appendChild(sc)}}
  // network chooser
  const ns=document.createElement('div');ns.style.display='none';ns.className='fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-black/60';ns.addEventListener('click',e=>{if(e.target===ns)wpNetClose()});document.body.appendChild(ns);
  window.wpNets=()=>{const a=nets();ns.innerHTML='<div class="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-slate-900 border border-slate-800 rounded-t-3xl sm:rounded-3xl p-5"><div class="flex justify-end"><button type="button" onclick="wpNetClose()" class="w-11 h-11 rounded-full border-2 border-emerald-500/60 text-slate-200 text-xl">✕</button></div><div class="text-center text-xl font-black text-white -mt-2 mb-4 pb-4 border-b border-slate-800">'+L('አውታረ መረብ ይምረጡ','Choose Network')+'</div><div class="space-y-3">'+a.map((n,i)=>'<button type="button" onclick="wpNetPick('+i+')" class="w-full text-left rounded-3xl border border-slate-700 p-4"><div class="flex items-center gap-3 pb-3 border-b border-slate-800">'+netIc(n,48)+'<span class="flex-1 text-lg font-black text-white">'+esc(n.name)+' <span class="text-xs font-bold text-slate-400">'+esc(n.std||'')+'</span></span><span class="text-slate-400">›</span></div><div class="grid grid-cols-3 gap-2 pt-3 text-xs"><div><div class="text-slate-500">'+L('ማረጋገጫ','Confirmations')+'</div><div class="text-sm font-bold text-slate-200 mt-1">'+esc(n.conf||'—')+'</div></div><div><div class="text-slate-500">'+L('ዝቅተኛ','Min. deposit')+'</div><div class="text-sm font-bold text-slate-200 mt-1">'+esc(n.min||1)+' USDT</div></div><div><div class="text-slate-500">'+L('የሚደርስበት','Arrival')+'</div><div class="text-sm font-bold text-slate-200 mt-1">'+esc(n.arrival||'—')+'</div></div></div></button>').join('')+'</div><div class="mt-4 rounded-2xl border border-amber-400/30 bg-amber-400/10 p-4 text-sm text-amber-200"><i class="fa-regular fa-circle-info mr-1"></i>'+L('USDT ብቻ በተመረጠው አውታረ መረብ ይላኩ። ሌላ አውታረ መረብ ወይም ቶከን አይገባም።','Only send USDT on the selected network. Other networks or tokens will not be credited.')+'</div></div>';ns.style.display='flex'};
@@ -6146,25 +6160,25 @@ function infoRows(d){return (function(){var ago=function(ts){if(!ts)return '—'
 #vmOv .rd{width:12px;height:12px;border-radius:50%;background:#ef4444;animation:vmP 1s infinite}@keyframes vmP{50%{opacity:.25}}
 #vmOv b{font-size:18px;font-variant-numeric:tabular-nums}#vmOv span{flex:1;font-size:12px;color:#94a3b8}
 #vmOv button{width:46px;height:46px;border-radius:50%!important;border:0;font-size:17px;color:#fff}#vmOv .x{background:#334155}#vmOv .s{background:#10b981}</style>
-<script>(function(){if(window.VM)return;var VM=window.VM={tk:null,cache:{},MAX:60},cur=null,esc=function(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+<script>(function(){if(window.VM)return;var VL=function(a,e){return (typeof LANG!=='undefined'&&LANG==='en')?e:a},VM=window.VM={tk:null,cache:{},MAX:60},cur=null,esc=function(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 function fm(s){s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 VM.html=function(x,u){return '<div class="vm" data-u="'+esc(u)+'" data-a="'+esc(x.aud)+'" data-d="'+(+x.dur||0)+'"><button type="button" class="vm-p" aria-label="Play"><i class="fa-solid fa-play"></i></button><div class="vm-bar"><i></i></div><span class="vm-t">'+fm(x.dur)+'</span></div>'};
 function stop(){if(cur){try{cur.a.pause()}catch(e){}cur.b.innerHTML='<i class="fa-solid fa-play"></i>';cur.w.querySelector('.vm-bar i').style.width='0';cur=null}}
 document.addEventListener('click',async function(e){var b=e.target.closest&&e.target.closest('.vm-p');if(!b)return;e.stopPropagation();var w=b.closest('.vm');if(cur&&cur.w===w){stop();return}stop();var k=w.dataset.u+'/'+w.dataset.a,d=VM.cache[k];
- try{if(!d){b.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i>';d=VM.cache[k]=await rt('GET','chatImgs/'+k,undefined,await VM.tk())}if(!d)throw 0}catch(x){b.innerHTML='<i class="fa-solid fa-play"></i>';alert('ድምጹን መጫን አልተቻለም');return}
+ try{if(!d){b.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i>';d=VM.cache[k]=await rt('GET','chatImgs/'+k,undefined,await VM.tk())}if(!d)throw 0}catch(x){b.innerHTML='<i class="fa-solid fa-play"></i>';alert(VL('ድምጹን መጫን አልተቻለም','Could not load the voice message'));return}
  var a=new Audio(d);cur={a:a,b:b,w:w};b.innerHTML='<i class="fa-solid fa-pause"></i>';var bar=w.querySelector('.vm-bar i'),t=w.querySelector('.vm-t'),D=+w.dataset.d||0;
- a.ontimeupdate=function(){var du=isFinite(a.duration)&&a.duration>0?a.duration:D;if(du)bar.style.width=Math.min(100,a.currentTime/du*100)+'%';t.textContent=fm(a.currentTime)};a.onended=function(){stop();t.textContent=fm(D)};a.onerror=function(){stop();alert('ድምጹን ማጫወት አልተቻለም')};a.play().catch(function(){stop()})},true);
-VM.record=function(done){if(!navigator.mediaDevices||!window.MediaRecorder){alert('ይህ አሳሽ ድምጽ መቅዳት አይደግፍም');return}
+ a.ontimeupdate=function(){var du=isFinite(a.duration)&&a.duration>0?a.duration:D;if(du)bar.style.width=Math.min(100,a.currentTime/du*100)+'%';t.textContent=fm(a.currentTime)};a.onended=function(){stop();t.textContent=fm(D)};a.onerror=function(){stop();alert(VL('ድምጹን ማጫወት አልተቻለም','Could not play the voice message'))};a.play().catch(function(){stop()})},true);
+VM.record=function(done){if(!navigator.mediaDevices||!window.MediaRecorder){alert(VL('ይህ አሳሽ ድምጽ መቅዳት አይደግፍም','This browser cannot record audio'));return}
  navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){var mime=['audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg'].filter(function(m){return MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m)})[0]||'',mr,ch=[],t0=Date.now(),send=false,tm,ov=document.createElement('div');
   try{mr=new MediaRecorder(st,mime?{mimeType:mime,audioBitsPerSecond:16000}:{audioBitsPerSecond:16000})}catch(e){mr=new MediaRecorder(st)}
-  ov.id='vmOv';ov.innerHTML='<i class="rd"></i><b>1:00</b><span>ድምጽ በመቅዳት ላይ… (ከፍተኛ '+VM.MAX+' ሰከንድ)</span><button type="button" class="x" aria-label="Cancel"><i class="fa-solid fa-xmark"></i></button><button type="button" class="s" aria-label="Send"><i class="fa-solid fa-paper-plane"></i></button>';document.body.appendChild(ov);
+  ov.id='vmOv';ov.innerHTML='<i class="rd"></i><b>1:00</b><span>'+VL('ድምጽ በመቅዳት ላይ… (ከፍተኛ '+VM.MAX+' ሰከንድ)','Recording… (max '+VM.MAX+' seconds)')+'</span><button type="button" class="x" aria-label="Cancel"><i class="fa-solid fa-xmark"></i></button><button type="button" class="s" aria-label="Send"><i class="fa-solid fa-paper-plane"></i></button>';document.body.appendChild(ov);
   var clock=ov.querySelector('b');mr.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data)};
   function end(s){send=s;clearInterval(tm);try{mr.state!=='inactive'&&mr.stop()}catch(e){}st.getTracks().forEach(function(t){t.stop()});ov.remove()}
-  mr.onstop=function(){if(!send)return;var dur=Math.min(VM.MAX,Math.max(1,Math.round((Date.now()-t0)/1000))),bl=new Blob(ch,{type:mr.mimeType||mime||'audio/webm'});if(bl.size>380000){alert('ድምጹ በጣም ትልቅ ነው — አጠር ያድርጉት');return}var r=new FileReader();r.onload=function(){done({aud:true,data:r.result,dur:dur})};r.readAsDataURL(bl)};
+  mr.onstop=function(){if(!send)return;var dur=Math.min(VM.MAX,Math.max(1,Math.round((Date.now()-t0)/1000))),bl=new Blob(ch,{type:mr.mimeType||mime||'audio/webm'});if(bl.size>380000){alert(VL('ድምጹ በጣም ትልቅ ነው — አጠር ያድርጉት','The recording is too large — make it shorter'));return}var r=new FileReader();r.onload=function(){done({aud:true,data:r.result,dur:dur})};r.readAsDataURL(bl)};
   ov.querySelector('.x').onclick=function(){end(false)};ov.querySelector('.s').onclick=function(){if(Date.now()-t0<700){end(false);return}end(true)};
-  tm=setInterval(function(){var s=(Date.now()-t0)/1000;clock.textContent=fm(Math.max(0,Math.ceil(VM.MAX-s)));if(s>=VM.MAX)end(true)},250);mr.start(1000)}).catch(function(){alert('የማይክሮፎን ፈቃድ ያስፈልጋል — በአሳሹ ቅንብር ይፍቀዱ')})};
+  tm=setInterval(function(){var s=(Date.now()-t0)/1000;clock.textContent=fm(Math.max(0,Math.ceil(VM.MAX-s)));if(s>=VM.MAX)end(true)},250);mr.start(1000)}).catch(function(){alert(VL('የማይክሮፎን ፈቃድ ያስፈልጋል — በአሳሹ ቅንብር ውስጥ ማይክሮፎንን ለ debohub.com ይፍቀዱ','Microphone permission is needed — allow the microphone for debohub.com in your browser settings'))})};
 })();</script>
-<script>VM.tk=async function(){return await tok()};document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="voice"]');if(!b)return;e.stopPropagation();VM.record(function(f){try{window._trSendMsg(f)}catch(x){alert('አልተላከም')}})},true);</script>
+<script>VM.tk=async function(){return await tok()};document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="voice"]');if(!b)return;e.stopPropagation();VM.record(function(f){try{window._trSendMsg(f)}catch(x){alert((typeof LANG!=='undefined'&&LANG==='en')?'Not sent':'አልተላከም')}})},true);</script>
 <style>#mdSh{position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}#mdSh>div{width:100%;max-width:520px;background:#12161c;border-radius:22px 22px 0 0;padding:10px 14px calc(14px + env(safe-area-inset-bottom,0px));color:#fff}#mdSh .gr{width:42px;height:4px;border-radius:9px;background:#334155;margin:4px auto 12px}#mdSh button{display:flex;align-items:center;gap:12px;width:100%;padding:14px 12px;border:0;background:transparent;color:#fff;font-size:15px;font-weight:700;border-radius:14px!important;text-align:left}#mdSh button:active{background:#1e2530}#mdSh .d{color:#f87171}#mdSh .c{justify-content:center;color:#94a3b8;margin-top:4px}</style>
 <script>(function(){if(window.MD)return;var MD=window.MD={cfg:null},T0=0,ti=null,sx=0,sy=0,en=function(){return typeof LANG!=='undefined'&&LANG==='en'},L=function(a,e){return en()?e:a};
 function key(){return (MD.cfg&&MD.cfg.store)||'md_hid'}
