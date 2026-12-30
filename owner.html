@@ -3174,14 +3174,17 @@ var prev=window.renderAdmin;window.renderAdmin=async function(){try{if(typeof ad
 var OL=function(a,e){try{return localStorage.getItem('ow_lang')==='en'?e:a}catch(x){return a}};
 var E=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var FBU='https://debo-p2p-default-rtdb.firebaseio.com',USDT='0x55d398326f99059fF775485246999027B3197955',PATH="m/44'/60'/0'/0";
-var RPCS=['https://bsc-rpc.publicnode.com','https://bsc-dataseed.bnbchain.org','https://bsc-dataseed1.defibit.io','https://bsc.drpc.org'];
+var RPCS=['https://bsc-dataseed.bnbchain.org','https://bsc-dataseed1.binance.org','https://bsc-dataseed2.defibit.io','https://bsc-dataseed1.ninicoin.io','https://bsc-rpc.publicnode.com','https://1rpc.io/bnb','https://bsc.drpc.org'];
 function g(i){return document.getElementById(i)}
 function card(h){return '<div class="bg-slate-950 border border-slate-800 rounded-xl p-3 mb-3">'+h+'</div>'}
 function bt(id,t,c){return '<button type="button" id="'+id+'" class="px-3 py-2 rounded-lg '+(c||'bg-amber-400 text-slate-950')+' font-black text-xs mr-2 mb-2">'+t+'</button>'}
 async function tk(){var t=(typeof admToken!=='undefined')?admToken:null;return t}
 async function db(m,p,b){var r=await fetch(FBU+'/'+p+'.json?auth='+(await tk()),{method:m,headers:{'Content-Type':'application/json'},body:b===undefined?undefined:JSON.stringify(b)});if(r.status===401&&window.refreshAdminTok){await window.refreshAdminTok();r=await fetch(FBU+'/'+p+'.json?auth='+(await tk()),{method:m,headers:{'Content-Type':'application/json'},body:b===undefined?undefined:JSON.stringify(b)})}if(!r.ok)throw new Error(r.status);return r.json()}
 var EP=null;function eth(){if(window.ethers)return Promise.resolve(window.ethers);if(EP)return EP;EP=new Promise(function(ok,no){var s=document.createElement('script');s.src='/ethers.min.js';s.onload=function(){ok(window.ethers)};s.onerror=function(){EP=null;no(new Error('ethers'))};document.head.appendChild(s)});return EP}
-async function prov(){var e=await eth();for(var i=0;i<RPCS.length;i++){try{var p=new e.JsonRpcProvider(RPCS[i],56,{staticNetwork:true});await p.getBlockNumber();return p}catch(x){}}throw new Error('RPC')}
+async function prov(){var e=await eth(),net=e.Network.from(56),ok=[];
+ await Promise.all(RPCS.map(async function(u,i){try{var p=new e.JsonRpcProvider(u,net,{staticNetwork:net,batchMaxCount:1});await Promise.race([p.getBlockNumber(),new Promise(function(_,no){setTimeout(function(){no(new Error('t'))},6000)})]);ok.push({provider:p,priority:i+1,weight:1,stallTimeout:2500})}catch(x){}}));
+ if(!ok.length)throw new Error('RPC');ok.sort(function(a,b){return a.priority-b.priority});
+ return ok.length===1?ok[0].provider:new e.FallbackProvider(ok,net,{quorum:1})}
 var f2=function(n){return (Math.round(n*100)/100).toFixed(2)};
 async function mainAddr(){try{var d=await db('GET','settings/depNets'),l=Array.isArray(d)?d:Object.values(d||{});var b=l.find(function(n){return n&&n.addr&&String(n.id||n.name||'').toLowerCase().indexOf('bsc')>=0});if(b&&/^0x[a-fA-F0-9]{40}$/.test(b.addr))return b.addr}catch(e){}return ''}
 
