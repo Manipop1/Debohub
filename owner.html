@@ -2877,7 +2877,7 @@ setInterval(tick,15000);setTimeout(tick,4000)})();</script>
 <script>/* ===== ራስ-ሰር Deposit (BEP-20) — ልዩ መጠን ማዛመጃ (Owner) ===== */(function(){
 var USDT='0x55d398326f99059fF775485246999027B3197955',TOP='0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef',DEF='0x6ac6b4c22a8ff5debddc5b5baa4aa6316247c7d1',
 RPC=['https://bsc-dataseed.binance.org','https://bsc-dataseed1.defibit.io','https://bsc-rpc.publicnode.com','https://bsc-dataseed1.ninicoin.io','https://1rpc.io/bnb'],
-CH=2000,EXP=3*3600*1000,E18=100000000000000n,busy=false,ri=0,ST={ts:0,blk:0,err:'',cr:0,ok:0};window.depStatus=function(){return ST};
+CH=50,EXP=3*3600*1000,E18=100000000000000n,busy=false,ri=0,ST={ts:0,blk:0,err:'',cr:0,ok:0};window.depStatus=function(){return ST};
 function f2(n){return(+n||0).toFixed(2)}
 async function rpc(m,p){var last;for(var i=0;i<RPC.length;i++){var u=RPC[(ri+i)%RPC.length],c=new AbortController(),to=setTimeout(function(){c.abort()},10000);
  try{var r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:m,params:p}),signal:c.signal});var j=await r.json();clearTimeout(to);if(j.error)throw new Error(j.error.message||'rpc');ri=(ri+i)%RPC.length;return j.result}catch(e){clearTimeout(to);last=e}}
@@ -2906,7 +2906,7 @@ async function sweep(){try{var C=await rt('GET','depAmt',undefined,admToken)||{}
  if(Object.keys(up).length)await rt('PATCH','',up,admToken)}catch(e){}}
 async function scan(){var A=await addr(),topic='0x'+'0'.repeat(24)+A.slice(2),latest=parseInt(await rpc('eth_blockNumber',[]),16)-5,sb=await rt('GET','depState/blk',undefined,admToken),from=sb?(+sb+1):latest-1500,n=0;
  if(from<latest-600000)from=latest-600000;
- while(from<=latest&&n<12){var to=Math.min(from+CH-1,latest),logs=await rpc('eth_getLogs',[{address:USDT,fromBlock:'0x'+from.toString(16),toBlock:'0x'+to.toString(16),topics:[TOP,null,topic]}]);
+ while(from<=latest&&n<40){var to=Math.min(from+CH-1,latest),logs=await rpc('eth_getLogs',[{address:USDT,fromBlock:'0x'+from.toString(16),toBlock:'0x'+to.toString(16),topics:[TOP,null,topic]}]);
   for(var i=0;i<logs.length;i++)await handle(logs[i]);
   await rt('PUT','depState/blk',to,admToken);from=to+1;n++}
  ST.blk=latest}
@@ -3155,8 +3155,10 @@ async function paint(){var el=document.getElementById('srvBody');if(!el)return;v
  h+=card('<div class="font-bold text-white mb-1">🔔 '+OL('በዚህ ስልክ ኖቲፊኬሽን','Notifications on this phone')+'</div><div class="text-slate-400 mb-2">'+OL('አዲስ ግዢ፣ ሽያጭ፣ ማውጣት፣ KYC ወይም ቅሬታ ሲመጣ ስልክዎ ላይ ይደርስዎታል። ','Get an alert on your phone for every new buy, sell, withdrawal, KYC or complaint. ')+(perm==='granted'?'<b class="text-emerald-400">'+OL('ተፈቅዷል','Allowed')+'</b>':perm==='denied'?'<b class="text-rose-400">'+OL('ታግዷል — በብራውዘሩ ቅንብር ይፍቀዱ','Blocked — allow it in your browser settings')+'</b>':'')+'</div>'+bt('srvPush','🔔 '+OL('አብራ','Turn on'))+bt('srvPushT','📨 '+OL('ሙከራ','Test'),'bg-sky-500/20 text-sky-300'));
  var o=window.OTP||await call('/api/otp',{act:'status'}).catch(function(){return{}});window.OTP=o;
  h+=card('<div class="font-bold text-white mb-1">🔐 '+OL('የኦነር ባለ ሁለት ደረጃ ጥበቃ','Owner two-step protection')+'</div><div class="text-slate-400 mb-2">'+OL('ሲበራ ኦነር ፓነል ለመግባት ከፓስወርድ በተጨማሪ ቴሌግራም ላይ የሚላክ ኮድ ያስፈልጋል — ፓስወርድዎ ቢሰረቅ እንኳ ማንም ገንዘብ መንካት አይችልም። ሁኔታ፦ ','When on, entering the Owner Panel needs a code sent to Telegram as well as the password — even with a stolen password nobody can touch the money. Status: ')+(o.on?'<b class="text-emerald-400">'+OL('በርቷል','On')+'</b>':'<b class="text-amber-300">'+OL('ጠፍቷል','Off')+'</b>')+'</div>'+(o._s===500?bad(OL('መጀመሪያ FIREBASE_SA ያስፈልጋል','FIREBASE_SA is needed first')):bt('otpTgl',o.on?'⏸ '+OL('አጥፋ','Turn off'):'🔐 '+OL('አብራ','Turn on'),o.on?'bg-slate-700 text-white':'bg-emerald-500 text-slate-950'))+'<div id="otpBox"></div>');
+ h+=card('<div class="font-bold text-white mb-1">🔓 '+OL('የደንበኛን የቴሌግራም ጥበቃ ማጥፋት','Turn off a customer\'s Telegram protection')+'</div><div class="text-slate-400 mb-2">'+OL('ደንበኛው ቴሌግራሙን ካጣ ብቻ ይጠቀሙ። ማንነቱን በደንብ ካረጋገጡ በኋላ የደንበኛውን UID ያስገቡ።','Use only when a customer has lost their Telegram. Check who they are carefully, then enter the customer\'s UID.')+'</div><input id="ulkUid" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-white font-mono mb-2" placeholder="UID" />'+bt('ulkGo','🔓 '+OL('ጥበቃውን አጥፋ','Turn protection off'),'bg-slate-700 text-white'));
  el.innerHTML=h;
  document.getElementById('srvRe').onclick=paint;
+ document.getElementById('ulkGo').onclick=async function(){var u=(document.getElementById('ulkUid').value||'').trim();if(!u)return;if(!confirm(OL('የዚህን ደንበኛ የቴሌግራም ጥበቃ ላጥፋው?','Turn off this customer\'s Telegram protection?')))return;var r=await call('/api/ucode',{act:'reset',uid:u});alert(r.ok?OL('✅ ጠፍቷል','✅ Turned off'):OL('አልተሳካም','Failed'))};
  document.getElementById('srvPush').onclick=async function(){try{var r=window.debPush&&await window.debPush();alert(r?OL('✅ በዚህ ስልክ ኖቲፊኬሽን በርቷል','✅ Notifications are on for this phone'):OL('አልበራም — ብራውዘሩ ፈቃድ አልሰጠም ወይም FIREBASE_SA የለም','Not turned on — the browser did not allow it, or FIREBASE_SA is missing'))}catch(e){alert(OL('አልበራም','Not turned on')+': '+e.message)}paint()};
  document.getElementById('srvPushT').onclick=async function(){var r=await call('/api/push',{test:1});alert(r.ok?OL('✅ ተልኳል — ስልክዎን ይመልከቱ','✅ Sent — check your phone'):OL('አልደረሰም — መጀመሪያ «🔔 አብራ» ይጫኑ','Not delivered — tap «🔔 Turn on» first'))};
  var tg=document.getElementById('otpTgl');if(tg)tg.onclick=async function(){var want=!o.on,box=document.getElementById('otpBox');

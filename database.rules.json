@@ -11,32 +11,32 @@
     "staff": {
       ".read": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))",
       "$uid": {
-        ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))",
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false)))",
         "sold": {
-          ".write": "(auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)) && auth.uid === $uid)"
+          ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && ((auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)) && auth.uid === $uid))"
         },
         "tele": {
-          ".write": "(auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)) && auth.uid === $uid)"
+          ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && ((auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)) && auth.uid === $uid))"
         },
         "teleName": {
-          ".write": "(auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)) && auth.uid === $uid)"
+          ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && ((auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)) && auth.uid === $uid))"
         },
         "cbe": {
-          ".write": "(auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)) && auth.uid === $uid)"
+          ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && ((auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)) && auth.uid === $uid))"
         },
         "cbeName": {
-          ".write": "(auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)) && auth.uid === $uid)"
+          ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && ((auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)) && auth.uid === $uid))"
         },
         "online": {
-          ".write": "(auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))) || ((root.child('staff').child(auth.uid).child('role').exists()) && auth.uid === $uid)"
+          ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && ((auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))) || ((root.child('staff').child(auth.uid).child('role').exists()) && auth.uid === $uid))"
         }
       }
     },
     "settings": {
       ".read": true,
-      ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))",
+      ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false)))",
       "tgChats": {
-        ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))"
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))"
       },
       "ownerOtpOn": {
         ".write": false
@@ -44,16 +44,16 @@
     },
     "announcements": {
       ".read": true,
-      ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))"
+      ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false)))"
     },
     "sellers": {
       ".read": true,
-      ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))"
+      ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))"
     },
     "sellerPrices": {
       ".read": true,
       "$uid": {
-        ".write": "(auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)) && auth.uid === $uid)",
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && ((auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)) && auth.uid === $uid))",
         ".validate": "newData.isNumber() && newData.val() > 0"
       }
     },
@@ -63,20 +63,20 @@
         "ts"
       ],
       "$id": {
-        ".write": "(auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && !data.exists() && newData.child('uid').val() === auth.uid && ((root.child('orders').child($id).child('uid').val() === auth.uid && root.child('orders').child($id).child('status').val() === 'acc') || (root.child('sellOrders').child($id).child('uid').val() === auth.uid && root.child('sellOrders').child($id).child('status').val() === 'acc')))",
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && ((auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && !data.exists() && newData.child('uid').val() === auth.uid && ((root.child('orders').child($id).child('uid').val() === auth.uid && root.child('orders').child($id).child('status').val() === 'acc') || (root.child('sellOrders').child($id).child('uid').val() === auth.uid && root.child('sellOrders').child($id).child('status').val() === 'acc'))))",
         ".validate": "!newData.exists() || (newData.child('rating').isNumber() && newData.child('rating').val() >= 1 && newData.child('rating').val() <= 5 && (!newData.child('comment').exists() || (newData.child('comment').isString() && newData.child('comment').val().length <= 300)))"
       }
     },
     "loginMap": {
       "$k": {
         ".read": true,
-        ".write": "auth != null && (!data.exists() || data.child('u').val() === auth.uid || !newData.exists() && data.child('u').val() === auth.uid)"
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && (!data.exists() || data.child('u').val() === auth.uid || !newData.exists() && data.child('u').val() === auth.uid))"
       }
     },
     "refCodes": {
       "$c": {
         ".read": "auth != null",
-        ".write": "auth != null && !data.exists() && newData.val() === auth.uid"
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && !data.exists() && newData.val() === auth.uid)"
       }
     },
     "users": {
@@ -86,10 +86,10 @@
       ],
       "$uid": {
         ".read": "(auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
-        ".write": "auth != null && auth.uid === $uid",
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && auth.uid === $uid)",
         ".validate": "!data.child('refBy').exists() || newData.child('refBy').val() === data.child('refBy').val()",
         "photo": {
-          ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))"
+          ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))"
         }
       }
     },
@@ -104,7 +104,7 @@
       ],
       "$id": {
         ".read": "(auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && data.child('uid').val() === auth.uid)",
-        ".write": "(auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && !data.exists() && newData.child('uid').val() === auth.uid && newData.child('status').val() === 'pending' && (root.child('settings').child('requireOnline').val() !== true || !newData.child('seller').exists() || root.child('sellers').child(newData.child('seller').val()).child('online').val() === true)) || (auth != null && data.child('uid').val() === auth.uid && data.child('status').val() === 'pending' && newData.child('uid').val() === auth.uid && newData.child('status').val() === 'cancelled')",
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && ((auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && !data.exists() && newData.child('uid').val() === auth.uid && newData.child('status').val() === 'pending' && (root.child('settings').child('requireOnline').val() !== true || !newData.child('seller').exists() || root.child('sellers').child(newData.child('seller').val()).child('online').val() === true)) || (auth != null && data.child('uid').val() === auth.uid && data.child('status').val() === 'pending' && newData.child('uid').val() === auth.uid && newData.child('status').val() === 'cancelled'))",
         "status": {
           ".read": true
         }
@@ -118,7 +118,7 @@
         "ts"
       ],
       "$id": {
-        ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false) || (!newData.exists() && ($id === auth.uid + '_sell' || $id === auth.uid + '_buy')) || ($id === auth.uid + '_' + newData.child('side').val() && newData.child('uid').val() === auth.uid && newData.child('status').val() === 'active' && (newData.child('side').val() !== 'sell' || newData.child('usdtC').val() * (1 + (root.child('settings').child('vatPct').exists() ? root.child('settings').child('vatPct').val() / 100 : 0.05)) <= root.child('wallets').child(auth.uid).child('bal').val() - (root.child('wallets').child(auth.uid).child('lock').exists() ? root.child('wallets').child(auth.uid).child('lock').val() : 0))))",
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false) || (!newData.exists() && ($id === auth.uid + '_sell' || $id === auth.uid + '_buy')) || ($id === auth.uid + '_' + newData.child('side').val() && newData.child('uid').val() === auth.uid && newData.child('status').val() === 'active' && (newData.child('side').val() !== 'sell' || newData.child('usdtC').val() * (1 + (root.child('settings').child('vatPct').exists() ? root.child('settings').child('vatPct').val() / 100 : 0.05)) <= root.child('wallets').child(auth.uid).child('bal').val() - (root.child('wallets').child(auth.uid).child('lock').exists() ? root.child('wallets').child(auth.uid).child('lock').val() : 0)))))",
         ".validate": "!newData.exists() || (newData.hasChildren(['uid','side','price','usdtC','min','max','status','ts']) && (newData.child('side').val() === 'sell' || newData.child('side').val() === 'buy') && newData.child('price').isNumber() && newData.child('price').val() > 0 && newData.child('usdtC').isNumber() && newData.child('usdtC').val() > 0 && newData.child('min').isNumber() && newData.child('min').val() > 0 && newData.child('max').isNumber() && newData.child('max').val() >= newData.child('min').val())",
         "photo": {
           ".validate": "newData.isString() && newData.val().length < 15000 && newData.val().matches(/^data:image\\/(jpeg|png|webp);base64,/)"
@@ -147,19 +147,19 @@
       ],
       "$id": {
         ".read": "(auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && data.child('uid').val() === auth.uid)",
-        ".write": "(auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && !data.exists() && newData.child('uid').val() === auth.uid && newData.child('status').val() === 'pending') || (auth != null && data.child('uid').val() === auth.uid && data.child('status').val() === 'pending' && newData.child('uid').val() === auth.uid && newData.child('status').val() === 'cancelled')"
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && ((auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && !data.exists() && newData.child('uid').val() === auth.uid && newData.child('status').val() === 'pending') || (auth != null && data.child('uid').val() === auth.uid && data.child('status').val() === 'pending' && newData.child('uid').val() === auth.uid && newData.child('status').val() === 'cancelled'))"
       }
     },
     "userOrders": {
       "$uid": {
         ".read": "(auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
-        ".write": "(auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))"
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && ((auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))))"
       }
     },
     "txIndex": {
       "$t": {
         ".read": true,
-        ".write": "(auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && !data.exists())"
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && ((auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && !data.exists()))"
       }
     },
     "disputes": {
@@ -169,14 +169,14 @@
       ],
       "$id": {
         ".read": "auth != null && (data.child('uid').val() === auth.uid || ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
-        ".write": "(auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && !data.exists() && newData.child('uid').val() === auth.uid)"
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && ((auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && !data.exists() && newData.child('uid').val() === auth.uid))"
       }
     },
     "wallets": {
       ".read": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))",
       "$uid": {
         ".read": "(auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
-        ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))",
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false)))",
         "bal": {
           ".validate": "newData.isNumber() && newData.val() >= 0"
         }
@@ -185,7 +185,7 @@
     "ledger": {
       "$uid": {
         ".read": "(auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
-        ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))",
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false)))",
         ".indexOn": [
           "ts"
         ]
@@ -196,20 +196,20 @@
       "$uid": {
         ".read": "(auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
         "$rid": {
-          ".write": "(auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && auth.uid === $uid && !data.exists() && newData.child('status').val() === 'pending' && newData.child('amt').isNumber() && newData.child('amt').val() > 0 && newData.child('amt').val() < 100000000000 && (newData.child('type').val() === 'deposit' || (newData.child('type').val() === 'withdraw' && newData.child('dest').isString() && newData.child('amt').val() <= (root.child('settings').child('wdMaxReq').exists() ? root.child('settings').child('wdMaxReq').val() : 100000000) * 100)))"
+          ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && ((auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && auth.uid === $uid && !data.exists() && newData.child('status').val() === 'pending' && newData.child('amt').isNumber() && newData.child('amt').val() > 0 && newData.child('amt').val() < 100000000000 && (newData.child('type').val() === 'deposit' || (newData.child('type').val() === 'withdraw' && newData.child('dest').isString() && newData.child('amt').val() <= (root.child('settings').child('wdMaxReq').exists() ? root.child('settings').child('wdMaxReq').val() : 100000000) * 100))))"
         }
       }
     },
     "refEarn": {
       "$uid": {
         ".read": "(auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
-        ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))"
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false)))"
       }
     },
     "notices": {
       "$uid": {
         ".read": "(auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
-        ".write": "(auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && ((auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))))",
         ".indexOn": [
           "ts"
         ]
@@ -223,19 +223,19 @@
       ],
       "$uid": {
         ".read": "(auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
-        ".write": "(auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))"
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && ((auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))))"
       }
     },
     "chats": {
       "$uid": {
         ".read": "(auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
-        ".write": "(auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))"
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && ((auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))))"
       }
     },
     "chatImgs": {
       "$uid": {
         ".read": "(auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
-        ".write": "(auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && ((auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))))",
         "avatar": {
           ".read": "auth != null",
           ".validate": "newData.isString() && newData.val().beginsWith('data:image/') && newData.val().length < 100000"
@@ -250,13 +250,13 @@
       ],
       "$uid": {
         ".read": "(auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
-        ".write": "(auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && auth.uid === $uid && data.child('status').val() !== 'approved' && newData.child('status').val() === 'pending')"
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && ((auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && auth.uid === $uid && data.child('status').val() !== 'approved' && newData.child('status').val() === 'pending'))"
       }
     },
     "kycImgs": {
       "$uid": {
         ".read": "(auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
-        ".write": "(auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && auth.uid === $uid && root.child('kyc').child($uid).child('status').val() !== 'approved')"
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && ((auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && auth.uid === $uid && root.child('kyc').child($uid).child('status').val() !== 'approved'))"
       }
     },
     "vatRemits": {
@@ -267,15 +267,15 @@
         "ts"
       ],
       "$id": {
-        ".write": "(auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)) && !data.exists() && newData.child('seller').val() === auth.uid && newData.child('status').val() === 'pending')"
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && ((auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)) && !data.exists() && newData.child('seller').val() === auth.uid && newData.child('status').val() === 'pending'))"
       }
     },
     "audit": {
       ".read": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))",
-      ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))"
+      ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))"
     },
     "_dbcheck": {
-      ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))",
+      ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
       ".read": false
     },
     "tgUsers": {
@@ -285,15 +285,15 @@
       ],
       "$uid": {
         ".read": "(auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
-        ".write": "(auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && auth.uid === $uid && !newData.exists())",
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && ((auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && auth.uid === $uid && !newData.exists()))",
         "prefs": {
-          ".write": "auth != null && auth.uid === $uid && root.child('tgUsers').child($uid).child('chat').exists()",
+          ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && auth.uid === $uid && root.child('tgUsers').child($uid).child('chat').exists())",
           "$k": {
             ".validate": "newData.isBoolean()"
           }
         },
         "lang": {
-          ".write": "auth != null && auth.uid === $uid && root.child('tgUsers').child($uid).child('chat').exists()",
+          ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && auth.uid === $uid && root.child('tgUsers').child($uid).child('chat').exists())",
           ".validate": "newData.val() === 'am' || newData.val() === 'en'"
         }
       }
@@ -301,13 +301,13 @@
     "tgLink": {
       "$code": {
         ".read": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))",
-        ".write": "(auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && !data.exists() && newData.child('uid').val() === auth.uid)"
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && ((auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && !data.exists() && newData.child('uid').val() === auth.uid))"
       }
     },
     "tgOutbox": {
       ".read": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))",
       "$id": {
-        ".write": "(auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && !data.exists() && newData.child('uid').val() === auth.uid) || (auth != null && !data.exists() && newData.child('from').val() === auth.uid && newData.child('ad').isString() && newData.child('uid').isString() && ((newData.child('ad').val().beginsWith(newData.child('uid').val() + '_') && root.child('adOrders').child(newData.child('ad').val()).child(auth.uid).exists()) || (newData.child('ad').val().beginsWith(auth.uid + '_') && root.child('adOrders').child(newData.child('ad').val()).child(newData.child('uid').val()).exists()))) || (auth != null && !data.exists() && newData.child('from').val() === auth.uid && newData.child('oid').isString() && newData.child('uid').isString() && ((root.child('orders').child(newData.child('oid').val()).child('uid').val() === auth.uid && root.child('orders').child(newData.child('oid').val()).child('seller').val() === newData.child('uid').val()) || (root.child('sellOrders').child(newData.child('oid').val()).child('uid').val() === auth.uid && root.child('sellOrders').child(newData.child('oid').val()).child('buyer').val() === newData.child('uid').val())))",
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && ((auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))) || (auth != null && !data.exists() && newData.child('uid').val() === auth.uid) || (auth != null && !data.exists() && newData.child('from').val() === auth.uid && newData.child('ad').isString() && newData.child('uid').isString() && ((newData.child('ad').val().beginsWith(newData.child('uid').val() + '_') && root.child('adOrders').child(newData.child('ad').val()).child(auth.uid).exists()) || (newData.child('ad').val().beginsWith(auth.uid + '_') && root.child('adOrders').child(newData.child('ad').val()).child(newData.child('uid').val()).exists()))) || (auth != null && !data.exists() && newData.child('from').val() === auth.uid && newData.child('oid').isString() && newData.child('uid').isString() && ((root.child('orders').child(newData.child('oid').val()).child('uid').val() === auth.uid && root.child('orders').child(newData.child('oid').val()).child('seller').val() === newData.child('uid').val()) || (root.child('sellOrders').child(newData.child('oid').val()).child('uid').val() === auth.uid && root.child('sellOrders').child(newData.child('oid').val()).child('buyer').val() === newData.child('uid').val()))))",
         "text": {
           ".validate": "newData.isString() && newData.val().length <= 600"
         }
@@ -315,19 +315,19 @@
     },
     "secrets": {
       ".read": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))",
-      ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))"
+      ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false)))"
     },
     "chatIdxU": {
       "$uid": {
         ".read": "(auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
-        ".write": "(auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))"
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && ((auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))))"
       }
     },
     "chatsT": {
       "$to": {
         "$uid": {
           ".read": "(auth != null && auth.uid === $uid) || (auth != null && auth.uid === $to) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
-          ".write": "(auth != null && auth.uid === $uid) || (auth != null && auth.uid === $to) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))"
+          ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && ((auth != null && auth.uid === $uid) || (auth != null && auth.uid === $to) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))))"
         }
       }
     },
@@ -335,21 +335,21 @@
       ".read": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))",
       "$uid": {
         ".read": "(auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
-        ".write": "(auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))"
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && ((auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))))"
       }
     },
     "adminReq": {
       ".read": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))",
       "$uid": {
-        ".write": "(auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))"
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && ((auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))))"
       }
     },
     "chatIdx": {
       "$s": {
         ".read": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))",
-        ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))",
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
         "$uid": {
-          ".write": "auth != null && auth.uid === $uid"
+          ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && auth.uid === $uid)"
         }
       }
     },
@@ -357,7 +357,7 @@
       "$to": {
         "$uid": {
           ".read": "(auth != null && auth.uid === $uid) || (auth != null && auth.uid === $to) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
-          ".write": "(auth != null && auth.uid === $uid) || (auth != null && auth.uid === $to) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
+          ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && ((auth != null && auth.uid === $uid) || (auth != null && auth.uid === $to) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))))",
           "$k": {
             ".validate": "newData.isNumber()"
           }
@@ -366,12 +366,12 @@
     },
     "backups": {
       ".read": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))",
-      ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))"
+      ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false)))"
     },
     "dhIds": {
       "$id": {
         ".read": "auth != null",
-        ".write": "auth != null && !data.exists() && newData.child('u').isString() && ((newData.child('u').val() === auth.uid && !root.child('dhOf').child(auth.uid).exists()) || ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && !data.exists() && newData.child('u').isString() && ((newData.child('u').val() === auth.uid && !root.child('dhOf').child(auth.uid).exists()) || ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))))",
         ".validate": "$id.matches(/^DH-[0-9]{6}$/) && newData.hasChildren(['u'])",
         "n": {
           ".validate": "newData.isString() && newData.val().length <= 40"
@@ -382,7 +382,7 @@
       ".read": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))",
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
-        ".write": "auth != null && !data.exists() && (auth.uid === $uid || ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && !data.exists() && (auth.uid === $uid || ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))))",
         ".validate": "newData.isString() && newData.val().matches(/^DH-[0-9]{6}$/)"
       }
     },
@@ -393,16 +393,16 @@
       ],
       "$tid": {
         ".read": "auth != null && (data.child('from').val() === auth.uid || data.child('to').val() === auth.uid || ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
-        ".write": "auth != null && !data.exists() && newData.child('from').val() === auth.uid && newData.child('status').val() === 'pending' && newData.child('amt').isNumber() && newData.child('amt').val() > 0 && newData.child('amt').val() < 100000000000 && newData.child('to').val() !== auth.uid && newData.child('to').isString() && root.child('dhIds').child(newData.child('toId').val()).child('u').val() === newData.child('to').val() && newData.hasChildren(['from','to','toId','amt','status','ts']) && (!root.child('passkeyOn').child(auth.uid).exists() || newData.child('pk').child('t').isString())",
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && !data.exists() && newData.child('from').val() === auth.uid && newData.child('status').val() === 'pending' && newData.child('amt').isNumber() && newData.child('amt').val() > 0 && newData.child('amt').val() < 100000000000 && newData.child('to').val() !== auth.uid && newData.child('to').isString() && root.child('dhIds').child(newData.child('toId').val()).child('u').val() === newData.child('to').val() && newData.hasChildren(['from','to','toId','amt','status','ts']) && (!root.child('passkeyOn').child(auth.uid).exists() || newData.child('pk').child('t').isString()))",
         "status": {
-          ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false)) && data.val() === 'pending'",
+          ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false)) && data.val() === 'pending')",
           ".validate": "newData.val() === 'pending' || newData.val() === 'done' || newData.val() === 'rejected'"
         },
         "reason": {
-          ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))"
+          ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false)))"
         },
         "decidedAt": {
-          ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))"
+          ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false)))"
         },
         "note": {
           ".validate": "newData.isString() && newData.val().length <= 60"
@@ -415,32 +415,32 @@
     "passkeys": {
       "$uid": {
         ".read": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))",
-        ".write": "auth != null && ((auth.uid === $uid && !data.exists() && !root.child('passkeyOn').child(auth.uid).exists()) || ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false)))",
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((auth.uid === $uid && !data.exists() && !root.child('passkeyOn').child(auth.uid).exists()) || ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))))",
         ".validate": "newData.child('t').val() === 'pin' && newData.child('h').isString() && newData.child('h').val().length <= 64"
       }
     },
     "passkeyOn": {
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
-        ".write": "auth != null && ((auth.uid === $uid && !data.exists()) || ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false)))",
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((auth.uid === $uid && !data.exists()) || ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))))",
         ".validate": "newData.child('t').val() === 'bio' || newData.child('t').val() === 'pin'"
       }
     },
     "pinFails": {
       ".read": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))",
-      ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))"
+      ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false)))"
     },
     "usernames": {
       "$n": {
         ".read": "auth != null",
-        ".write": "auth != null && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && !newData.exists()))",
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && !newData.exists())))",
         ".validate": "$n.matches(/^[a-z0-9_]{3,20}$/) && newData.isString()"
       }
     },
     "userPay": {
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
-        ".write": "auth != null && auth.uid === $uid",
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && auth.uid === $uid)",
         "$pid": {
           ".validate": "newData.hasChildren(['bank','name','number']) && newData.child('bank').isString() && newData.child('bank').val().length <= 60 && newData.child('name').isString() && newData.child('name').val().length <= 60 && newData.child('number').isString() && newData.child('number').val().length <= 40"
         }
@@ -449,7 +449,7 @@
     "userWl": {
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
-        ".write": "auth != null && auth.uid === $uid",
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && auth.uid === $uid)",
         "$id": {
           ".validate": "newData.hasChildren(['addr','net']) && newData.child('addr').isString() && newData.child('addr').val().length <= 120 && newData.child('net').isString() && newData.child('net').val().length <= 12"
         }
@@ -458,30 +458,30 @@
     "userSec": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid"
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && auth.uid === $uid)"
       }
     },
     "feeStats": {
       ".read": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))",
-      ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))"
+      ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false)))"
     },
     "feeLog": {
       ".read": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))",
-      ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))",
+      ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false)))",
       ".indexOn": [
         "ts"
       ]
     },
     "giveaways": {
       ".read": "auth != null",
-      ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))"
+      ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false)))"
     },
     "giveClaims": {
       ".read": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))",
       "$gid": {
         "$uid": {
           ".read": "auth != null && (auth.uid === $uid || ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
-          ".write": "auth != null && (((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false)) || (auth.uid === $uid && !data.exists() && newData.child('status').val() === 'pending' && newData.child('proof').isString() && newData.child('proof').val().length <= 200))"
+          ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && (((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false)) || (auth.uid === $uid && !data.exists() && newData.child('status').val() === 'pending' && newData.child('proof').isString() && newData.child('proof').val().length <= 200)))"
         }
       }
     },
@@ -491,7 +491,7 @@
         "ts"
       ],
       "$id": {
-        ".write": "auth != null && (((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)) || (!data.exists() && newData.child('uid').val() === auth.uid && newData.child('status').val() === 'new'))",
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && (((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)) || (!data.exists() && newData.child('uid').val() === auth.uid && newData.child('status').val() === 'new')))",
         ".validate": "newData.child('text').isString() && newData.child('text').val().length <= 1000"
       }
     },
@@ -499,31 +499,31 @@
       "$ref": {
         ".read": "auth != null && (auth.uid === $ref || ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
         "$child": {
-          ".write": "auth != null && (auth.uid === $child && !data.exists() || ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
+          ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && (auth.uid === $child && !data.exists() || ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))))",
           ".validate": "newData.hasChildren(['n','ts'])"
         }
       }
     },
     "expenses": {
       ".read": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))",
-      ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))"
+      ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))"
     },
     "ownerCfg": {
       ".read": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))",
-      ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))"
+      ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false)))"
     },
     "shiftNote": {
       ".read": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))",
-      ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))"
+      ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))"
     },
     "staffMsgs": {
       ".read": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))",
-      ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))"
+      ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))"
     },
     "adPay": {
       "$id": {
         ".read": "auth != null && ($id.beginsWith(auth.uid + '_') || ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)) || root.child('adOrders').child($id).child(auth.uid).exists())",
-        ".write": "auth != null && ($id === auth.uid + '_sell' || $id === auth.uid + '_buy' || ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ($id === auth.uid + '_sell' || $id === auth.uid + '_buy' || ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))))",
         "tele": {
           ".validate": "newData.isString() && newData.val().length <= 40"
         },
@@ -547,10 +547,10 @@
         ".read": "auth != null && ($ad.beginsWith(auth.uid + '_') || ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
         "$buyer": {
           ".read": "auth != null && ($buyer === auth.uid || ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
-          ".write": "auth != null && (((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)) || ($buyer === auth.uid && (!data.exists() || data.child('status').val() === 'cancelled' || data.child('status').val() === 'rejected' || data.child('status').val() === 'released') && newData.child('status').val() === 'pending' && newData.child('buyer').val() === auth.uid && newData.child('ad').val() === $ad && newData.child('seller').val() === root.child('ads').child($ad).child('uid').val() && newData.child('seller').val() !== auth.uid && root.child('ads').child($ad).child('side').val() === 'sell' && root.child('ads').child($ad).child('status').val() === 'active' && newData.child('usdtC').isNumber() && newData.child('usdtC').val() > 0 && newData.child('usdtC').val() <= root.child('ads').child($ad).child('usdtC').val() && newData.child('price').val() === root.child('ads').child($ad).child('price').val() && newData.child('etb').isNumber() && newData.child('etb').val() >= root.child('ads').child($ad).child('min').val() && newData.child('etb').val() <= root.child('ads').child($ad).child('max').val() && newData.child('buyerDh').val() === root.child('dhOf').child(auth.uid).val()))",
+          ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && (((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)) || ($buyer === auth.uid && (!data.exists() || data.child('status').val() === 'cancelled' || data.child('status').val() === 'rejected' || data.child('status').val() === 'released') && newData.child('status').val() === 'pending' && newData.child('buyer').val() === auth.uid && newData.child('ad').val() === $ad && newData.child('seller').val() === root.child('ads').child($ad).child('uid').val() && newData.child('seller').val() !== auth.uid && root.child('ads').child($ad).child('side').val() === 'sell' && root.child('ads').child($ad).child('status').val() === 'active' && newData.child('usdtC').isNumber() && newData.child('usdtC').val() > 0 && newData.child('usdtC').val() <= root.child('ads').child($ad).child('usdtC').val() && newData.child('price').val() === root.child('ads').child($ad).child('price').val() && newData.child('etb').isNumber() && newData.child('etb').val() >= root.child('ads').child($ad).child('min').val() && newData.child('etb').val() <= root.child('ads').child($ad).child('max').val() && newData.child('buyerDh').val() === root.child('dhOf').child(auth.uid).val())))",
           ".validate": "!newData.exists() || newData.hasChildren(['ad','buyer','seller','buyerDh','method','price','usdtC','etb','status','ts'])",
           "status": {
-            ".write": "auth != null && (($buyer === auth.uid && data.val() === 'pending' && (newData.val() === 'cancelled' || (newData.val() === 'paid' && root.child('escrow').child($ad).child($buyer).child('st').val() === 'held'))) || ($ad.beginsWith(auth.uid + '_') && (data.val() === 'pending' || data.val() === 'paid') && (newData.val() === 'released' || newData.val() === 'rejected')))",
+            ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && (($buyer === auth.uid && data.val() === 'pending' && (newData.val() === 'cancelled' || (newData.val() === 'paid' && root.child('escrow').child($ad).child($buyer).child('st').val() === 'held'))) || ($ad.beginsWith(auth.uid + '_') && (data.val() === 'pending' || data.val() === 'paid') && (newData.val() === 'released' || newData.val() === 'rejected'))))",
             ".validate": "newData.val() === 'pending' || newData.val() === 'paid' || newData.val() === 'cancelled' || newData.val() === 'released' || newData.val() === 'rejected'"
           },
           "method": {
@@ -560,15 +560,15 @@
             ".validate": "newData.isString() && newData.val().length <= 40"
           },
           "txId": {
-            ".write": "auth != null && $buyer === auth.uid && root.child('adOrders').child($ad).child($buyer).child('status').val() === 'pending'",
+            ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && $buyer === auth.uid && root.child('adOrders').child($ad).child($buyer).child('status').val() === 'pending')",
             ".validate": "newData.isString() && newData.val().matches(/^[A-Z0-9]{6,30}$/)"
           },
           "rc": {
-            ".write": "auth != null && $buyer === auth.uid && root.child('adOrders').child($ad).child($buyer).child('status').val() === 'pending'",
+            ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && $buyer === auth.uid && root.child('adOrders').child($ad).child($buyer).child('status').val() === 'pending')",
             ".validate": "newData.isBoolean()"
           },
           "paidAt": {
-            ".write": "auth != null && $buyer === auth.uid && root.child('adOrders').child($ad).child($buyer).child('status').val() === 'pending'",
+            ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && $buyer === auth.uid && root.child('adOrders').child($ad).child($buyer).child('status').val() === 'pending')",
             ".validate": "newData.isNumber()"
           }
         }
@@ -578,7 +578,7 @@
       "$ad": {
         "$buyer": {
           ".read": "auth != null && ($buyer === auth.uid || $ad.beginsWith(auth.uid + '_') || ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
-          ".write": "auth != null && (((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)) || ($buyer === auth.uid && (root.child('adOrders').child($ad).child($buyer).child('status').val() === 'pending' || root.child('adOrders').child($ad).child($buyer).child('status').val() === 'paid')))",
+          ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && (((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)) || ($buyer === auth.uid && (root.child('adOrders').child($ad).child($buyer).child('status').val() === 'pending' || root.child('adOrders').child($ad).child($buyer).child('status').val() === 'paid'))))",
           ".validate": "!newData.exists() || (newData.isString() && newData.val().length < 600000 && newData.val().matches(/^data:image\\/(jpeg|png|webp);base64,/))"
         }
       }
@@ -586,20 +586,20 @@
     "userAdOrders": {
       "$uid": {
         ".read": "(auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
-        ".write": "(auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))"
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && ((auth != null && auth.uid === $uid) || (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))))"
       }
     },
     "cardWaitlist": {
       ".read": "auth != null",
       "$uid": {
-        ".write": "auth != null && auth.uid === $uid && !data.exists()",
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && auth.uid === $uid && !data.exists())",
         ".validate": "newData.hasChildren(['n','ts'])"
       }
     },
     "chatHide": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid"
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && auth.uid === $uid)"
       }
     },
     "presence": {
@@ -608,7 +608,7 @@
         "seen"
       ],
       "$uid": {
-        ".write": "auth != null && auth.uid === $uid",
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && auth.uid === $uid)",
         ".validate": "newData.hasChildren(['seen']) && newData.child('seen').isNumber()",
         "seen": {
           ".validate": "newData.isNumber()"
@@ -624,7 +624,7 @@
         ".read": "auth != null && ($ad.beginsWith(auth.uid + '_') || ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
         "$buyer": {
           ".read": "auth != null && ($buyer === auth.uid || $ad.beginsWith(auth.uid + '_') || ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
-          ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))",
+          ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false)))",
           ".validate": "!newData.exists() || (newData.hasChildren(['st','usdtC','seller','buyer','ts']) && newData.child('usdtC').isNumber() && newData.child('usdtC').val() > 0 && ((!data.exists() && newData.child('st').val() === 'held') || (data.child('st').val() === 'held' && (newData.child('st').val() === 'released' || newData.child('st').val() === 'returned')) || (data.exists() && data.child('st').val() === newData.child('st').val())))"
         }
       }
@@ -634,26 +634,26 @@
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false)))",
         "$rid": {
-          ".write": "auth != null && (((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false)) || (auth.uid === $uid && ((!data.exists() && newData.child('st').val() === 'pending' && newData.child('amt').isNumber() && newData.child('amt').val() >= 100 && newData.child('amt').val() <= 10000000 && newData.child('units').isNumber() && newData.child('units').val() > newData.child('amt').val() * 100 && newData.child('units').val() < newData.child('amt').val() * 100 + 100 && newData.child('ts').isNumber() && root.child('depAmt').child(newData.child('units').val() + '').child('u').val() === auth.uid) || (data.child('st').val() === 'pending' && newData.child('st').val() === 'cancelled' && newData.child('units').val() === data.child('units').val() && newData.child('amt').val() === data.child('amt').val()))))"
+          ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && (((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false)) || (auth.uid === $uid && ((!data.exists() && newData.child('st').val() === 'pending' && newData.child('amt').isNumber() && newData.child('amt').val() >= 100 && newData.child('amt').val() <= 10000000 && newData.child('units').isNumber() && newData.child('units').val() > newData.child('amt').val() * 100 && newData.child('units').val() < newData.child('amt').val() * 100 + 100 && newData.child('ts').isNumber() && root.child('depAmt').child(newData.child('units').val() + '').child('u').val() === auth.uid) || (data.child('st').val() === 'pending' && newData.child('st').val() === 'cancelled' && newData.child('units').val() === data.child('units').val() && newData.child('amt').val() === data.child('amt').val())))))"
         }
       }
     },
     "depAmt": {
       ".read": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))",
       "$k": {
-        ".write": "auth != null && (((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false)) || (!data.exists() && $k.matches(/^[0-9]{3,12}$/) && newData.child('u').val() === auth.uid && newData.child('r').isString() && newData.child('ts').isNumber()) || (data.child('u').val() === auth.uid && !newData.exists()))"
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && (((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false)) || (!data.exists() && $k.matches(/^[0-9]{3,12}$/) && newData.child('u').val() === auth.uid && newData.child('r').isString() && newData.child('ts').isNumber()) || (data.child('u').val() === auth.uid && !newData.exists())))"
       }
     },
     "depDone": {
       ".read": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))",
-      ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))",
+      ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false)))",
       ".indexOn": [
         "ts"
       ]
     },
     "depState": {
       ".read": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))",
-      ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false))"
+      ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && ((root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').val() === 'owner' && root.child('staff').child(auth.uid).child('active').val() !== false)))"
     },
     "ownerSess": {
       "$uid": {
@@ -668,10 +668,16 @@
     "push": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid",
+        ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && auth.uid === $uid)",
         "$k": {
           ".validate": "newData.hasChildren(['endpoint','p256dh','auth'])"
         }
+      }
+    },
+    "tgVer": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))",
+        ".write": false
       }
     }
   }

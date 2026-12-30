@@ -4282,8 +4282,9 @@ window.hubLogo=function(){try{const im=document.querySelector('img.hub-logo[data
   try{const t=await tok();const r=await rt('GET','tgUsers/'+u.uid,undefined,t);window._tgConn=!!(r&&r.chat);window._tgUser=(r&&r.user)||'';window._tgName=(r&&r.name)||'';window._tgPrefs=(r&&r.prefs)||{}}catch(e){}
   paintRow();if(g('tguOv'))paintOv()}
  function paintRow(){const e=g('rowTg');if(e)if(e)e.style.color='';if(e)e.innerHTML=window._tgConn?(TGBADGE+'<span class="tgGoldTxt">'+E(window._tgUser?'@'+window._tgUser:(window._tgName||tr('ተገናኝቷል','Connected')))+'</span>'):E(tr('አገናኝ','Connect'))}
- window.tgMe=async function(text){try{const u=me();if(!u||!window._tgConn)return;await rt('POST','tgOutbox',{uid:u.uid,text:String(text).slice(0,500),ts:Date.now()},await tok())}catch(e){}};
- function paintOv(){
+ window.tgMe=async function(text){try{const u=me();if(!u||!window._tgConn)return;await rt('POST','tgOutbox',{uid:u.uid,text:String(text).slice(0,500),ts:Date.now()},await tok());window.uapi({act:'outbox'}).catch(()=>{})}catch(e){}};
+ function paintOv(){_paintOv0();try{window.tgVerPaint&&window.tgVerPaint()}catch(e){}}
+ function _paintOv0(){
   const box=g('tguBody');if(!box)return;const b=bot();
   if(!me()){box.innerHTML='<p class="text-sm text-slate-300 text-center py-6">'+tr('መጀመሪያ ይግቡ','Please log in first')+'</p>';return}
   if(!b){box.innerHTML='<p class="text-sm text-amber-300 text-center py-6">'+tr('የ Telegram ማሳወቂያ አገልግሎት ገና አልተዘጋጀም።','Telegram notifications are not set up yet.')+'</p>';return}
@@ -4299,10 +4300,10 @@ window.hubLogo=function(){try{const im=document.querySelector('img.hub-logo[data
  window.tguConnect=async function(){
   const u=me(),b=bot();if(!u||!b||busy)return;busy=true;const m=g('tguMsg');
   try{const t=await tok();const code=(Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-6)+Math.random().toString(36).slice(2,5)).replace(/[^a-z0-9]/g,'').slice(0,18);
-   await rt('PUT','tgLink/'+code,{uid:u.uid,name:(typeof account!=='undefined'&&account&&account.name)||'',ts:Date.now()},t);
+   await rt('PUT','tgLink/'+code,{uid:u.uid,name:(typeof account!=='undefined'&&account&&account.name)||'',lang:en()?'en':'am',ts:Date.now()},t);
    window.open('https://t.me/'+b+'?start='+code,'_blank');
    if(m)m.textContent=tr('⏳ ቦቱ ላይ START ይጫኑ… (እዚህ ሲገናኝ ይታያል)','⏳ Press START in the bot… (it will show here)');
-   let n=0;if(watch)clearInterval(watch);watch=setInterval(async()=>{n++;await status();if(window._tgConn||n>80){clearInterval(watch);watch=null;if(window._tgConn)paintOv();else if(m)m.textContent=tr('አልተገናኘም — እንደገና ይሞክሩ። (ሰራተኛ ገጽ ክፍት መሆን አለበት)','Not connected — try again. (A staff page must be online.)')}},3000)}
+   let n=0;if(watch)clearInterval(watch);watch=setInterval(async()=>{n++;try{await window.uapi({act:'link'})}catch(e){}await status();if(window._tgConn||n>80){clearInterval(watch);watch=null;if(window._tgConn)paintOv();else if(m)m.textContent=tr('አልተገናኘም — ቦቱ ላይ START መጫንዎን ያረጋግጡና እንደገና ይሞክሩ።','Not connected — make sure you pressed START in the bot, then try again.')}},3000)}
   catch(e){if(m)m.textContent=tr('ማገናኘት አልተቻለም — እንደገና ይሞክሩ','Could not start — try again')}
   busy=false};
  window.tguDisc=async function(){const u=me();if(!u)return;if(!confirm(tr('የ Telegram ማሳወቂያን ማቋረጥ ይፈልጋሉ?','Disconnect Telegram notifications?')))return;try{await rt('DELETE','tgUsers/'+u.uid,undefined,await tok());window._tgConn=false;window._tgUser='';window._tgName='';paintRow();paintOv()}catch(e){const c=String(e&&e.message||'?');alert(tr('ማቋረጥ አልተቻለም','Could not disconnect')+' ('+c+')'+((c==='401'||c==='403')?'\n'+tr('Firebase Rules ን ያዘምኑ (tgUsers)','Update Firebase Rules (tgUsers)'):''))}};
@@ -6633,5 +6634,60 @@ html body > header .max-w-5xl>div:last-child{background:transparent!important;bo
  var _tl=window.toggleLang;if(typeof _tl==='function')window.toggleLang=function(){var r=_tl.apply(this,arguments);try{txt();trTabs();fixEN()}catch(e){}return r};
 })();
 </script>
+<script id="tgVerify">/* ===== የደንበኛ ቴሌግራም ማረጋገጫ ኮድ እና የመግቢያ ጥበቃ ===== */(function(){
+const EN=()=>typeof LANG!=='undefined'&&LANG==='en',X=(a,b)=>EN()?b:a;
+const H=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+window.uapi=async function(body){if(typeof AU==='undefined'||!AU)return {ok:false};const t=await tok();const r=await fetch('/api/ucode',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify(Object.assign({lang:EN()?'en':'am'},body||{}))});const d=await r.json().catch(()=>({}));d._s=r.status;return d};
+/* የትኛውም የቴሌግራም ማሳወቂያ ወረፋ ውስጥ ሲገባ ወዲያው ይላክ */
+let obT=null;const _f=window.fetch;window.fetch=async function(u,o){const r=await _f.apply(this,arguments);try{if(r.ok&&typeof u==='string'&&u.indexOf('/tgOutbox')>0&&o&&(o.method==='POST'||o.method==='PUT')){clearTimeout(obT);obT=setTimeout(()=>window.uapi({act:'outbox'}).catch(()=>{}),400)}}catch(e){}return r};
+const errTx=e=>e==='notlinked'?X('መጀመሪያ ቴሌግራምዎን ያገናኙ (ከላይ «Telegram ክፈት»)።','Connect your Telegram first (tap «Open Telegram» above).'):e==='wait'?X('ብዙ ጊዜ ተጠይቋል — ጥቂት ደቂቃ ቆይተው ይሞክሩ።','Too many requests — wait a few minutes.'):e==='expired'?X('ኮዱ ጊዜው አልፏል — አዲስ ይላኩ።','The code expired — send a new one.'):e==='tries'?X('ብዙ ጊዜ ተሳስቷል — አዲስ ኮድ ይላኩ።','Too many wrong tries — send a new code.'):e==='wrong'?X('ኮዱ ትክክል አይደለም።','Wrong code.'):e==='nobot'?X('የቴሌግራም አገልግሎት ገና አልተዘጋጀም።','The Telegram service is not set up yet.'):X('አልተሳካም — እንደገና ይሞክሩ።','Failed — please try again.');
+/* --- በ Telegram መስኮት ውስጥ፦ ማረጋገጫ እና የመግቢያ ጥበቃ --- */
+let V=null,mode='',gen=0;
+window.tgVerPaint=async function(fresh){const my=++gen;const body=document.getElementById('tguBody');if(!body)return;let box=document.getElementById('tgVerBox');
+ if(!window._tgConn){if(box)box.remove();return}
+ if(!box){box=document.createElement('div');box.id='tgVerBox';box.style.cssText='margin-top:14px;padding:14px;border-radius:18px;border:1px solid rgba(250,204,21,.35);background:rgba(250,204,21,.06)';body.appendChild(box)}
+ if(!V||fresh){box.innerHTML='<div style="font-size:12px;opacity:.7">⏳</div>';V=await window.uapi({act:'status'}).catch(()=>({}))}
+ if(my!==gen||!box.isConnected)return;
+ const ver=!!V.verified,lock=!!V.lock,b=(id,t,bg,fg)=>'<button type="button" id="'+id+'" style="min-height:44px;padding:10px 14px;border-radius:12px;border:0;background:'+bg+';color:'+fg+';font-weight:800;font-size:13px;margin:6px 6px 0 0">'+t+'</button>';
+ let h='<div style="font-weight:900;font-size:14px;color:#fff">'+(ver?'✅ '+X('ቴሌግራምዎ ተረጋግጧል','Your Telegram is verified'):'🔐 '+X('አካውንትዎን በቴሌግራም ያረጋግጡ','Verify your account with Telegram'))+'</div>';
+ h+='<div style="font-size:12px;color:#94a3b8;margin-top:4px">'+(ver?X('የእርስዎ ብቻ የሆነ ኮድ በቴሌግራም ተልኮ ተረጋግጧል።','A code only for you was sent on Telegram and confirmed.'):X('የእርስዎ ብቻ የሆነ 6 አሃዝ ኮድ ወደ ቴሌግራምዎ ይላካል፤ ኮዱን እዚህ ያስገቡ።','A 6-digit code only for you is sent to your Telegram — enter it here.'))+'</div>';
+ h+='<div style="margin-top:10px;font-size:13px;color:#e2e8f0">🔒 '+X('ሲገቡ የቴሌግራም ኮድ ይጠየቅ','Ask for a Telegram code when logging in')+': <b style="color:'+(lock?'#34d399':'#fbbf24')+'">'+(lock?X('በርቷል','On'):X('ጠፍቷል','Off'))+'</b></div>';
+ h+='<div style="font-size:11.5px;color:#94a3b8;margin-top:2px">'+X('ሲበራ ፓስወርድዎ ቢሰረቅ እንኳ ያለ ቴሌግራም ኮድ ማንም አካውንትዎን በአዲስ ስልክ መክፈት አይችልም።','When on, nobody can open your account on a new phone without the Telegram code — even with your password.')+'</div>';
+ h+='<div>'+(ver?'':b('tvSend','📨 '+X('ኮድ ላክ','Send code'),'#f5b301','#1a1100'))+b('tvLock',lock?'⏸ '+X('ጥበቃውን አጥፋ','Turn protection off'):'🔒 '+X('ጥበቃውን አብራ','Turn protection on'),lock?'#334155':'#10b981',lock?'#fff':'#02130c')+'</div>';
+ h+='<div id="tvIn" style="display:none;margin-top:10px"><input id="tvCode" inputmode="numeric" maxlength="6" placeholder="••••••" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid #334155;background:#020617;color:#fff;font-size:22px;letter-spacing:8px;text-align:center">'+b('tvGo','✅ '+X('አረጋግጥ','Verify'),'#10b981','#02130c')+'</div><div id="tvMsg" style="font-size:12.5px;margin-top:8px;min-height:16px"></div>';
+ box.innerHTML=h;
+ const msg=(t,ok)=>{const m=document.getElementById('tvMsg');if(m){m.textContent=t;m.style.color=ok?'#34d399':'#f87171'}};
+ const send=async(md)=>{mode=md;msg('⏳',true);const r=await window.uapi({act:'send'});if(r.ok){document.getElementById('tvIn').style.display='';msg(X('✅ ኮዱ ወደ ቴሌግራምዎ ተልኳል።','✅ The code was sent to your Telegram.'),true);try{document.getElementById('tvCode').focus()}catch(e){}}else msg(errTx(r.error))};
+ const s1=document.getElementById('tvSend');if(s1)s1.onclick=()=>send('verify');
+ const lk=document.getElementById('tvLock'),go=document.getElementById('tvGo');if(!lk||!go)return;lk.onclick=()=>send(lock?'unlock':'lock');
+ go.onclick=async()=>{const c=(document.getElementById('tvCode').value||'').trim();if(!/^\d{6}$/.test(c))return msg(X('6 አሃዝ ያስገቡ','Enter 6 digits'));
+  const body={act:'verify',code:c};if(mode==='lock')body.lock=true;if(mode==='unlock')body.lock=false;
+  const r=await window.uapi(body);if(r.ok){await adopt(r);V=null;window.tgVerPaint(true)}else msg(errTx(r.error))}};
+/* --- የመግቢያ ጥበቃ በር (ጥበቃ ላበሩ ደንበኞች፣ በአዲስ ስልክ) --- */
+/* ፈቃዱ በ Firebase ራሱ የሚጣራ ነው፦ ኮዱ ሲረጋገጥ ሰርቨሩ ለዚህ ስልክ ብቻ የሚሰራ ክፍለ-ጊዜ ይሰጣል */
+function claimOk(){try{const p=JSON.parse(decodeURIComponent(escape(atob(AU.idToken.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))));return +p.tgok>Date.now()}catch(e){return false}}
+async function adopt(r){if(!r||!r.ctok)return true;try{const d=await idp('accounts:signInWithCustomToken',{token:r.ctok,returnSecureToken:true});_setAU0({localId:AU.uid,idToken:d.idToken,refreshToken:d.refreshToken,expiresIn:d.expiresIn});return true}catch(e){return false}}
+let gateOn=false;
+async function gate(){if(gateOn||typeof AU==='undefined'||!AU||!AU.uid)return;
+ if(claimOk())return;
+ let v=null;try{const t=await tok();v=await fetch(FB_URL+'/tgVer/'+AU.uid+'.json?auth='+t).then(r=>r.ok?r.json():null)}catch(e){}
+ if(!v||!v.lock)return;
+ gateOn=true;const d=document.createElement('div');d.id='tgGate';d.style.cssText='position:fixed;inset:0;z-index:100002;background:rgba(2,6,23,.97);display:flex;align-items:center;justify-content:center;padding:20px;font-family:inherit';
+ d.innerHTML='<div style="max-width:360px;width:100%;background:#0f172a;border:1px solid #334155;border-radius:22px;padding:22px;color:#e2e8f0;text-align:center"><div style="font-size:42px">🔐</div><div style="font-weight:900;font-size:18px;margin:6px 0">'+X('የመግቢያ ማረጋገጫ','Login verification')+'</div><div style="font-size:13px;color:#94a3b8;margin-bottom:14px">'+X('አካውንትዎ በቴሌግራም ኮድ የተጠበቀ ነው። ወደ ቴሌግራምዎ የሚላከውን ኮድ ያስገቡ።','Your account is protected with a Telegram code. Enter the code sent to your Telegram.')+'</div><button id="tgGSend" style="width:100%;min-height:46px;border-radius:12px;border:0;background:#f5b301;color:#1a1100;font-weight:900;font-size:15px">📨 '+X('ኮድ ወደ ቴሌግራም ላክ','Send code to Telegram')+'</button><input id="tgGIn" inputmode="numeric" maxlength="6" placeholder="••••••" style="width:100%;box-sizing:border-box;margin-top:12px;padding:12px;border-radius:12px;border:1px solid #334155;background:#020617;color:#fff;font-size:22px;letter-spacing:8px;text-align:center"><button id="tgGGo" style="width:100%;min-height:46px;margin-top:10px;border-radius:12px;border:0;background:#10b981;color:#02130c;font-weight:900;font-size:15px">✅ '+X('አረጋግጥ','Verify')+'</button><div id="tgGMsg" style="font-size:13px;margin-top:10px;min-height:18px"></div><button id="tgGOut" style="margin-top:8px;background:none;border:0;color:#f87171;font-size:13px;min-height:40px">'+X('ውጣ','Log out')+'</button></div>';
+ document.body.appendChild(d);const msg=(t,ok)=>{const m=document.getElementById('tgGMsg');m.textContent=t;m.style.color=ok?'#34d399':'#f87171'};
+ document.getElementById('tgGSend').onclick=async()=>{msg('⏳',true);const r=await window.uapi({act:'send'});msg(r.ok?X('✅ ኮዱ ተልኳል — ቴሌግራምዎን ይመልከቱ','✅ Code sent — check your Telegram'):errTx(r.error),!!r.ok)};
+ document.getElementById('tgGGo').onclick=async()=>{const c=(document.getElementById('tgGIn').value||'').trim();if(!/^\d{6}$/.test(c))return msg(X('6 አሃዝ ያስገቡ','Enter 6 digits'));const r=await window.uapi({act:'verify',code:c});
+  if(r.ok){if(!(await adopt(r)))return msg(X('ስህተት ተፈጥሯል — እንደገና ይሞክሩ።','Something went wrong — please try again.'));d.remove();gateOn=false}else msg(errTx(r.error))};
+ document.getElementById('tgGOut').onclick=()=>{try{d.remove();gateOn=false;accountLogout()}catch(e){location.reload()}}}
+/* --- አዲስ ደንበኛ፦ አንዴ ብቻ ቴሌግራም እንዲያረጋግጥ ይጋበዛል --- */
+async function invite(){if(typeof AU==='undefined'||!AU||!AU.uid)return;const k='debo_tgask_'+AU.uid;try{if(localStorage.getItem(k))return}catch(e){}
+ let v=null;try{const t=await tok();v=await fetch(FB_URL+'/tgVer/'+AU.uid+'.json?auth='+t).then(r=>r.ok?r.json():null)}catch(e){return}
+ try{localStorage.setItem(k,'1')}catch(e){}if(v&&v.ts)return;
+ if(document.getElementById('tgGate')||document.getElementById('otpGate'))return;if(window.tguOpen)window.tguOpen()}
+function run(){setTimeout(gate,900);setTimeout(invite,6000)}
+const prevSet=window.setAU;if(typeof prevSet==='function'){window.setAU=function(){const r=prevSet.apply(this,arguments);run();return r};try{setAU=window.setAU}catch(e){}}
+run();
+})();</script>
+
 </body>
 </html>
