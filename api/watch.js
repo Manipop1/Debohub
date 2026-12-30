@@ -6,28 +6,65 @@
 // Env፦ FIREBASE_SA (ግዴታ)፣ TG_TOKEN፣ (አማራጭ) CRON_SECRET
 const L = require("./_lib");
 const F = require("./_fb");
+const U = require("./ucode");
 
 const USDT = "0x55d398326f99059fF775485246999027B3197955";
 const TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 const DEF_ADDR = "0x6ac6b4c22a8ff5debddc5b5baa4aa6316247c7d1";
-const RPC = ["https://bsc-dataseed.binance.org", "https://bsc-rpc.publicnode.com", "https://bsc-dataseed1.defibit.io", "https://bsc-dataseed1.ninicoin.io", "https://1rpc.io/bnb"];
+const RPC = ["https://bsc-rpc.publicnode.com", "https://bsc.drpc.org", "https://binance.llamarpc.com", "https://bsc-dataseed.binance.org", "https://bsc-dataseed1.defibit.io", "https://bsc-dataseed1.ninicoin.io", "https://1rpc.io/bnb"];
 const CH = 2000, EXP = 3 * 3600 * 1000, E18 = 100000000000000n;
 const f2 = n => (+n || 0).toFixed(2);
 const nid = now => "n" + now.toString(36) + Math.random().toString(36).slice(2, 5);
+let DL = 0; // የብሎክቼይን ፍተሻ የጊዜ ገደብ
+const left = () => DL - Date.now();
+const LIM = {}; // እያንዳንዱ RPC የሚፈቅደው ከፍተኛ የብሎክ ብዛት (ከስህተቱ ይማራል)
 
+async function call1(u, method, params, ms) {
+  const c = new AbortController(), to = setTimeout(() => c.abort(), Math.max(800, ms || 5000));
+  try {
+    const r = await fetch(u, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: c.signal });
+    const j = await r.json();
+    if (j.error) throw new Error(j.error.message || "rpc");
+    return j.result;
+  } finally { clearTimeout(to); }
+}
 async function rpc(method, params) {
   let last;
   for (const u of RPC) {
-    try {
-      const c = new AbortController(), to = setTimeout(() => c.abort(), 9000);
-      const r = await fetch(u, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: c.signal });
-      clearTimeout(to);
-      const j = await r.json();
-      if (j.error) throw new Error(j.error.message || "rpc");
-      return j.result;
-    } catch (e) { last = e; }
+    if (DL && left() < 1200) break;
+    try { return await call1(u, method, params, DL ? Math.min(5000, left() - 600) : 6000); } catch (e) { last = e; }
   }
-  throw last || new Error("rpc");
+  throw last || new Error("rpc timeout");
+}
+// በብዙ RPC፣ ገደባቸውን እየተማረ ሎጎችን ያመጣል። {logs, done} ይመልሳል (done = እስከ የተፈተሸው ብሎክ)
+async function logsRange(from, to, topic) {
+  let last;
+  for (const u of RPC) {
+    if (left() < 1500) break;
+    let max = LIM[u] || (to - from + 1), a = from;
+    const out = [];
+    try {
+      while (a <= to) {
+        if (left() < 1200) return { logs: out, done: a - 1 };
+        const b = Math.min(a + max - 1, to);
+        try {
+          const r = await call1(u, "eth_getLogs", [{ address: USDT, fromBlock: "0x" + a.toString(16), toBlock: "0x" + b.toString(16), topics: [TOPIC, null, topic] }], Math.min(5000, left() - 600));
+          out.push(...(r || [])); a = b + 1;
+        } catch (e) {
+          const m = /(\d+)\s*-\s*(\d+)\s*block/i.exec(e.message) || /(?:max(?:imum)?|limit(?:ed)?(?: to)?|up to)\D{0,25}?(\d{2,6})\s*block/i.exec(e.message) || /range[^\d]{0,30}(\d{2,6})/i.exec(e.message);
+          const n = m ? +(m[2] || m[1]) : 0;
+          if (n >= 10 && n < max) { max = n; LIM[u] = n; continue; }
+          if (/range|too many|exceed|limit/i.test(e.message) && max > 50) { max = Math.max(50, Math.floor(max / 4)); LIM[u] = max; continue; }
+          throw e;
+        }
+      }
+      return { logs: out, done: to };
+    } catch (e) {
+      last = e;
+      if (out.length || a > from) return { logs: out, done: a - 1 }; // ከፊሉ ተሳክቷል — ያለውን እናስቀምጥ
+    }
+  }
+  throw last || new Error("rpc timeout");
 }
 async function depAddr() {
   try {
@@ -79,18 +116,21 @@ async function handleLog(l, out) {
 }
 async function scanChain(out) {
   if (await F.db("GET", "settings/autoDepOff").catch(() => null)) { out.chain = "off"; return; }
+  DL = Date.now() + 22000;
   const A = await depAddr(), topic = "0x" + "0".repeat(24) + A.slice(2);
   const latest = parseInt(await rpc("eth_blockNumber", []), 16) - 5;
   const sb = await F.db("GET", "depState/blk").catch(() => null);
-  let from = sb ? (+sb + 1) : latest - 1500, n = 0;
-  if (from < latest - 600000) from = latest - 600000;
-  while (from <= latest && n < 15) {
+  let from = sb ? (+sb + 1) : latest - 1500;
+  if (from < latest - 30000) from = latest - 30000; // ከ3 ሰዓት በላይ የቆየ ጥያቄ ጊዜው ያልፋል
+  while (from <= latest && left() > 1500) {
     const to = Math.min(from + CH - 1, latest);
-    const logs = await rpc("eth_getLogs", [{ address: USDT, fromBlock: "0x" + from.toString(16), toBlock: "0x" + to.toString(16), topics: [TOPIC, null, topic] }]);
-    for (const l of logs || []) await handleLog(l, out);
-    await F.db("PUT", "depState/blk", to);
-    from = to + 1; n++;
+    const r = await logsRange(from, to, topic);
+    for (const l of r.logs || []) await handleLog(l, out);
+    if (r.done >= from) await F.db("PUT", "depState/blk", r.done);
+    if (r.done < to) break;
+    from = to + 1;
   }
+  out.behind = Math.max(0, latest - from + 1);
   out.blk = latest; out.chain = "ok";
   // ጊዜው ያለፈባቸው (3 ሰዓት) ጥያቄዎች
   const C = (await F.db("GET", "depAmt").catch(() => null)) || {}, now = Date.now(), up = {};
@@ -135,6 +175,13 @@ async function digest(out) {
   const text = "🔔 ደቦ — አዲስ ጥያቄዎች (" + lines.length + ")\n\n" + lines.slice(0, 25).join("\n") + (lines.length > 25 ? "\n…" : "") + "\n\n👉 https://debohub.com/owner";
   out.tg = await F.tgOwner(text);
   out.push = await F.pushOwners("ደቦ — አዲስ ጥያቄ (" + lines.length + ")", lines.slice(0, 3).join("\n"), F.SITE + "/owner", "Debo — new requests (" + en.length + ")", en.slice(0, 3).join("\n"));
+}
+
+// የደንበኞች ቴሌግራም፦ /start ማገናኘት እና የማሳወቂያ ወረፋ (Owner Panel ክፍት ባይሆንም)
+async function tgUsers(out) {
+  const tok = await U.botToken(); if (!tok) return;
+  out.linked = await U.processLinks(tok);
+  out.tgOut = await U.flushOutbox(tok);
 }
 
 // በየቀኑ (ከጠዋቱ 2 ሰዓት በኋላ በኢትዮጵያ ሰዓት) የባላንስ ቅጂ ወደ ቴሌግራም
@@ -183,7 +230,7 @@ module.exports = async (req, res) => {
     await F.db("PUT", "sys/watchRun", now);
   } catch (e) { return res.status(500).json({ ok: false, error: e.message }); }
 
-  for (const [name, fn] of [["chain", scanChain], ["digest", digest], ["backup", backup]]) {
+  for (const [name, fn] of [["chain", scanChain], ["digest", digest], ["tgUsers", tgUsers], ["backup", backup]]) {
     try { await fn(out); } catch (e) { out.errors.push(name + ": " + e.message); console.error("watch " + name + ":", e.message); }
   }
   await F.db("PUT", "sys/watchLast", { ts: now, credited: out.credited, unmatched: out.unmatched, newItems: out.newItems, blk: out.blk || 0, chain: out.chain || "", errors: out.errors.slice(0, 5) }).catch(() => {});

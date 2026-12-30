@@ -31,6 +31,15 @@ async function token() {
   TOK = { t: j.access_token, exp: Date.now() + (j.expires_in || 3600) * 1000 };
   return TOK.t;
 }
+// Firebase custom token (ለደንበኛ የቴሌግራም ማረጋገጫ ክፍለ-ጊዜ) — claims በ Firebase Rules ውስጥ auth.token.* ሆነው ይነበባሉ
+function customToken(uid, claims) {
+  const s = sa();
+  if (!s.client_email || !s.private_key) throw new Error("FIREBASE_SA missing");
+  const now = Math.floor(Date.now() / 1000);
+  const head = b64u(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+  const body = b64u(JSON.stringify({ iss: s.client_email, sub: s.client_email, aud: "https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit", iat: now, exp: now + 3600, uid, claims: claims || {} }));
+  return head + "." + body + "." + b64u(crypto.sign("RSA-SHA256", Buffer.from(head + "." + body), s.private_key));
+}
 async function db(method, path, body, qs, headers) {
   const u = `${L.FB_URL}/${path}.json?access_token=${await token()}${qs ? "&" + qs : ""}`;
   const r = await fetch(u, { method, headers: Object.assign({ "content-type": "application/json" }, headers || {}), body: body === undefined ? undefined : JSON.stringify(body) });
@@ -152,4 +161,4 @@ async function tgOwnerFile(name, content, caption) {
   return n;
 }
 
-module.exports = { SITE, hasSA, token, db, claimOnce, staffOf, ownerUids, vapid, pushTo, pushOwners, tgOwner, tgOwnerFile };
+module.exports = { SITE, hasSA, token, customToken, db, claimOnce, staffOf, ownerUids, vapid, pushTo, pushOwners, tgOwner, tgOwnerFile };
