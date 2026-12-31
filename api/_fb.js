@@ -23,7 +23,7 @@ async function token() {
   if (!s.client_email || !s.private_key) throw new Error("FIREBASE_SA missing");
   const now = Math.floor(Date.now() / 1000);
   const head = b64u(JSON.stringify({ alg: "RS256", typ: "JWT" }));
-  const claim = b64u(JSON.stringify({ iss: s.client_email, scope: "https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email", aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 }));
+  const claim = b64u(JSON.stringify({ iss: s.client_email, scope: "https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/identitytoolkit https://www.googleapis.com/auth/cloud-platform", aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 }));
   const sig = b64u(crypto.sign("RSA-SHA256", Buffer.from(head + "." + claim), s.private_key));
   const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=" + head + "." + claim + "." + sig });
   const j = await r.json().catch(() => ({}));
@@ -39,6 +39,13 @@ function customToken(uid, claims) {
   const head = b64u(JSON.stringify({ alg: "RS256", typ: "JWT" }));
   const body = b64u(JSON.stringify({ iss: s.client_email, sub: s.client_email, aud: "https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit", iat: now, exp: now + 3600, uid, claims: claims || {} }));
   return head + "." + body + "." + b64u(crypto.sign("RSA-SHA256", Buffer.from(head + "." + body), s.private_key));
+}
+// Firebase Auth (አድሚን)፦ የደንበኛን ኢሜል «የተረጋገጠ» ማድረግ
+async function setEmailVerified(uid) {
+  const pid = sa().project_id; if (!pid) throw new Error("project_id missing");
+  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${pid}/accounts:update`, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + await token() }, body: JSON.stringify({ localId: uid, emailVerified: true }) });
+  if (!r.ok) throw new Error("auth " + r.status);
+  return true;
 }
 async function db(method, path, body, qs, headers) {
   const u = `${L.FB_URL}/${path}.json?access_token=${await token()}${qs ? "&" + qs : ""}`;
@@ -161,4 +168,4 @@ async function tgOwnerFile(name, content, caption) {
   return n;
 }
 
-module.exports = { SITE, hasSA, token, customToken, db, claimOnce, staffOf, ownerUids, vapid, pushTo, pushOwners, tgOwner, tgOwnerFile };
+module.exports = { SITE, hasSA, token, customToken, setEmailVerified, db, claimOnce, staffOf, ownerUids, vapid, pushTo, pushOwners, tgOwner, tgOwnerFile };
