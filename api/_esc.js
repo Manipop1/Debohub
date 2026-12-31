@@ -59,7 +59,14 @@ async function walletApply(uid, delta, k, extra) {
   return short ? { st: "short", fee: 0 } : { st: "already", fee: took };
 }
 // የ P2P ክፍያ (ከሻጩ)፦ settings/p2pFeePct (ነባሪ 0.2%)
+// 🎁 ነፃ ክፍያ ቀን፦ settings/feeFree {from, until}፤ ካልተቀመጠ ነባሪው ጥር 1 2027 (የኢትዮጵያ ሰዓት) ሙሉ ቀን
+const FREE_DEF = { from: Date.UTC(2026, 11, 31, 21), until: Date.UTC(2027, 0, 1, 21) };
+async function freeNow() {
+  const ff = await F.db("GET", "settings/feeFree").catch(() => null), w = ff && typeof ff === "object" ? ff : FREE_DEF, now = Date.now();
+  return now >= (+w.from || 0) && now < (+w.until || 0);
+}
 async function feeOf(c, key, def) {
+  if (await freeNow()) return 0;
   const p = await F.db("GET", "settings/" + (key || "p2pFeePct")).catch(() => null);
   const pct = p == null ? (def == null ? 1.17 : def) : Math.max(0, Math.min(5, +p || 0));
   return Math.round(c * pct / 100);
@@ -82,6 +89,21 @@ async function adAdjust(ad, delta, mark) {
 async function stat(uid, key, mark) {
   if (!(await F.claimOnce(`statMark/${uid}/${mark}`, Date.now()))) return;
   await cas("sellerStats/" + uid, x => { x = x && typeof x === "object" ? x : {}; return Object.assign({}, x, { [key]: (+x[key] || 0) + 1, ts: Date.now() }); }).catch(() => {});
+}
+
+// 🏆 የወሩ ምርጥ ሻጮች፦ lb/{YYYY-MM (የኢትዮጵያ ሰዓት)}/{seller} = {c, n, name} — አንዴ ብቻ ይቆጠራል
+const monthKey = t => new Date((t || Date.now()) + 3 * 3600e3).toISOString().slice(0, 7);
+async function lbAdd(ad, e, c, mark) {
+  if (!e || !e.seller || !(c > 0)) return;
+  if (!(await F.claimOnce(`lbMark/${mark}`, Date.now()))) return;
+  const a = await F.db("GET", `ads/${ad}`).catch(() => null);
+  let name = String((a && a.name) || "").slice(0, 40);
+  if (!name) { const u = await F.db("GET", `users/${e.seller}/name`).catch(() => null); name = String(u || "").slice(0, 40); }
+  name = name.trim() || "Seller";
+  await cas(`lb/${monthKey()}/${e.seller}`, x => { x = x && typeof x === "object" ? x : {}; return { c: (+x.c || 0) + c, n: (+x.n || 0) + 1, name, ts: Date.now() }; }).catch(() => {});
+  // ለገዢው፦ ጠቅላላ የገዛው (በ Wallet ላይ ለማሳየት)
+  if (e.buyer) await cas(`sellerStats/${e.buyer}`, x => { x = x && typeof x === "object" ? x : {}; return Object.assign({}, x, { boughtC: (+x.boughtC || 0) + c, bdone: (+x.bdone || 0) + 1 }); }).catch(() => {});
+  await cas(`sellerStats/${e.seller}`, x => { x = x && typeof x === "object" ? x : {}; return Object.assign({}, x, { soldC: (+x.soldC || 0) + c }); }).catch(() => {});
 }
 // ===== መቆለፍ (ትዕዛዝ ሲፈጠር) =====
 async function lock(ad, b, o, e) {
@@ -172,6 +194,7 @@ async function settle(ad, b, mode, by, setOrder) {
   await F.db("PATCH", "", up);
   if (mode === "return" && e.k) await adAdjust(ad, c, e.k + "_r");
   if (mode === "release" && e.k) await stat(e.seller, "done", e.k + "_d");
+  if (mode === "release" && e.k) await lbAdd(ad, e, c, e.k + "_lb");
   if (mode === "release" && (fee > 0 || bfee > 0)) await feeSplit(ad, b, e, fee, bfee, k);
   if (mode === "release") push(e.buyer, `✅ ${f2(back)} USDT ወደ Wallet ገብቷል`, `✅ ${f2(back)} USDT added to your Wallet`);
   return true;
@@ -240,4 +263,4 @@ async function kick(ad, b) {
   const [o, e, a] = await Promise.all([F.db("GET", `adOrders/${ad}/${b}`).catch(() => null), F.db("GET", `escrow/${ad}/${b}`).catch(() => null), F.db("GET", `ads/${ad}`).catch(() => null)]);
   return one(ad, b, o, e, Date.now(), pmOf(a));
 }
-module.exports = { tick, kick, settle, lock, one, PAY_MIN };
+module.exports = { lbAdd, monthKey, freeNow, FREE_DEF, tick, kick, settle, lock, one, PAY_MIN };
