@@ -1061,9 +1061,9 @@ setInterval(function(){document.querySelectorAll('[data-cd]').forEach(function(e
     <div class="soc-wrap">
       <div class="soc-ttl">💬 ያግኙን</div>
       <div class="soc-row">
-        <a data-ct="tg" class="soc-b soc-tg" href="https://t.me/Debo_hube_support" target="_blank" rel="noopener"><i class="fa-brands fa-telegram"></i>Telegram</a>
-        <a data-ct="ig" class="soc-b soc-ig" href="https://www.instagram.com/debo_hube" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i>Instagram</a>
-        <a data-ct="tt" class="soc-b soc-tt" href="https://www.tiktok.com/@debo.p2p" target="_blank" rel="noopener"><i class="fa-brands fa-tiktok"></i>TikTok</a>
+        <a data-ct="tg" class="soc-b soc-tg" aria-label="Telegram" title="Telegram" href="https://t.me/Debo_hube_support" target="_blank" rel="noopener"><i class="fa-brands fa-telegram"></i>Telegram</a>
+        <a data-ct="ig" class="soc-b soc-ig" aria-label="Instagram" title="Instagram" href="https://www.instagram.com/debo_hube" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i>Instagram</a>
+        <a data-ct="tt" class="soc-b soc-tt" aria-label="TikTok" title="TikTok" href="https://www.tiktok.com/@debo.p2p" target="_blank" rel="noopener"><i class="fa-brands fa-tiktok"></i>TikTok</a>
         <a data-ct="ph" class="soc-b soc-ph" href="tel:+251974944043"><i class="fa-solid fa-phone"></i>ደውሉ<small>+251 974 944 043</small></a>
       </div>
     </div>
@@ -5452,12 +5452,12 @@ html.light #kcSheet .sh{background:#fff;color:#0f172a}
   const acc=['tele','cbe'].filter(k=>F.pay[k]).map(k=>'<div class="mt-3 rounded-2xl border border-slate-800 p-3"><div class="text-[12px] font-bold text-slate-300">'+NAMES[k]+'</div>'+inp(k+'Name',L('የሂሳብ ባለቤት ስም','Account holder name'),'',F[k+'Name'],'type="text"')+inp(k,L('ቁጥር / የሂሳብ ቁጥር','Phone / account number'),'',F[k],'type="text" inputmode="numeric"')+'</div>').join('');
   panel.innerHTML='<div class="max-w-lg mx-auto p-4 pb-28"><div class="flex items-center justify-between"><div class="text-xl font-black text-white">'+L('አዲስ ማስታወቂያ','New ad')+'</div><button type="button" onclick="adClose()" class="w-9 h-9 rounded-full bg-slate-800 text-slate-300">✕</button></div>'
   +'<div class="mt-4 grid grid-cols-2 gap-1 p-1 rounded-2xl bg-slate-900 border border-slate-800"><button type="button" onclick="adSide(\'sell\')" class="py-3 rounded-xl text-sm font-black '+(sell?'bg-rose-500 text-white':'text-slate-300')+'">'+L('USDT ሽጥ','Sell USDT')+'</button><button type="button" onclick="adSide(\'buy\')" class="py-3 rounded-xl text-sm font-black '+(!sell?'bg-emerald-500 text-slate-950':'text-slate-300')+'">'+L('USDT ግዛ','Buy USDT')+'</button></div>'
-  +sec(L('ዋጋ','Pricing'),L('ዋጋ ለ1 USDT (ETB)','Price per USDT (ETB)'))+inp('price','e.g. 157.20','ETB',F.price)
+  +sec(L('ዋጋ','Pricing'),L('ዋጋ ለ1 USDT (ETB)','Price per USDT (ETB)'))+inp('price',L('ለምሳሌ 195.00','e.g. 195.00'),L('ብር','ETB'),F.price)
   +sec(L('መጠን','Amount'),sell?L('ለመሸጥ የሚፈልጉት ጠቅላላ USDT','How much USDT you want to sell in total'):L('ለመግዛት የሚፈልጉት ጠቅላላ USDT','How much USDT you want to buy in total'))+inp('usdt','0.00','USDT',F.usdt)
   +(sell?'<div class="mt-2 text-sm text-slate-400">'+L('ያለ፦','Available:')+' <b id="adAv" class="text-white">'+fm(av)+' USDT</b> · '+L('ሊሸጡ የሚችሉት፦','Max to sell:')+' <b id="adMax" class="text-white">'+fm(maxSell())+'</b> <button type="button" onclick="adAll()" class="ml-2 font-black text-amber-400">'+L('ሁሉንም','Use all')+'</button><div id="adNeed" class="mt-1 text-[12px] text-slate-500"></div></div>':'')
   +'<div id="adErr" class="mt-2 text-[13px] font-bold text-rose-400"></div>'
   +sec(L('የግብይት ገደብ','Trade limits'),L('ዝቅተኛ እና ከፍተኛ ETB በአንድ ግብይት','Minimum and maximum ETB per trade'))
-  +'<div class="grid grid-cols-2 gap-3"><div><div class="mt-2 text-[12px] text-slate-400">Minimum (ETB)</div>'+inp('min','1000','ETB',F.min)+'</div><div><div class="mt-2 text-[12px] text-slate-400">Maximum (ETB)</div>'+inp('max','50000','ETB',F.max)+'</div></div>'
+  +'<div class="grid grid-cols-2 gap-3"><div><div class="mt-2 text-[12px] text-slate-400">'+L('ዝቅተኛ (ብር)','Minimum (ETB)')+'</div>'+inp('min','1000',L('ብር','ETB'),F.min)+'</div><div><div class="mt-2 text-[12px] text-slate-400">'+L('ከፍተኛ (ብር)','Maximum (ETB)')+'</div>'+inp('max','50000',L('ብር','ETB'),F.max)+'</div></div>'
   +sec(L('የክፍያ መንገድ','Payment methods'),sell?L('ገዢዎች ብር የሚልኩበት — ቢያንስ አንድ ይምረጡ','Where buyers send ETB — pick at least one'):L('የሚከፍሉበትን ይምረጡ','Pick how you will pay'))
   +'<div class="mt-2 flex gap-2">'+meth+'</div>'+acc
   +'<button type="button" id="adGo" onclick="adPublish()" class="mt-6 w-full py-4 rounded-2xl bg-amber-400 text-slate-950 text-base font-black">'+L('ማስታወቂያ አትም','Publish ad')+'</button>'
@@ -5535,16 +5535,23 @@ html.light #kcSheet .sh{background:#fff;color:#0f172a}
  let myOrd={};
  async function loadOrd(){if(!logged())return;try{const r=await rt('GET','adOrders/'+AU.uid+'_sell',undefined,await tok());myOrd=(r&&typeof r==='object')?r:{}}catch(e){myOrd={}}}
  const ordLive=()=>Object.values(myOrd).filter(o=>o&&(o.status==='pending'||o.status==='paid'));
- const stTxt=s=>({pending:L('ክፍያ ይጠበቃል','Waiting for payment'),paid:L('ገዢ ከፍያለሁ ብሏል','Buyer says paid'),released:L('ተጠናቋል','Completed'),cancelled:L('ተሰርዟል','Cancelled'),rejected:L('ውድቅ ተደርጓል','Rejected')}[s]||s);
+ window.escKick=async function(ad,b){try{const t=await tok();const r=await fetch('/api/watch?esc=1',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({ad:ad,b:b})});return await r.json().catch(()=>({}))}catch(e){return {}}};
+ const stTxt=s=>({pending:L('ክፍያ ይጠበቃል','Waiting for payment'),paid:L('ገዢ ከፍያለሁ ብሏል','Buyer says paid'),released:L('ተጠናቋል','Completed'),cancelled:L('ተሰርዟል','Cancelled'),rejected:L('ውድቅ ተደርጓል','Rejected'),dispute:L('በደቦ ቡድን እየታየ ነው','Under review by Debo')}[s]||s);
  function ordHtml(){
   const L2=Object.entries(myOrd).filter(([,o])=>o&&o.buyer).sort((x,y)=>(y[1].ts||0)-(x[1].ts||0)).slice(0,10);
   if(!L2.length)return '';
   return '<div class="font-black text-white mb-2">'+L('የግዢ ትዕዛዞች','Buy orders')+'</div>'+L2.map(([b,o])=>{const live=o.status==='pending'||o.status==='paid';
    return '<div class="rounded-2xl border '+(o.status==='paid'?'border-amber-400/60':'border-slate-800')+' bg-slate-900 p-3 mb-2"><div class="flex items-center justify-between gap-2"><div class="min-w-0 text-sm"><b class="text-white">'+esc(o.buyerName||'User')+'</b>'+(window.dbOn&&window.dbOn(b)?'<span class="dbOn">Online</span>':'')+' <span class="text-slate-400 font-mono text-[11px]">'+esc(o.buyerDh||'')+'</span><div class="text-[12px] text-slate-300 mt-0.5"><span class="font-mono">'+fm(o.usdtC/100)+'</span> USDT · <span class="font-mono">'+fm(o.etb)+'</span> '+L('ብር','ETB')+' · '+(NAMES[o.method]||esc(o.method||''))+'</div></div><span class="text-[11px] font-black '+(o.status==='paid'?'text-amber-300':(o.status==='released'?'text-emerald-400':'text-slate-400'))+'">'+stTxt(o.status)+'</span></div>'
    +((o.txId||o.rc)?'<div class="mt-2 flex items-center gap-2 flex-wrap text-[12px]">'+(o.txId?'<span class="text-slate-400">TxID</span> <b class="font-mono text-white break-all">'+esc(o.txId)+'</b><button type="button" onclick="copyText(\''+esc(o.txId)+'\',this)" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-200"><i class="fa-regular fa-copy"></i></button>':'')+(o.rc?'<button type="button" onclick="adRcView(\''+esc(b)+'\')" class="px-3 py-1.5 rounded-xl bg-sky-500/20 text-sky-300 font-black">🧾 '+L('ደረሰኝ እይ','View receipt')+'</button>':'')+'</div>':'')
-   +(live?'<div class="mt-2 flex gap-2">'+(o.status==='paid'?'<button type="button" onclick="adOrdSend(\''+esc(b)+'\')" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-black">'+L('አጽድቅ · USDT ላክ','Approve · Send USDT')+'</button><button type="button" onclick="adOrdSt(\''+esc(b)+'\',\'released\')" class="px-3 py-2.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-black">'+L('ተልኳል ✓','Sent ✓')+'</button>':'')+'<button type="button" onclick="adOrdSt(\''+esc(b)+'\',\'rejected\')" class="px-3 py-2.5 rounded-xl bg-slate-800 text-rose-300 text-xs font-black">'+L('ውድቅ','Reject')+'</button></div>':'')+'</div>'}).join('')+'<div class="mb-6"></div>'}
+   +(live?(o.status==='paid'?'<div class="mt-2 text-[12px] text-amber-200">'+L('USDT በ Escrow ተቆልፏል። ብሩ በባንክዎ ወይም በቴሌብርዎ መተግበሪያ ውስጥ መግባቱን ካረጋገጡ በኋላ ብቻ ይልቀቁ — ስክሪንሾት ብቻ አይመኑ።','The USDT is locked in escrow. Release only after you see the money in your bank or telebirr app — do not trust a screenshot alone.')+'</div><div class="mt-2 flex gap-2"><button type="button" onclick="adRelease(\''+esc(b)+'\')" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-black">'+L('ብሩ ደርሶኛል · USDT ልቀቅ','Payment received · Release USDT')+'</button><button type="button" onclick="adDispute(\''+esc(b)+'\',\'seller\')" class="px-3 py-2.5 rounded-xl bg-slate-800 text-amber-300 text-xs font-black">'+L('ችግር አለ','Report a problem')+'</button></div>':'<div class="mt-2 flex gap-2 items-center"><span class="flex-1 text-[12px] text-slate-400">'+L('ገዢው እስኪከፍል ይጠብቁ — USDT በ Escrow ተቆልፏል።','Waiting for the buyer to pay — the USDT is locked in escrow.')+'</span><button type="button" onclick="adOrdSt(\''+esc(b)+'\',\'rejected\')" class="px-3 py-2.5 rounded-xl bg-slate-800 text-rose-300 text-xs font-black">'+L('ውድቅ','Reject')+'</button></div>'):(o.status==='dispute'?'<div class="mt-2 text-[12px] text-amber-200">'+L('⚖️ የደቦ ቡድን ሁለቱንም ወገን አይቶ ይወስናል፤ USDT በ Escrow ተጠብቋል።','⚖️ The Debo team will review both sides and decide; the USDT is safe in escrow.')+'</div>':''))+'</div>'}).join('')+'<div class="mb-6"></div>'}
  window.adOrdSt=async function(b,s){if(s==='rejected'&&!confirm(L('ትዕዛዙ ውድቅ ይደረግ?','Reject this order?')))return;
-  try{await rt('PUT','adOrders/'+AU.uid+'_sell/'+b+'/status',s,await tok());await loadOrd();paintMine();try{mktRefresh()}catch(e){}}catch(e){alert(L('አልተሳካም፤ እንደገና ይሞክሩ','Failed — try again'))}};
+  try{await rt('PUT','adOrders/'+AU.uid+'_sell/'+b+'/status',s,await tok());await escKick(AU.uid+'_sell',b);await loadOrd();paintMine();try{mktRefresh()}catch(e){}}catch(e){alert(L('አልተሳካም፤ እንደገና ይሞክሩ','Failed — try again'))}};
+ window.adRelease=async function(b){const o=myOrd[b];if(!o)return;
+  if(!confirm(L('✅ '+fm(o.usdtC/100)+' USDT ለገዢው ይለቀቃል።\n\n'+fm(o.etb)+' ብር በባንክዎ ወይም በቴሌብርዎ ውስጥ በእርግጥ ገብቷል?\n\nከተለቀቀ በኋላ መመለስ አይቻልም።','✅ '+fm(o.usdtC/100)+' USDT will be released to the buyer.\n\nHave '+fm(o.etb)+' ETB really arrived in your bank or telebirr?\n\nThis cannot be undone.')))return;
+  await adOrdSt(b,'released')};
+ window.adDispute=async function(b,who,ad){const note=prompt(L('ችግሩን በአጭሩ ይግለጹ (ለምሳሌ፦ ብሩ አልደረሰኝም)','Briefly describe the problem (e.g. the money did not arrive)'),'');if(note===null)return;
+  const A=ad||(AU.uid+'_sell'),up={};up['adOrders/'+A+'/'+b+'/status']='dispute';up['adOrders/'+A+'/'+b+'/disputeBy']=who;if(note.trim())up['adOrders/'+A+'/'+b+'/disputeNote']=note.trim().slice(0,300);
+  try{await rt('PATCH','',up,await tok());await escKick(A,b);alert(L('ወደ ደቦ ቡድን ተልኳል። USDT በ Escrow ተጠብቆ ይቆያል።','Sent to the Debo team. The USDT stays safe in escrow.'));try{await loadOrd();paintMine()}catch(e){}try{if(ad)orderSheet(ad,true)}catch(e){}}catch(e){alert(L('አልተሳካም፤ እንደገና ይሞክሩ','Failed — try again'))}};
  window.adOrdSend=function(b){const o=myOrd[b];if(!o)return;adClose();window._adSend=ads[AU.uid+'_sell']?{id:AU.uid+'_sell'}:null;
   try{openWallet('tr')}catch(e){alert(L('Wallet መክፈት አልተቻለም','Could not open Wallet'));return}
   const fill=()=>{try{const i=g('trId'),m=g('wAmt');if(i&&!i.value){i.value=o.buyerDh;trLook()}if(m&&!m.value)m.value=(o.usdtC/100).toFixed(2)}catch(e){}};setTimeout(fill,600);setTimeout(fill,1600)};
@@ -5576,8 +5583,11 @@ html.light #kcSheet .sh{background:#fff;color:#0f172a}
  const ordKey=id=>'adOrders/'+id+'/'+AU.uid;
  async function getPay(a){let p=null;try{p=await rt('GET','adPay/'+a.uid+'_'+a.side,undefined,await tok())}catch(e){}
   p=p||{};['tele','teleName','cbe','cbeName'].forEach(k=>{if(!p[k]&&a[k])p[k]=a[k]});return p}
+ function escSteps(st,o){const at=st==='pending'?1:(st==='paid'||st==='dispute')?2:3,lb=[L('Escrow ተቆልፏል','Locked in escrow'),L('ከፍለዋል','You paid'),L('USDT ተለቀቀ','USDT released')];
+  let left='';if(st==='pending'&&o&&o.ts){const m=Math.max(0,Math.ceil((+o.ts+30*60e3-Date.now())/60e3));left='<div class="mt-2 text-[12px] text-slate-400">'+L('ለመክፈል የቀረው ጊዜ፦ '+m+' ደቂቃ','Time left to pay: '+m+' min')+'</div>'}
+  return '<div class="mt-4 flex items-center gap-1.5">'+lb.map((t,i)=>'<div class="flex-1"><div style="height:4px;border-radius:4px;background:'+(i<at?'var(--acc)':'var(--line)')+'"></div><div class="mt-1 text-[11px] font-bold '+(i<at?'text-white':'text-slate-500')+'">'+t+'</div></div>').join('')+'</div>'+left}
  function paintOrder(a,id,o,pay){
-  const st=o&&o.status,live=st==='pending'||st==='paid';sh2.dataset.live=live?'1':'0';sh2.dataset.st=String(st||'');
+  const st=o&&o.status,live=st==='pending'||st==='paid'||st==='dispute';sh2.dataset.live=live?'1':'0';sh2.dataset.st=String(st||'');
   const head='<div class="w-full max-w-lg max-h-[92vh] overflow-y-auto bg-slate-900 border border-slate-800 rounded-t-3xl sm:rounded-3xl p-5"><div class="flex justify-end"><button type="button" onclick="adSheetClose()" class="text-slate-400 text-xl">✕</button></div>'
    +'<div class="text-lg font-black text-white">'+L('USDT ግዛ','Buy USDT')+'</div>'
    +'<div class="mt-3"><span class="text-4xl font-black font-mono text-emerald-400">'+fm(a.price).replace(/\.?0+$/,'')+'</span> <span class="text-sm text-slate-400">'+L('ብር / USDT','ETB / USDT')+'</span></div>'
@@ -5587,9 +5597,9 @@ html.light #kcSheet .sh{background:#fff;color:#0f172a}
    const k=o.method||(a.pay||[])[0],num=pay[k]||'',nm=pay[k+'Name']||'';
    h=head+'<div class="mt-4 rounded-2xl border border-slate-800 p-3 text-sm"><div class="flex justify-between"><span class="text-slate-400">'+L('የሚከፍሉት','You pay')+'</span><b class="text-white font-mono">'+fm(o.etb)+' '+L('ብር','ETB')+'</b></div><div class="flex justify-between mt-1"><span class="text-slate-400">'+L('የሚቀበሉት','You receive')+'</span><b class="text-emerald-400 font-mono">'+fm(o.usdtC/100)+' USDT</b></div></div>'
    +'<div class="mt-3 rounded-2xl border border-amber-400/40 bg-amber-400/10 p-3"><div class="text-[12px] text-amber-200">'+L('ብሩን ወደዚህ ይላኩ — ','Send the ETB to — ')+(NAMES[k]||esc(k))+'</div>'+(num?'<div class="mt-1 font-black text-white">'+esc(nm)+'</div><div class="flex items-center gap-2"><span class="text-xl font-black font-mono text-white">'+esc(num)+'</span><button type="button" onclick="copyText(\''+esc(num)+'\',this)" class="px-2 py-1 rounded-lg bg-slate-800 text-xs text-slate-200"><i class="fa-regular fa-copy"></i></button></div>':'<div class="mt-1 text-sm text-slate-300">'+L('የክፍያ ዝርዝር አልተገኘም','Payment details not found')+'</div>')+'</div>'
-   +'<div class="mt-3 text-sm font-black '+(st==='paid'?'text-amber-300':'text-slate-300')+'">'+stTxt(st)+'</div>'
+   +escSteps(st,o)+'<div class="mt-3 text-sm font-black '+(st==='paid'?'text-amber-300':'text-slate-300')+'">'+stTxt(st)+'</div>'
    +(st==='pending'?rcUi()+'<button type="button" onclick="adOrdPaid()" class="mt-3 w-full py-3.5 rounded-2xl bg-emerald-500 text-slate-950 text-sm font-black">'+L('ከፍያለሁ','I have paid')+'</button><button type="button" onclick="adOrdCancel()" class="mt-2 w-full py-3 rounded-2xl bg-slate-800 text-rose-300 text-sm font-black">'+L('ትዕዛዝ ሰርዝ','Cancel order')+'</button>'
-    :'<div class="mt-2 text-[12px] text-slate-300">'+(o.txId?'TxID: <b class="font-mono">'+esc(o.txId)+'</b> ':'')+(o.rc?'· 🧾 '+L('ደረሰኝ ተልኳል','Receipt sent'):'')+'</div><div class="mt-2 text-[12px] text-slate-400">'+L('ሻጩ ክፍያውን አይቶ USDT ወደ Wallet ይልካል። ካልደረሰዎት ድጋፍን ያነጋግሩ።','The seller will confirm and send USDT to your Wallet. Contact support if it does not arrive.')+'</div>')
+    :'<div class="mt-2 text-[12px] text-slate-300">'+(o.txId?'TxID: <b class="font-mono">'+esc(o.txId)+'</b> ':'')+(o.rc?'· 🧾 '+L('ደረሰኝ ተልኳል','Receipt sent'):'')+'</div>'+(st==='dispute'?'<div class="mt-2 text-[12px] text-amber-200">'+L('⚖️ የደቦ ቡድን ሁለቱንም ወገን አይቶ ይወስናል፤ USDT በ Escrow ተጠብቋል።','⚖️ The Debo team will review both sides and decide; the USDT is safe in escrow.')+'</div>':'<div class="mt-2 text-[12px] text-slate-400">'+L('USDT በ Escrow ተቆልፏል። ሻጩ ብሩ መድረሱን ሲያረጋግጥ በራሱ ወደ Wallet ይገባል።','The USDT is locked in escrow. When the seller confirms your payment, it goes into your Wallet automatically.')+'</div><button type="button" onclick="adDispute(\''+esc(AU.uid)+'\',\'buyer\',\''+esc(id)+'\')" class="mt-3 w-full py-3 rounded-2xl bg-slate-800 text-amber-300 text-sm font-black">'+L('ችግር አለ · ለደቦ አሳውቅ','Report a problem to Debo')+'</button>'))
    +'<button type="button" onclick="adSheetClose()" class="mt-3 w-full py-3 rounded-2xl bg-slate-800 text-slate-200 text-sm font-black">'+L('ዝጋ','Close')+'</button></div>';
   }else{
    const ms=(a.pay||[]).map((k,i)=>'<label class="px-4 py-2.5 rounded-2xl bg-slate-800 text-slate-200 text-sm font-black flex items-center gap-2"><input type="radio" name="adsM" value="'+esc(k)+'" '+(i===0?'checked':'')+'>'+(NAMES[k]||esc(k))+'</label>').join('');
@@ -5621,11 +5631,11 @@ html.light #kcSheet .sh{background:#fff;color:#0f172a}
   if(bad){er.textContent=bad;return}
   btn.disabled=true;er.textContent='';
   try{const t=await tok(),dh=await dhEnsure();if(!dh)throw new Error('dh');
-   await rt('PUT',ordKey(id),{ad:id,buyer:AU.uid,buyerName:String((account&&account.name)||'User').slice(0,40),buyerDh:dh,seller:a.uid,method:m,price:a.price,usdtC:usdtC,etb:+etb.toFixed(2),status:'pending',ts:Date.now()},t);
+   await rt('PUT',ordKey(id),{ad:id,buyer:AU.uid,buyerName:String((account&&account.name)||'User').slice(0,40),buyerDh:dh,seller:a.uid,method:m,price:a.price,usdtC:usdtC,etb:+etb.toFixed(2),status:'pending',ts:Date.now()},t);try{escKick(id,AU.uid)}catch(e){}
    try{window.adNotify&&adNotify(a,id,'new',usdtC,etb,m)}catch(_e){}
    orderSheet(id)}
   catch(e){const c=String(e&&e.message);er.textContent=(c==='401'||c==='403')?L('አልተፈቀደም — ማስታወቂያው ተዘግቷል ወይም ንቁ ትዕዛዝ አለዎት (Firebase rules ታትመዋል?)','Not allowed — the ad is closed or you already have an active order (are the Firebase rules published?)'):L('አልተሳካም፤ እንደገና ይሞክሩ','Failed — try again');btn.disabled=false}};
- const setSt=async s=>{const id=sh2.dataset.id;try{await rt('PUT',ordKey(id)+'/status',s,await tok());orderSheet(id)}catch(e){alert(L('አልተሳካም፤ እንደገና ይሞክሩ','Failed — try again'))}};
+ const setSt=async s=>{const id=sh2.dataset.id;try{await rt('PUT',ordKey(id)+'/status',s,await tok());await escKick(id,AU.uid);orderSheet(id)}catch(e){alert(L('አልተሳካም፤ እንደገና ይሞክሩ','Failed — try again'))}};
  window.adOrdPaid=async function(){
   const id=sh2.dataset.id,er=g('adsRcErr'),btn=document.querySelector('#adSheet button[onclick="adOrdPaid()"]'),tx=rcTx.replace(/\s+/g,'').toUpperCase(),say=m=>{if(er)er.textContent=m},fin=()=>{if(btn)btn.disabled=false};
   if(!rcFile&&!tx){say(L('ቢያንስ የክፍያ ደረሰኝ ወይም Transaction ID ያስገቡ።','Provide at least the payment receipt or the Transaction ID.'));return}
@@ -6762,6 +6772,26 @@ window.verSend=async function(idt,first){var d=null;try{d=await api({act:'send'}
  if(oldSend)return oldSend(idt,first)};
 })();</script>
 
+<script id="signinAlert">/* ===== የደህንነት ማሳወቂያዎች፦ መግቢያ፣ አዲስ መሳሪያ፣ መውጫ፣ የይለፍ ቃል ለውጥ (ኢሜል + ቴሌግራም + ኖቲፊኬሽን) ===== */(function(){
+var EV=null;
+function lg(){return(typeof LANG!=='undefined'&&LANG==='en')?'en':'am'}
+function did(){try{var d=localStorage.getItem('debo_did');if(d&&/^[a-f0-9]{32}$/.test(d))return d;var a=new Uint8Array(16);crypto.getRandomValues(a);d=Array.from(a,function(x){return('0'+x.toString(16)).slice(-2)}).join('');localStorage.setItem('debo_did',d);return d}catch(e){return''}}
+function post(t,body,keep){return fetch('/api/ecode',{method:'POST',keepalive:!!keep,headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(Object.assign({lang:lg()},body))}).catch(function(){})}
+async function go(){try{var u=(typeof AU!=='undefined'&&AU)?AU:null;if(!u||!u.uid)return;var k='debo_si_'+u.uid,ev=EV;EV=null;
+ if(!ev&&sessionStorage.getItem(k))return;var d=did();if(!d)return;var t=typeof tok==='function'?await tok():'';if(!t)return;
+ sessionStorage.setItem(k,'1');await post(t,{act:'signin',did:d,ev:ev||undefined})}catch(e){}}
+/* የመግቢያ እና የይለፍ ቃል ለውጥን መለየት */
+var oi=window.idp;if(typeof oi==='function'){window.idp=async function(path,body){var r=await oi.apply(this,arguments);
+ try{if(/accounts:(signInWithPassword|signUp|signInWithIdp)/.test(path))EV='login';
+  if(path==='accounts:update'&&body&&body.password){EV=null;setTimeout(async function(){try{var t=await tok();if(t)post(t,{act:'pw'})}catch(e){}},1200)}}catch(e){}
+ return r};try{idp=window.idp}catch(e){}}
+/* መውጫ */
+var ol=window.accountLogout;if(typeof ol==='function'){window.accountLogout=async function(){var a=arguments,self=this;
+ try{if(typeof AU!=='undefined'&&AU&&AU.uid&&typeof tok==='function'){var t=await Promise.race([tok(),new Promise(function(r){setTimeout(function(){r('')},1800)})]);if(t)post(t,{act:'logout'},true);try{sessionStorage.removeItem('debo_si_'+AU.uid)}catch(e){}}}catch(e){}
+ return ol.apply(self,a)};try{accountLogout=window.accountLogout}catch(e){}}
+var p=window.setAU;if(typeof p==='function'){window.setAU=function(){var r=p.apply(this,arguments);setTimeout(go,1500);return r};try{setAU=window.setAU}catch(e){}}
+setTimeout(go,2500);})();</script>
+
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Ethiopic:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style id="ethioSkin">
 /* ደቦ 2027 — ብሩህ: ኢትዮጵያዊ + ግራፍ · ጨለማ: ጥቁር + ኢትዮጵያዊ (የመጨረሻው የዲዛይን ንብርብር) */
@@ -6814,6 +6844,23 @@ html body #walletCard .ethSpark{display:block;width:100%;height:46px;margin-top:
 html body .tabbtn.on i{color:var(--eon)!important;filter:none!important}
 html body .tabbtn.on::before{background:linear-gradient(90deg,#078930 0 33%,#FCDD09 33% 66%,#DA121A 66%)!important;box-shadow:none!important}
 @media (min-width:1100px){html.light body .tabs{background:#FFFDF8!important}html:not(.light) body .tabs{background:#0B0F13!important}html body .tabbtn.on{background:color-mix(in srgb,var(--eon) 12%,transparent)!important}}
+/* ግርጌ፦ ትናንሽና ንጹህ የማህበራዊ ሚዲያ ምልክቶች */
+html body .soc-wrap{margin:0 auto 14px}
+html body .soc-ttl{font-size:12px;font-weight:700;color:var(--mut);margin-bottom:10px;letter-spacing:.2px}
+html body .soc-row{gap:10px;align-items:center;justify-content:center}
+html body .soc-b{flex-direction:row;width:auto;gap:0;font-size:0;line-height:0;color:var(--mut)}
+html body .soc-b i{width:40px;height:40px;border-radius:50%;font-size:17px;background:var(--card)!important;border:1px solid var(--line);box-shadow:none!important;transition:transform .15s,border-color .15s}
+html body .soc-tg i{color:#229ED9}
+html body .soc-ig i{color:#E1306C}
+html body .soc-tt i{color:var(--tx)}
+html body .soc-b:hover i{border-color:var(--egold);transform:translateY(-1px)}
+html body .soc-ph{height:40px;padding:0 14px 0 4px;gap:8px;border-radius:999px;background:var(--card);border:1px solid var(--line);line-height:1}
+html body .soc-ph i{width:32px;height:32px;font-size:13px;border:0;background:var(--brand)!important;color:#fff}
+html body .soc-ph small{display:inline;font-size:12px;font-weight:700;color:var(--tx);margin:0}
+html body .soc-ph:hover{border-color:var(--egold)}
+/* ሳጥን ውስጥ ሳጥን እንዳይታይ፦ በፍሬም ውስጥ ያሉ ግብዓቶች ግልጽ ይሁኑ */
+html body input.bg-transparent,html body textarea.bg-transparent,html body select.bg-transparent{background:transparent!important;border:0!important;box-shadow:none!important}
+html.light body > header{background:var(--hd)!important;background-image:none!important}
 </style>
 </body>
 </html>
