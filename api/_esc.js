@@ -38,20 +38,31 @@ function note(u, am, en, go) {
 const push = (u, am, en) => F.pushTo(u, "ደቦ P2P", am, F.SITE + "/", "Debo P2P", en).catch(() => 0);
 
 // የሻጩን wallet በአቶሚክ መንገድ መቀየር (ምልክቱ k ደግሞ እንዳይደገም)
-async function walletApply(uid, delta, k) {
-  let short = false;
+// delta < 0 ሲሆን፦ extra (ክፍያ) ካለ፣ ቀሪ ሂሳቡ እስከፈቀደ ድረስ ብቻ ይቀነሳል (ዋናው መጠን ግን ሙሉ መሆን አለበት)
+async function walletApply(uid, delta, k, extra) {
+  let short = false, took = 0;
   const r = await cas("wallets/" + uid, w => {
     w = w && typeof w === "object" ? w : {};
-    if (w.escApplied && w.escApplied[k]) return undefined;           // ቀድሞ ተፈጽሟል
+    if (w.escApplied && w.escApplied[k]) { took = +(w.escFee && w.escFee[k]) || 0; return undefined; }   // ቀድሞ ተፈጽሟል
     const bal = Math.round(+w.bal || 0);
     if (delta < 0 && bal + delta < 0) { short = true; return undefined; }
-    const now = Date.now(), keep = {};
-    for (const [x, t] of Object.entries(w.escApplied || {})) if (now - (+t || 0) < 3 * 864e5) keep[x] = +t || now;   // የቆዩትን ምልክቶች (ከ3 ቀን በላይ) ያጸዳል
-    keep[k] = now;
-    return Object.assign({}, w, { bal: bal + delta, escApplied: keep });
+    const ex = delta < 0 && extra > 0 ? Math.max(0, Math.min(extra, bal + delta)) : 0;
+    took = ex;
+    const now = Date.now(), keep = {}, fees = {};
+    for (const [x, t] of Object.entries(w.escApplied || {})) if (now - (+t || 0) < 3 * 864e5) { keep[x] = +t || now; if (w.escFee && w.escFee[x] != null) fees[x] = w.escFee[x]; }   // የቆዩትን ምልክቶች (ከ3 ቀን በላይ) ያጸዳል
+    keep[k] = now; if (ex) fees[k] = ex;
+    const nw = Object.assign({}, w, { bal: bal + delta - ex, escApplied: keep });
+    if (Object.keys(fees).length) nw.escFee = fees; else delete nw.escFee;
+    return nw;
   });
-  if (r.ok) return "applied";
-  return short ? "short" : "already";
+  if (r.ok) return { st: "applied", fee: took };
+  return short ? { st: "short", fee: 0 } : { st: "already", fee: took };
+}
+// የ P2P ክፍያ (ከሻጩ)፦ settings/p2pFeePct (ነባሪ 0.2%)
+async function feeOf(c, key, def) {
+  const p = await F.db("GET", "settings/" + (key || "p2pFeePct")).catch(() => null);
+  const pct = p == null ? (def == null ? 1.17 : def) : Math.max(0, Math.min(5, +p || 0));
+  return Math.round(c * pct / 100);
 }
 
 
@@ -87,7 +98,8 @@ async function lock(ad, b, o, e) {
   if (!cur || cur.k !== k || cur.st !== "locking") return "busy";
   if (claimed.ok && claimed.old && FINAL[claimed.old.st]) await F.db("PUT", `escrowLog/${ad}_${b}_${claimed.old.ts || now}`, claimed.old).catch(() => {});
   // 2) ከሻጩ ላይ መቀነስ
-  const w = await walletApply(s, -c, k);
+  const fee0 = await feeOf(c);
+  const wr = await walletApply(s, -c, k, fee0), w = wr.st, fee = wr.fee;
   if (w === "short") {
     const up = { [`escrow/${ad}/${b}`]: null, [`adOrders/${ad}/${b}/status`]: "rejected", [`adOrders/${ad}/${b}/why`]: "seller_balance" };
     Object.assign(up, note(b, "❌ ትዕዛዙ አልተሳካም — የሻጩ USDT በቂ አይደለም፤ ሌላ ማስታወቂያ ይምረጡ", "❌ Order failed — the seller does not have enough USDT; please choose another ad"));
@@ -95,7 +107,7 @@ async function lock(ad, b, o, e) {
     return "short";
   }
   // 3) ተቆልፏል
-  const up = { [`escrow/${ad}/${b}/st`]: "held", [`escrow/${ad}/${b}/heldAt`]: now, [`ledger/${s}/${k}`]: { t: "esc_hold", amt: -c, ts: now, note: "ለትዕዛዝ በ Escrow ተቆልፏል" } };
+  const up = { [`escrow/${ad}/${b}/st`]: "held", [`escrow/${ad}/${b}/heldAt`]: now, [`escrow/${ad}/${b}/fee`]: fee, [`escrow/${ad}/${b}/bfee`]: await feeOf(c, "p2pBuyerFeePct", 0.49), [`ledger/${s}/${k}`]: { t: "esc_hold", amt: -(c + fee), ts: now, note: fee ? `ለትዕዛዝ በ Escrow ተቆልፏል (${f2(fee)} USDT ክፍያን ጨምሮ)` : "ለትዕዛዝ በ Escrow ተቆልፏል" } };
   Object.assign(up, note(b, `🔒 ${f2(c)} USDT በ Escrow ተቆልፏል — አሁን በደህና መክፈል ይችላሉ። ሻጩ ብሩ መድረሱን ሲያረጋግጥ USDT በራሱ ወደ Wallet ይገባል።`, `🔒 ${f2(c)} USDT is locked in escrow — you can now pay safely. When the seller confirms your payment, the USDT goes into your Wallet automatically.`));
   Object.assign(up, note(s, `🆕 አዲስ ትዕዛዝ፦ ${f2(c)} USDT በ Escrow ተቆልፏል። ብሩ ወደ ሂሳብዎ ሲገባ ብቻ «ልቀቅ» ይጫኑ።`, `🆕 New order: ${f2(c)} USDT is locked in escrow. Only tap «Release» once the money is in your account.`));
   await F.db("PATCH", "", up);
@@ -103,6 +115,32 @@ async function lock(ad, b, o, e) {
   await stat(s, "total", k);
   push(s, `🆕 አዲስ ትዕዛዝ — ${f2(c)} USDT`, `🆕 New order — ${f2(c)} USDT`);
   return "held";
+}
+
+// ክፍያውን መመዝገብ፤ የሻጩ ጋባዥ ካለ ድርሻው (settings/p2pRefShare፣ ነባሪ 50%) ወደ Wallet ይገባል
+async function feeSplit(ad, b, e, fee, bfee, k) {
+  if (!(await F.claimOnce(`p2pFees/${k}`, { feeC: fee, bFeeC: bfee, ad, b, seller: e.seller, buyer: e.buyer, ts: Date.now() }))) return;
+  const sh = await F.db("GET", "settings/p2pRefShare").catch(() => null), share = Math.max(0, Math.min(100, sh == null ? 50 : +sh || 0));
+  const o = await F.db("GET", `adOrders/${ad}/${b}`).catch(() => null) || {};
+  for (const [who, amt, tag] of [[e.seller, fee, "S"], [e.buyer, bfee, "B"]]) {
+    try {
+      if (!(amt > 0)) continue;
+      const rb = await F.db("GET", `users/${who}/refBy`).catch(() => null);
+      if (!rb || typeof rb !== "string" || rb === who) continue;
+      const part = Math.round(amt * share / 100);
+      if (!(part > 0)) continue;
+      const rk = "F" + tag + k;
+      const r = await walletApply(rb, part, rk);
+      if (r.st !== "applied") continue;
+      const etb = Math.round(part / 100 * (+o.price || 0) * 100) / 100, now = Date.now(), up = {
+        [`p2pFees/${k}/ref${tag}`]: { uid: rb, usdtC: part },
+        [`ledger/${rb}/${rk}`]: { t: "ref_p2p", amt: part, ts: now, note: "የጓደኛ ኮሚሽን (P2P)" },
+        [`refEarn/${rb}/${rk}`]: { amt: etb, usdtC: part, p2p: true, paid: true, from: "P2P", ts: now }
+      };
+      Object.assign(up, note(rb, `🎁 የጓደኛ ኮሚሽን፦ ${f2(part)} USDT ወደ Wallet ገብቷል።`, `🎁 Referral commission: ${f2(part)} USDT added to your Wallet.`, "w"));
+      await F.db("PATCH", "", up);
+    } catch (er) { console.error("feeSplit:", er.message); }
+  }
 }
 
 // ===== መልቀቅ / መመለስ =====
@@ -115,15 +153,17 @@ async function settle(ad, b, mode, by, setOrder) {
   });
   const e = claimed.val;
   if (!e || e.st !== "settling" || e.mode !== mode) return false;
-  const c = Math.round(+e.usdtC), to = mode === "release" ? e.buyer : e.seller, k = e.sk;
-  await walletApply(to, c, k);
+  const c = Math.round(+e.usdtC), fee = Math.round(+e.fee || 0), to = mode === "release" ? e.buyer : e.seller, k = e.sk;
+  const bfee = mode === "release" ? Math.min(c, Math.round(+e.bfee || 0)) : 0;
+  const back = mode === "release" ? c - bfee : c + fee;
+  await walletApply(to, back, k);
   const up = {
     [`escrow/${ad}/${b}/st`]: mode === "release" ? "released" : "returned", [`escrow/${ad}/${b}/at`]: now,
-    [`ledger/${to}/${k}`]: { t: mode === "release" ? "esc_in" : "esc_back", amt: c, ts: now, note: mode === "release" ? "ከ Escrow ተለቋል" : "ከ Escrow ተመልሷል" }
+    [`ledger/${to}/${k}`]: { t: mode === "release" ? "esc_in" : "esc_back", amt: back, ts: now, note: mode === "release" ? "ከ Escrow ተለቋል" : "ከ Escrow ተመልሷል" }
   };
   if (setOrder) up[`adOrders/${ad}/${b}/status`] = mode === "release" ? "released" : "cancelled";
   if (mode === "release") {
-    Object.assign(up, note(e.buyer, `✅ ${f2(c)} USDT ከ Escrow ወደ Wallet ገብቷል — ግብይቱ ተጠናቋል።`, `✅ ${f2(c)} USDT moved from escrow into your Wallet — the trade is complete.`, "w"));
+    Object.assign(up, note(e.buyer, `✅ ${f2(back)} USDT ከ Escrow ወደ Wallet ገብቷል — ግብይቱ ተጠናቋል።${bfee ? ` (የደቦ ክፍያ ${f2(bfee)} USDT ተቀንሷል)` : ""}`, `✅ ${f2(back)} USDT moved from escrow into your Wallet — the trade is complete.${bfee ? ` (Debo fee of ${f2(bfee)} USDT deducted)` : ""}`, "w"));
     Object.assign(up, note(e.seller, `✅ ትዕዛዙ ተጠናቋል — ${f2(c)} USDT ለገዢው ተለቋል።`, `✅ Order completed — ${f2(c)} USDT released to the buyer.`, "w"));
   } else {
     Object.assign(up, note(e.seller, `↩ ${f2(c)} USDT ከ Escrow ወደ Wallet ተመልሷል።`, `↩ ${f2(c)} USDT returned from escrow to your Wallet.`, "w"));
@@ -132,7 +172,8 @@ async function settle(ad, b, mode, by, setOrder) {
   await F.db("PATCH", "", up);
   if (mode === "return" && e.k) await adAdjust(ad, c, e.k + "_r");
   if (mode === "release" && e.k) await stat(e.seller, "done", e.k + "_d");
-  if (mode === "release") push(e.buyer, `✅ ${f2(c)} USDT ወደ Wallet ገብቷል`, `✅ ${f2(c)} USDT added to your Wallet`);
+  if (mode === "release" && (fee > 0 || bfee > 0)) await feeSplit(ad, b, e, fee, bfee, k);
+  if (mode === "release") push(e.buyer, `✅ ${f2(back)} USDT ወደ Wallet ገብቷል`, `✅ ${f2(back)} USDT added to your Wallet`);
   return true;
 }
 

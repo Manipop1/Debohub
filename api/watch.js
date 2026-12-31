@@ -7,6 +7,7 @@
 const L = require("./_lib");
 const F = require("./_fb");
 const E = require("./_esc");
+const WD = require("./_wd");
 const U = require("./ucode");
 
 const USDT = "0x55d398326f99059fF775485246999027B3197955";
@@ -311,6 +312,20 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true, r: await E.kick(ad, by) });
     } catch (e) { console.error("esc:", e.message); return res.status(500).json({ ok: false, error: e.message }); }
   }
+  // ---- ራስ-ሰር ወጪ፦ ደንበኛ ጥያቄ ሲልክ ወዲያው · Owner የሙቅ Wallet ሁኔታ ----
+  if (q.wd || q.hot) {
+    if (!F.hasSA()) return res.status(500).json({ ok: false });
+    const idToken = L.bearer(req), user = await L.verifyUser(idToken);
+    if (!user) return res.status(401).json({ ok: false });
+    try {
+      if (q.hot) { if (!(await L.isAdmin(user.localId, idToken))) return res.status(403).json({ ok: false }); return res.status(200).json(await WD.status()); }
+      const b = L.body(req) || {}, rid = String(b.rid || "");
+      if (!/^[\w-]{4,40}$/.test(rid)) return res.status(400).json({ ok: false });
+      if (L.limited("wdk:" + user.localId, 6, 60e3)) return res.status(429).json({ ok: false });
+      const out = {}; await WD.tick(out, [user.localId, rid]);
+      return res.status(200).json({ ok: true, r: out.autoWd });
+    } catch (e) { console.error("wd:", e.message); return res.status(500).json({ ok: false, error: e.message }); }
+  }
   if (!q.run) return res.status(400).json({ ok: false });
   if (process.env.CRON_SECRET && q.key !== process.env.CRON_SECRET) return res.status(403).json({ ok: false });
   if (!F.hasSA()) { console.error("watch: FIREBASE_SA missing"); return res.status(500).json({ ok: false, error: "FIREBASE_SA missing" }); }
@@ -322,7 +337,7 @@ module.exports = async (req, res) => {
     await F.db("PUT", "sys/watchRun", now);
   } catch (e) { return res.status(500).json({ ok: false, error: e.message }); }
 
-  for (const [name, fn] of [["escrow", E.tick], ["chain", scanChain], ["digest", digest], ["tgUsers", tgUsers], ["backup", backup]]) {
+  for (const [name, fn] of [["escrow", E.tick], ["autoWd", WD.tick], ["chain", scanChain], ["digest", digest], ["tgUsers", tgUsers], ["backup", backup]]) {
     try { await fn(out); } catch (e) { out.errors.push(name + ": " + e.message); console.error("watch " + name + ":", e.message); }
   }
   await F.db("PUT", "sys/watchLast", { ts: now, credited: out.credited, unmatched: out.unmatched, newItems: out.newItems, blk: out.blk || 0, chain: out.chain || "", errors: out.errors.slice(0, 5) }).catch(() => {});

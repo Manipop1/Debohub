@@ -6,6 +6,8 @@
 //  POST {act:'verify', code}    → ትክክል ከሆነ ኢሜሉ በ Firebase Auth ውስጥ «የተረጋገጠ» ይሆናል
 //  POST {act:'status'}
 //  POST {act:'signin', did}    → ከአዲስ መሳሪያ ሲገባ፦ ኢሜል + ቴሌግራም + ኖቲፊኬሽን
+//  POST {act:'lmap', id, pass} → በስልክ/Gmail ካርታ መግቢያ (ኢሜሉ ለደንበኛው አይገለጥም)
+//  POST {act:'lchk', id}       → ይህ ስልክ/Gmail ተይዟል? (taken, mine)
 //  POST {act:'logout'} / {act:'pw'} → የመውጫ / የይለፍ ቃል ለውጥ ማሳወቂያ
 //  GET  ?secure=TOKEN          → «እኔ አይደለሁም»፦ ሁሉንም መሳሪያዎች ያስወጣል
 const crypto = require("crypto");
@@ -256,11 +258,45 @@ async function signinAlert(req, res, user, b, lang) {
   return res.status(200).json(await notifyUser(user, first ? "login" : "newdev", lang, dv, ip, key));
 }
 
+
+/* ---- ስልክ/Gmail → መግቢያ (loginMap ለሕዝብ አይነበብም፤ እዚህ በሰርቨር ብቻ) ---- */
+const FBK = process.env.FB_KEY || "AIzaSyC2aRYreA3BSwnyGNeeSabTdTDgDO8CMdE";
+function h53(s, sd) { let a = 0xdeadbeef ^ sd, b = 0x41c6ce57 ^ sd; for (let i = 0, c; i < s.length; i++) { c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return 4294967296 * (2097151 & b) + (a >>> 0); }
+const mapKey = p => "p" + h53(p, 1).toString(36) + h53(p, 2).toString(36);
+async function mapRate(req, max) {
+  const ip = L.ip(req), k = crypto.createHash("sha256").update(ip + ":lm").digest("hex").slice(0, 20), now = Date.now();
+  if (L.limited("lm:" + ip, Math.ceil(max / 3), 10 * 60e3)) return false;
+  const path = "sys/rl/lm/" + k, cur = await F.db("GET", path).catch(() => null);
+  const fresh = !cur || now - (+cur.t || 0) > 3600e3, n = fresh ? 1 : (+cur.n || 0) + 1;
+  if (!fresh && n > max) return false;
+  await F.db("PUT", path, { n, t: fresh ? now : +cur.t }).catch(() => {});
+  return true;
+}
+async function mapApi(req, res, b) {
+  const id = String(b.id || "").trim().toLowerCase();
+  if (id.length < 5 || id.length > 120) return res.status(400).json({ ok: false });
+  if (!(await mapRate(req, b.act === "lmap" ? 30 : 60))) return res.status(429).json({ ok: false, error: "TOO_MANY_ATTEMPTS_TRY_LATER" });
+  const m = await F.db("GET", "loginMap/" + mapKey(id)).catch(() => null);
+  if (b.act === "lchk") {
+    let mine = false;
+    if (m && m.u && L.bearer(req)) { const u = await L.verifyUser(L.bearer(req)).catch(() => null); mine = !!(u && u.localId === m.u); }
+    return res.status(200).json({ ok: true, taken: !!(m && m.e), mine });
+  }
+  const pass = String(b.pass || "");
+  if (!m || !m.e || !pass || pass.length > 200) return res.status(200).json({ ok: false, error: "INVALID_LOGIN_CREDENTIALS" });
+  const r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + FBK, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: m.e, password: pass, returnSecureToken: true }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { const msg = (d.error && d.error.message) || "ERR"; return res.status(200).json({ ok: false, error: /TOO_MANY/.test(msg) ? "TOO_MANY_ATTEMPTS_TRY_LATER" : /DISABLED/.test(msg) ? "USER_DISABLED" : "INVALID_LOGIN_CREDENTIALS" }); }
+  return res.status(200).json({ ok: true, d });
+}
+
 async function handler(req, res) {
   if (req.method === "GET" && req.query && req.query.secure) return secureGet(req, res);
   if (req.method !== "POST") return res.status(405).json({ ok: false });
   if (!F.hasSA()) return res.status(500).json({ ok: false, error: "FIREBASE_SA missing" });
   try {
+    { const b0 = L.body(req); if (b0 && (b0.act === "lmap" || b0.act === "lchk")) return await mapApi(req, res, b0); }
     const user = await L.verifyUser(L.bearer(req));
     if (!user) return res.status(401).json({ ok: false });
     const uid = user.localId, b = L.body(req), now = Date.now(), lang = b.lang === "en" ? "en" : "am";
