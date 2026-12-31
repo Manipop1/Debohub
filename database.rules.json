@@ -134,6 +134,9 @@
         },
         "cbeName": {
           ".validate": false
+        },
+        "payMin": {
+          ".validate": "newData.val() === 15 || newData.val() === 30 || newData.val() === 45 || newData.val() === 60"
         }
       }
     },
@@ -712,6 +715,21 @@
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || (root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)))",
         ".write": false
+      }
+    },
+    "sellerStats": {
+      ".read": true,
+      ".write": false
+    },
+    "adEvidence": {
+      "$ad": {
+        "$b": {
+          ".read": "auth != null && ($b === auth.uid || $ad.beginsWith(auth.uid + '_') || (root.child('admins').child(auth.uid).val() === true && (root.child('settings').child('ownerOtpOn').val() !== true || root.child('ownerSess').child(auth.uid).val() > now)) || (root.child('staff').child(auth.uid).child('role').exists() && root.child('staff').child(auth.uid).child('active').val() !== false))",
+          "$who": {
+            ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && (auth != null && root.child('adOrders').child($ad).child($b).child('status').val() === 'dispute' && (($who === 'buyer' && $b === auth.uid) || ($who === 'seller' && $ad.beginsWith(auth.uid + '_'))))",
+            ".validate": "newData.isString() && newData.val().beginsWith('data:image/') && newData.val().length < 600000"
+          }
+        }
       }
     }
   }
