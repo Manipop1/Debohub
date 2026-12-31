@@ -541,6 +541,36 @@
         },
         "$other": {
           ".validate": false
+        },
+        "mpesa": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "mpesaName": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "boa": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "boaName": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "dashen": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "dashenName": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "awash": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "awashName": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "coop": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "coopName": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
         }
       }
     },
@@ -739,6 +769,17 @@
     "lbMark": {
       ".read": false,
       ".write": false
+    },
+    "rates": {
+      ".read": true,
+      "$ratee": {
+        "$ad": {
+          "$b": {
+            ".write": "(auth == null || root.child('tgVer').child(auth.uid).child('lock').val() !== true || (auth.token.tgok != null && auth.token.tgok > now) || root.child('admins').child(auth.uid).val() === true) && auth != null && !data.exists() && root.child('escrow').child($ad).child($b).child('st').val() === 'released' && ((auth.uid === $b && root.child('escrow').child($ad).child($b).child('seller').val() === $ratee) || ($ad.beginsWith(auth.uid + '_') && $ratee === $b && root.child('escrow').child($ad).child($b).child('seller').val() === auth.uid))",
+            ".validate": "newData.hasChildren(['r','by','ts']) && newData.child('r').isNumber() && newData.child('r').val() >= 1 && newData.child('r').val() <= 5 && newData.child('by').val() === auth.uid && newData.child('ts').isNumber() && (!newData.child('c').exists() || (newData.child('c').isString() && newData.child('c').val().length <= 200)) && (!newData.child('n').exists() || (newData.child('n').isString() && newData.child('n').val().length <= 40))"
+          }
+        }
+      }
     }
   }
 }
