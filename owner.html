@@ -296,7 +296,7 @@ html body .admin-hd .flex.items-center.gap-3.shrink-0{margin-right:96px}
           <div><label class="block text-[11px] text-slate-400 mb-1">ዝቅተኛ ማስገባት (Deposit) USDT</label><input type="number" step="0.01" min="0" id="admMinDep" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono"></div>
         </div>
         <div><label class="block text-[11px] text-slate-400 mb-1">ዝቅተኛ የ Admin መሸጫ ዋጋ (ብር / 1 USDT)</label><input type="number" step="0.01" min="0" id="admPriceMin" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono"></div><div><label class="block text-[11px] text-slate-400 mb-1">ከፍተኛ የ Admin መሸጫ ዋጋ (0 = ገደብ የለም)</label><input type="number" step="0.01" min="0" id="admPriceMax" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono"></div><div><label class="block text-[11px] text-slate-400 mb-1">ተ.እ.ታ (VAT) % (0 = ዝግ)</label><div class="flex items-center gap-1"><button type="button" onclick="this.parentNode.querySelector('input').stepDown()" class="w-9 h-9 shrink-0 rounded-xl bg-slate-800 text-white font-black">−</button><input type="number" step="0.5" min="0" max="50" id="admVat" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono text-center"><button type="button" onclick="this.parentNode.querySelector('input').stepUp()" class="w-9 h-9 shrink-0 rounded-xl bg-slate-800 text-white font-black">+</button></div></div>
-<div><label class="block text-[11px] text-slate-400 mb-1">ጋባዥ ኮሚሽን % (0 = ዝግ)</label><input type="number" step="0.1" min="0" max="50" id="admRef" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono"></div>
+<div><label class="block text-[11px] text-slate-400 mb-1">ጋባዥ ኮሚሽን % (0 = ዝግ)</label><input type="number" step="0.1" min="0" max="50" id="admRef" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono"></div><div><label class="block text-[11px] text-slate-400 mb-1">P2P የሽያጭ ክፍያ % (ከሻጩ · 0 = ነፃ)</label><input type="number" step="0.05" min="0" max="5" id="admP2pFee" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono"></div><div><label class="block text-[11px] text-slate-400 mb-1">P2P የግዢ ክፍያ % (ከገዢው · 0 = ነፃ)</label><input type="number" step="0.01" min="0" max="5" id="admP2pBFee" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono"></div><div><label class="block text-[11px] text-slate-400 mb-1">ከP2P ክፍያው ለጋባዥ የሚሄደው %</label><input type="number" step="5" min="0" max="100" id="admP2pRef" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono"></div>
         <div><label class="block text-[11px] text-slate-400 mb-1">ለተጠቃሚዎች ማስታወቂያ (ባዶ = የለም)</label><input type="text" id="admNotice" maxlength="200" placeholder="ለምሳሌ: ዛሬ ከ 8 ሰዓት በኋላ አገልግሎት አይኖርም" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"></div>
         <button onclick="adminSaveSettings()" class="px-5 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black rounded-xl text-xs active:scale-95">
           ቅንብሩን ሴቭ አድርግ
@@ -508,7 +508,7 @@ async function notifyTg(uid,text){if(!API||!admToken)return;try{let d=await apiC
       document.getElementById('admMinSell').value = appConfig.minSell ?? 1; document.getElementById('admMinWd').value = appConfig.minWd ?? 5; document.getElementById('admMinDep').value = appConfig.minDep ?? 1;
       document.getElementById('admMaxSell').value = appConfig.maxSell ?? 0;
       document.getElementById('admNotice').value = appConfig.notice || '';
-      document.getElementById('admRef').value = appConfig.refPct ?? 2;
+      document.getElementById('admRef').value = appConfig.refPct ?? 2; document.getElementById('admP2pFee').value = appConfig.p2pFeePct ?? 1.17; document.getElementById('admP2pBFee').value = appConfig.p2pBuyerFeePct ?? 0.49; document.getElementById('admP2pRef').value = appConfig.p2pRefShare ?? 50;
 document.getElementById('admVat').value = appConfig.vatPct ?? 5;
 document.getElementById('admPriceMin').value = appConfig.priceMin ?? '';
 document.getElementById('admPriceMax').value = appConfig.priceMax ?? '';
@@ -702,7 +702,7 @@ document.getElementById('admPriceMax').value = appConfig.priceMax ?? '';
       appConfig.minBuy = _pn('admMinBuy', 1); appConfig.maxBuy = _pn('admMaxBuy', 0);
       appConfig.minSell = _pn('admMinSell', 1); appConfig.maxSell = _pn('admMaxSell', 0); appConfig.minWd = Math.max(0.01, _pn('admMinWd', 5)); appConfig.minDep = Math.max(0.01, _pn('admMinDep', 1));
       appConfig.notice = document.getElementById('admNotice').value.trim().slice(0, 200);
-      appConfig.refPct = _pn('admRef', 2);
+      appConfig.refPct = _pn('admRef', 2); appConfig.p2pFeePct = Math.min(5, Math.max(0, _pn('admP2pFee', 1.17))); appConfig.p2pBuyerFeePct = Math.min(5, Math.max(0, _pn('admP2pBFee', 0.49))); appConfig.p2pRefShare = Math.min(100, Math.max(0, _pn('admP2pRef', 50)));
 appConfig.vatPct = Math.min(50, _pn('admVat', 5));
 appConfig.priceMin = _pn('admPriceMin', 0); appConfig.priceMax = _pn('admPriceMax', 0);
 if (appConfig.priceMax > 0 && appConfig.priceMin > appConfig.priceMax) { alert('ዝቅተኛው ዋጋ ከከፍተኛው መብለጥ አይችልም'); return; }
@@ -1262,7 +1262,8 @@ window.bcSend=async function(test){
   h+='<div class="bg-slate-950 border border-slate-800 rounded-xl p-3"><div class="font-bold text-amber-400 mb-2">⏳ የሚጠባበቁ ('+pend.length+')</div>'+(pend.map(([uid,rid,r])=>{
    const u=U[uid]||{},nm=E(u.name||uid.slice(0,6)),ph=u.phone?' <span class="font-mono text-slate-500">'+E(u.phone)+'</span>':'';
    const dec=(ok,type)=>"wpDecide('"+E(uid)+"','"+E(rid)+"',"+ok+",'"+type+"')";
-   if(r.type==='withdraw'){const ad=addrOf(r.dest);const mine=Object.values((R||{})[uid]||{}),prior=mine.some(x=>x&&x!==r&&x.type==='withdraw'&&x.status==='done'&&addrOf(x.dest)===ad),big=(+r.amt||0)>=((+window._wdBig||50)*100),d24=mine.filter(x=>x&&x.type==='withdraw'&&(+x.ts||0)>=Date.now()-864e5&&(x.status==='pending'||x.status==='done')).reduce((n,x)=>n+(+x.amt||0),0),flagsHtml='<div class="mt-1 flex flex-wrap gap-1 text-[10px] font-bold">'+(prior?'':'<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">⚠ አዲስ አድራሻ</span>')+(big?'<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300">🔶 ትልቅ መጠን</span>':'')+'<span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">24ሰ: '+c2(d24)+' USDT</span></div>';return '<div class="py-3 border-t border-slate-800"><div class="text-white"><b class="text-sky-400">⬆ '+nm+'</b>'+ph+' — <b class="text-amber-300 font-mono">'+c2(r.amt)+' USDT</b> ወጪ ጠይቋል'+cdBadge(r.ts,true)+'</div>'+flagsHtml+'<div class="text-slate-400 mt-1">'+E(netOf(r.dest))+'</div><div class="mt-1 flex items-center gap-2"><span class="flex-1 break-all font-mono text-white select-all">'+E(ad)+'</span><button data-a="'+E(ad)+'" onclick="wpCopyAddr(this.dataset.a)" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-[11px] font-bold">📋 Copy</button></div><div class="mt-2 flex gap-2">'+btn('bg-emerald-500/20 text-emerald-300','✅ Accept (ገቢ አድርጌያለሁ)',dec(true,'withdraw'))+btn('bg-rose-500/20 text-rose-300','ውድቅ',dec(false,'withdraw'))+'</div></div>'}
+   if(r.type==='withdraw'){const ad=addrOf(r.dest);const mine=Object.values((R||{})[uid]||{}),prior=mine.some(x=>x&&x!==r&&x.type==='withdraw'&&x.status==='done'&&addrOf(x.dest)===ad),big=(+r.amt||0)>=((+window._wdBig||50)*100),d24=mine.filter(x=>x&&x.type==='withdraw'&&(+x.ts||0)>=Date.now()-864e5&&(x.status==='pending'||x.status==='done')).reduce((n,x)=>n+(+x.amt||0),0),flagsHtml='<div class="mt-1 flex flex-wrap gap-1 text-[10px] font-bold">'+(prior?'':'<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">⚠ አዲስ አድራሻ</span>')+(big?'<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300">🔶 ትልቅ መጠን</span>':'')+'<span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">24ሰ: '+c2(d24)+' USDT</span></div>';if(r.status==='sending')return '<div class="py-3 border-t border-slate-800 text-white">🤖 <b class="text-sky-400">'+nm+'</b> — <b class="font-mono">'+c2(r.amt)+' USDT</b> በራስ-ሰር እየተላከ ነው'+(r.txHash?' · <a class="text-sky-300 underline" target="_blank" href="https://bscscan.com/tx/'+E(r.txHash)+'">TxID</a>':'')+(r.review?' · <span class="text-rose-300">⚠ በእጅ ይመልከቱ ('+E(r.review)+')</span>':'')+'</div>';
+   return (r.manual?'<div class="pt-2 text-[10px] text-amber-300">🤖→✋ በእጅ፦ '+E({max:'ከገደቡ በላይ',userDay:'የደንበኛው የቀን ገደብ',day:'የቀን ጠቅላላ ገደብ',kyc:'KYC የለም',net:'BEP20 አይደለም',funds:'ቀሪ ሂሳብ በቂ አይደለም',send:'መላክ አልተሳካም',secured:'«እኔ አይደለሁም» ብሏል'}[r.manual]||r.manual)+'</div>':'')+'<div class="py-3 border-t border-slate-800"><div class="text-white"><b class="text-sky-400">⬆ '+nm+'</b>'+ph+' — <b class="text-amber-300 font-mono">'+c2(r.amt)+' USDT</b> ወጪ ጠይቋል'+cdBadge(r.ts,true)+'</div>'+flagsHtml+'<div class="text-slate-400 mt-1">'+E(netOf(r.dest))+'</div><div class="mt-1 flex items-center gap-2"><span class="flex-1 break-all font-mono text-white select-all">'+E(ad)+'</span><button data-a="'+E(ad)+'" onclick="wpCopyAddr(this.dataset.a)" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-[11px] font-bold">📋 Copy</button></div><div class="mt-2 flex gap-2">'+btn('bg-emerald-500/20 text-emerald-300','✅ Accept (ገቢ አድርጌያለሁ)',dec(true,'withdraw'))+btn('bg-rose-500/20 text-rose-300','ውድቅ',dec(false,'withdraw'))+'</div></div>'}
    return '<div class="py-3 border-t border-slate-800"><div class="text-white"><b class="text-emerald-400">⬇ '+nm+'</b>'+ph+' — <b class="text-amber-300 font-mono">'+c2(r.amt)+' USDT</b> ማስገባት'+cdBadge(r.ts,true)+'</div><div class="text-slate-400 mt-1 break-all">TxID: <span class="select-all text-white">'+E(r.txid)+'</span></div><div class="mt-2 flex gap-2">'+btn('bg-emerald-500/20 text-emerald-300','አጽድቅ',dec(true,'deposit'))+btn('bg-rose-500/20 text-rose-300','ውድቅ',dec(false,'deposit'))+'</div></div>'}).join('')||'<span class="text-slate-500">ምንም የለም</span>')+'</div>';
   document.getElementById('wpBody').innerHTML=h;
  }
@@ -1714,15 +1715,16 @@ window.renderAdmin=async function(){const r=await prev.apply(this,arguments);try
   a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return 4294967296*(2097151&b)+(a>>>0)}
  const mk=p=>'p'+h53(p,1).toString(36)+h53(p,2).toString(36);
  const idp=async(email,password)=>{const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+FB_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password,returnSecureToken:true})});const d=await r.json().catch(()=>({}));if(!d.idToken)throw new Error((d.error&&d.error.message)||'ERR');return d};
- const mapGet=async k=>{try{const r=await fetch(FB_URL+'/loginMap/'+mk(k)+'.json');if(!r.ok)return null;return await r.json()}catch(e){return null}};
+ const mapLogin=async(k,pass,e0)=>{let j=null;try{const r=await fetch('/api/ecode',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({act:'lmap',id:String(k).toLowerCase(),pass:pass})});j=await r.json().catch(()=>null);if(r.status===429)throw new Error('TOO_MANY_ATTEMPTS_TRY_LATER')}catch(x){if(/TOO_MANY/.test(x.message))throw x}
+  if(j&&j.ok&&j.d)return j.d;if(j&&j.error&&j.error!=='INVALID_LOGIN_CREDENTIALS')throw new Error(j.error);throw e0};
  async function signIn(id,pass){
   id=String(id||'').trim();
   if(id.indexOf('@')>0){
    const em=id.toLowerCase();
-   try{return await idp(em,pass)}catch(e){const m=await mapGet(em);if(!m||!m.e)throw e;return await idp(m.e,pass)}
+   try{return await idp(em,pass)}catch(e){return await mapLogin(em,pass,e)}
   }
   const ph=id.replace(/\D/g,'').replace(/^251/,'0').replace(/^(?=9)/,'0');
-  try{return await idp(ph+'@debo-phone.app',pass)}catch(e){const m=await mapGet(ph);if(!m||!m.e)throw e;return await idp(m.e,pass)}
+  try{return await idp(ph+'@debo-phone.app',pass)}catch(e){return await mapLogin(ph,pass,e)}
  }
  window.adminLogin=async function(){
   const err=document.getElementById('admErr');err.innerText='';
@@ -3284,5 +3286,100 @@ setInterval(function(){try{if(window.ROLE==='owner'&&typeof admToken!=='undefine
 
 
 
+<script id="autoWd_owner">/* ===== 🤖 ራስ-ሰር ወጪ (Owner) ===== */(function(){
+function G(i){return document.getElementById(i)}
+function E(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var inp='w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono';
+async function api(){var r=await fetch('/api/watch?hot=1',{headers:{Authorization:'Bearer '+admToken}});return r.json()}
+async function paint(){var b=G('awBody');if(!b)return;b.innerHTML='⏳';var d={};try{d=await api()}catch(e){b.innerHTML='<span class="text-rose-300">ሰርቨሩ አልመለሰም</span>';return}
+ var c=d.cfg||{},h='';
+ if(!d.key){h+='<div class="rounded-xl border border-amber-400/40 bg-amber-400/10 p-3 text-amber-100 leading-6"><b>የሙቅ Wallet ገና አልተገናኘም።</b><br>1. ከታች ያለውን <b>«🔑 የሙቅ Wallet እዚሁ ፍጠር»</b> ይጫኑ — Wallet ው በዚህ ብሮውዘር ውስጥ ብቻ ይፈጠራል፣ ወደ ሰርቨር አይላክም።<br>2. 12ቱን ቃላት በወረቀት ይጻፉ፤ <b>Private Key</b> ን ይቅዱ።<br>3. Vercel → ደቦ → Settings → Environment Variables ላይ ስሙን <b>HOT_KEY</b> አድርገው ይለጥፉ፣ ከዚያ Redeploy።<br>4. በዚህ Wallet ውስጥ ትንሽ USDT (BEP20) እና ለ gas ትንሽ BNB ብቻ ያስቀምጡ።<br><span class="text-rose-200">ቁልፉን በቻት፣ በቴሌግራም ወይም በፎቶ ለማንም አይላኩ።</span></div>'+'<button type="button" onclick="awCreate()" class="mt-3 w-full py-3 rounded-xl bg-amber-400 text-slate-950 font-black">🔑 የሙቅ Wallet እዚሁ ፍጠር (ቀላሉ መንገድ)</button><div id="awNew"></div>'}
+ else{h+='<div class="rounded-xl bg-slate-950 border border-slate-800 p-3"><div class="text-slate-400">የሙቅ Wallet አድራሻ (USDT BEP20 እና BNB ወደዚህ ይላኩ)</div><div class="mt-1 font-mono text-white break-all select-all">'+E(d.addr)+'</div><div class="mt-2 grid grid-cols-2 gap-2"><div>USDT፦ <b class="text-emerald-300">'+(d.usdt!=null?d.usdt.toFixed(2):'—')+'</b></div><div>BNB (gas)፦ <b class="'+((d.bnb||0)<0.002?'text-rose-300':'text-amber-300')+'">'+(d.bnb!=null?d.bnb.toFixed(4):'—')+'</b></div></div>'+(d.err?'<div class="mt-1 text-rose-300">'+E(d.err)+'</div>':'')+'</div>'}
+ h+='<label class="mt-3 flex items-center gap-2 text-white font-bold"><input type="checkbox" id="awOn" '+(c.on?'checked':'')+(d.key?'':' disabled')+'> ራስ-ሰር ወጪ በርቷል</label>'
+  +'<div class="mt-2 grid grid-cols-2 gap-2"><label>በአንድ ጥያቄ ከፍተኛ (USDT)<input id="awMax" type="number" min="1" step="1" class="'+inp+'" value="'+((c.max||5000)/100)+'"></label>'
+  +'<label>በቀን ለአንድ ደንበኛ (USDT)<input id="awUser" type="number" min="1" step="1" class="'+inp+'" value="'+((c.userDay||10000)/100)+'"></label>'
+  +'<label>በቀን ለሁሉም ደንበኞች (USDT)<input id="awDay" type="number" min="1" step="1" class="'+inp+'" value="'+((c.day||50000)/100)+'"></label>'
+  +'<label>አዲስ አድራሻ ሲሆን መጠበቂያ (ደቂቃ)<input id="awWait" type="number" min="0" step="5" class="'+inp+'" value="'+(c.newWaitMin!=null?c.newWaitMin:30)+'"></label></div>'
+  +'<div class="mt-2 text-[11px] text-slate-500 leading-5">ከገደቡ በላይ የሆነ፣ BEP20 ያልሆነ፣ KYC የሌለው፣ ወይም «እኔ አይደለሁም» ያለ ደንበኛ ጥያቄ እንደበፊቱ በእጅ ይቀርልዎታል። እያንዳንዱ ራስ-ሰር ወጪ በቴሌግራም ይነገርዎታል።</div>'
+  +'<button type="button" onclick="awSave()" class="mt-3 w-full py-2.5 rounded-xl bg-emerald-600 text-white font-black">💾 አስቀምጥ</button>';
+ b.innerHTML=h}
+window.awCreate=function(){var x=G('awNew');if(!x)return;if(typeof ethers==='undefined'){x.innerHTML='<div class="mt-2 text-slate-300">⏳</div>';var sc=document.createElement('script');sc.src='/ethers.min.js';sc.onload=function(){x.innerHTML='';awCreate()};sc.onerror=function(){x.innerHTML='<div class="mt-2 text-rose-300">ethers.min.js አልተጫነም — ገጹን አድሰው ይሞክሩ</div>'};document.head.appendChild(sc);return}
+ if(!confirm('አዲስ የሙቅ Wallet ይፈጠር?\n\nቃላቱና ቁልፉ አንዴ ብቻ ነው የሚታዩት። በዙሪያዎ ማንም አለመኖሩን ያረጋግጡ፤ ስክሪንሾት አያንሱ።'))return;
+ var w=ethers.Wallet.createRandom(),ph=w.mnemonic&&w.mnemonic.phrase||'';
+ x.innerHTML='<div class="mt-3 rounded-xl border border-rose-400/50 bg-rose-500/10 p-3 leading-6"><div class="font-black text-white">① 12ቱን ቃላት በወረቀት ይጻፉ (ለመጠባበቂያ)</div><div class="mt-1 font-mono text-amber-200 break-words">'+E(ph)+'</div>'
+  +'<div class="mt-3 font-black text-white">② Private Key — ይቅዱና Vercel ላይ <span class="text-amber-300">HOT_KEY</span> ብለው ይለጥፉ</div><div class="mt-1 flex gap-2 items-start"><span id="awPk" class="flex-1 font-mono text-[11px] text-white break-all select-all">'+E(w.privateKey)+'</span><button type="button" onclick="awCopy()" class="shrink-0 px-3 py-2 rounded-lg bg-slate-800 text-white text-[11px] font-black">📋 ቅዳ</button></div>'
+  +'<div class="mt-3 font-black text-white">③ አድራሻው (ትንሽ USDT BEP20 እና BNB ወደዚህ ይላኩ)</div><div class="mt-1 font-mono text-emerald-300 break-all select-all">'+E(w.address)+'</div>'
+  +'<div class="mt-3 text-[11px] text-rose-200">ይህን ገጽ ሲዘጉ ቃላቱና ቁልፉ ይጠፋሉ፤ ዳግም አይታዩም። ቁልፉን ለማንም አይላኩ።</div>'
+  +'<button type="button" onclick="document.getElementById(\'awNew\').innerHTML=\'\'" class="mt-3 w-full py-2.5 rounded-xl bg-slate-800 text-white font-black">✅ ጽፌያለሁ፣ ቀድቻለሁ — ደብቅ</button></div>'};
+window.awCopy=function(){var t=(G('awPk')||{}).textContent||'';try{navigator.clipboard.writeText(t).then(function(){alert('✅ ተቀድቷል — አሁን Vercel ውስጥ HOT_KEY ላይ ይለጥፉ')})}catch(e){alert('በእጅ ይምረጡና ይቅዱ')}};
+window.awSave=async function(){var n=function(i,d){var v=parseFloat((G(i)||{}).value);return v>=0?v:d};
+ var v={on:!!(G('awOn')&&G('awOn').checked),max:Math.max(1,n('awMax',50)),userDay:Math.max(1,n('awUser',100)),day:Math.max(1,n('awDay',500)),newWaitMin:n('awWait',30)};
+ if(v.on&&!confirm('ራስ-ሰር ወጪ ይብራ?\n\nበአንድ ጥያቄ እስከ '+v.max+' USDT፣ በቀን ለአንድ ደንበኛ እስከ '+v.userDay+'፣ ለሁሉም እስከ '+v.day+' USDT ያለ እርስዎ ይላካል።'))return;
+ try{await rt('PUT','settings/autoWd',v,admToken);try{auditLog('ራስ-ሰር ወጪ '+(v.on?'በርቷል':'ጠፍቷል'),JSON.stringify(v))}catch(e){}alert('✅ ተቀምጧል');paint()}catch(e){alert('አልተሳካም — Rules (settings) ያረጋግጡ')}};
+function build(){if(window.ROLE!=='owner'||G('secAW'))return;var body=G('adminBody');if(!body)return;
+ var sec=document.createElement('section');sec.id='secAW';
+ sec.innerHTML='<details class="bg-slate-900 border border-slate-800 rounded-2xl p-3"><summary class="text-xs font-bold text-slate-200 cursor-pointer">🤖 ራስ-ሰር ወጪ (Auto withdraw)</summary><div class="mt-3 text-xs text-slate-300" id="awBody">⏳</div></details>';
+ var a=G('secPA')||G('secSrv');if(a&&a.parentNode)a.parentNode.insertBefore(sec,a.nextSibling);else body.appendChild(sec);
+ sec.querySelector('details').addEventListener('toggle',function(e){if(e.target.open)paint()})}
+setInterval(build,2000);setTimeout(build,1500);})();</script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Ethiopic:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style id="ownEthio">
+/* ደቦ Owner — ከደንበኞቹ ገጽ ጋር አንድ አይነት፦ ጥቁር + ኢትዮጵያዊ (የመጨረሻው የዲዛይን ንብርብር) */
+html:root:root{--ob:#07090C;--oc:#0F1418;--ol:rgba(255,255,255,.08);--ot:#EEF2F0;--om:#93A69E;--og:linear-gradient(135deg,#078930,#2EE6A0);--ogold:#FCDD09;--neo:linear-gradient(135deg,#078930,#2EE6A0);--nl:rgba(255,255,255,.08);--ncard:#0F1418}
+html.light:root:root,html[data-theme="light"]:root:root{--ob:#FBF3E6;--oc:#FFFDF8;--ol:rgba(90,50,10,.13);--ot:#2A1608;--om:#6E5034;--ncard:#FFFDF8;--nl:rgba(90,50,10,.13)}
+html body,html body.bg-slate-950{background:var(--ob)!important;color:var(--ot)!important}
+html body::before{animation:none!important;background:radial-gradient(40% 30% at 8% 0%,rgba(7,137,48,.16),transparent 70%),radial-gradient(36% 28% at 100% 10%,rgba(252,221,9,.06),transparent 70%)!important}
+html.light body::before{background:radial-gradient(40% 30% at 8% 0%,rgba(7,137,48,.08),transparent 70%)!important}
+html body #adminPanel h1,html body #adminPanel h2,html body #adminPanel h3,html body .admin-hd .text-lg{font-family:'Noto Serif Ethiopic','Noto Sans Ethiopic',serif!important;letter-spacing:0!important}
+/* ራስጌ እና የጥለት መስመር */
+html body .admin-hd{background:rgba(7,9,12,.92)!important;border-bottom:0!important}
+html.light body .admin-hd{background:rgba(251,243,230,.94)!important}
+html body .admin-hd::after{animation:none!important;height:6px!important;bottom:-6px!important;opacity:1!important;background:repeating-linear-gradient(90deg,#078930 0 14px,#FCDD09 14px 28px,#DA121A 28px 42px)!important;-webkit-mask:repeating-linear-gradient(45deg,#000 0 6px,rgba(0,0,0,.5) 6px 12px);mask:repeating-linear-gradient(45deg,#000 0 6px,rgba(0,0,0,.5) 6px 12px)}
+html body .logo-ring{background:conic-gradient(from 180deg,#078930,#FCDD09,#DA121A,#078930)!important;box-shadow:none!important;animation:none!important}
+/* ካርዶች */
+html body .bg-slate-900,html body .bg-slate-900\/60,html body .bg-slate-900\/80,html body .bg-slate-900\/50,html body .login-card{background:var(--oc)!important;border:1px solid var(--ol)!important;box-shadow:0 14px 34px -24px rgba(0,0,0,.8)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.light body .bg-slate-900,html.light body .login-card{box-shadow:0 12px 28px -20px rgba(90,50,10,.3)!important}
+html body .bg-slate-950,html body input,html body select,html body textarea{background:rgba(255,255,255,.04)!important;border:1px solid var(--ol)!important;color:var(--ot)!important}
+html.light body .bg-slate-950,html.light body input,html.light body select,html.light body textarea{background:#F6EAD6!important}
+html body input:focus,html body select:focus,html body textarea:focus{border-color:#2EE6A0!important;box-shadow:0 0 0 3px rgba(46,230,160,.15)!important;outline:none}
+html body .bg-slate-800{background:rgba(255,255,255,.07)!important}
+html.light body .bg-slate-800{background:#EEDDC2!important}
+html body .border-slate-800,html body .border-slate-700{border-color:var(--ol)!important}
+html body .login-card::before{background:linear-gradient(135deg,#078930,#FCDD09,#DA121A)!important}
+/* ቀለሞች፦ ወርቃማ እና አረንጓዴ (ሐምራዊ/ሮዝ የለም) */
+html body .text-amber-400,html body .text-amber-300{color:#FCDD09!important}
+html.light body .text-amber-400,html.light body .text-amber-300{color:#A86A00!important}
+html body .text-emerald-400,html body .text-emerald-300,html body .text-teal-300,html body .text-teal-400,html body .text-cyan-300,html body .text-cyan-400{color:#2EE6A0!important}
+html.light body .text-emerald-400,html.light body .text-emerald-300{color:#078930!important}
+html body .text-rose-300,html body .text-rose-400,html body .text-pink-300{color:#FF6B5B!important}
+html body .text-violet-300,html body .text-purple-300,html body .text-indigo-300,html body .text-fuchsia-300{color:#7CC7FF!important}
+html body .text-transparent{background:linear-gradient(135deg,#2EE6A0,#FCDD09)!important;-webkit-background-clip:text!important;background-clip:text!important}
+html body .bg-emerald-500,html body .bg-emerald-600,html body .bg-teal-500,html body .bg-teal-600{background:linear-gradient(135deg,#078930,#0FA968)!important;color:#fff!important}
+html body .bg-amber-400,html body .bg-amber-500{background:linear-gradient(135deg,#FFE680,#FCDD09 45%,#E0A800)!important;color:#1A1100!important}
+html body .bg-emerald-500\/20,html body .bg-emerald-500\/10{background:rgba(46,230,160,.12)!important}
+html body .bg-rose-500\/20,html body .bg-rose-500\/10{background:rgba(255,107,91,.12)!important}
+html body .bg-violet-500\/20,html body .bg-purple-500\/20,html body .bg-indigo-500\/20,html body .bg-fuchsia-500\/20{background:rgba(124,199,255,.12)!important}
+/* የጎን ምናሌ */
+html body nav a.on,html body nav a.active,html body .nav-on,html body [aria-current="page"]{background:rgba(46,230,160,.10)!important;color:#EEF2F0!important;border-color:rgba(46,230,160,.35)!important;box-shadow:inset 3px 0 0 #FCDD09!important}
+html.light body nav a.on,html.light body nav a.active,html.light body .nav-on,html.light body [aria-current="page"]{color:#2A1608!important}
+/* ቁጥር ካርዶች፦ ቀጭን ወርቃማ መስመር ከላይ */
+html body #adminPanel .grid > .bg-slate-900{position:relative;overflow:hidden}
+html body #adminPanel .grid > .bg-slate-900::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,#078930,#FCDD09,#DA121A);opacity:.55}
+html body details > summary{color:var(--ot)!important}
+::selection{background:#FCDD09;color:#1A1100}
+/* የቁጥር ካርዶች እና የጎን ምናሌ (የቆዩትን ንብርብሮች ይሸፍናል) */
+html body #adminBody #admStats>div,html body #adminBody #admStats>*{background:var(--oc)!important;border:1px solid var(--ol)!important;color:var(--ot)!important;box-shadow:0 14px 34px -24px rgba(0,0,0,.8)!important}
+html body #adminBody #admStats>* *{color:inherit!important}
+html body #adminBody #admStats>div::before{height:3px!important;background:linear-gradient(90deg,#078930,#FCDD09,#DA121A)!important;opacity:.8}
+html body #adminBody #admStats>div:hover{box-shadow:0 18px 38px -20px rgba(7,137,48,.45)!important}
+html body #adminBody>nav{background:var(--oc)!important;border:1px solid var(--ol)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body #adminBody>nav::before{color:var(--om)!important}
+html body #adminBody>nav .navbtn{color:var(--om)!important}
+html body #adminBody>nav .navbtn:hover{background:rgba(255,255,255,.05)!important;color:var(--ot)!important}
+html.light body #adminBody>nav .navbtn:hover{background:rgba(90,50,10,.06)!important}
+html body #adminBody>nav .navbtn.on{background:rgba(46,230,160,.10)!important;border-color:rgba(46,230,160,.30)!important;color:var(--ot)!important;box-shadow:inset 3px 0 0 #FCDD09!important}
+html body #adminBody>nav .navbtn.on i{color:#2EE6A0!important}
+html.light body #adminBody>nav .navbtn.on i{color:#078930!important}
+</style>
 </body>
 </html>
