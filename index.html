@@ -768,8 +768,8 @@ setInterval(function(){document.querySelectorAll('[data-cd]').forEach(function(e
       <p id="slaTxt" class="text-[11px] text-slate-400 mt-2"></p>
     </div>
     <div class="steps">
-      <h2>ደቦ እንዴት ይሠራል</h2>
-      <ol>
+      <h2 id="howH">ደቦ እንዴት ይሠራል</h2>
+      <ol id="howOl">
         <li><b>1</b><strong>ይመዝገቡ</strong><span>በስልክ ቁጥር፣ በ Gmail ወይም በ Google አካውንት በነጻ ይክፈቱ።</span></li>
         <li><b>2</b><strong>ማንነትዎን ያረጋግጡ</strong><span>መታወቂያዎን እና ሴልፊ ያስገቡ (KYC)፤ ሲጸድቅ የ 2.50 USDT ቦነስ ያገኛሉ።</span></li>
         <li><b>3</b><strong>ትዕዛዝ ያስገቡ</strong><span>የሚፈልጉትን የ USDT መጠን ያስገቡ፤ Binance ID አያስፈልግም።</span></li>
@@ -1869,51 +1869,56 @@ const _rcu=renderConfigUI;renderConfigUI=function(){_rcu();try{renderNotice()}ca
 function openHelp(topic){const mx=v=>+v>0?v:'∞',r=f2(appConfig.rate||0),T=(a,e)=>typeof LANG!=='undefined'&&LANG==='en'?e:a,rp=(appConfig.refPct??2),mw=window.minWd?window.minWd():5;
  const sec=(h,body)=>`<div><h4>${h}</h4>${body}</div>`,ol=a=>'<ol>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ol>',ul=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
  const S={};
+ const pf=(window.p2pFee?p2pFee():1.17),pb=(window.p2pBFee?p2pBFee():0.49),fr=(window.debFree&&debFree()),rs=(appConfig.p2pRefShare??50);
  S.how=sec(T('🏪 ደቦ እንዴት ይሰራል','🏪 How Debo works'),
-  '<p>'+T('ደቦ የ USDT P2P ገበያ ነው። የተረጋገጡ ሻጮች እና ደቦ Exchange የራሳቸውን ዋጋ ያስቀምጣሉ፤ እርስዎ የሚመቸዎትን ይመርጣሉ፣ በቴሌብር፣ በ CBE ወይም በባንክ በብር ይከፍላሉ፣ USDT ደግሞ በቀጥታ ወደ <b>Debo Wallet</b> ይገባል። ከዚያ ወደ Binance ማውጣት፣ ለሌላ ተጠቃሚ ማስተላለፍ ወይም መሸጥ ይችላሉ።','Debo is a USDT P2P market. Verified sellers and Debo Exchange set their own rates; you pick one, pay in ETB via Telebirr, CBE or bank, and the USDT goes straight into your <b>Debo Wallet</b>. From there you can withdraw to Binance, transfer to another user, or sell.')+'</p>');
+  '<p>'+T('ደቦ የ USDT P2P ገበያ ነው፤ ተጠቃሚዎች እርስ በርስ፣ ወይም ከደቦ Exchange ጋር፣ በብር ይገበያያሉ። ሲያዝዙ የሻጩ USDT በ <b>Escrow</b> (በደቦ ጥበቃ) ይቆለፋል፤ ሻጩ መልሶ ሊወስደው አይችልም። እርስዎ በተሰጠው ጊዜ በቴሌብር ወይም በባንክ ይከፍላሉ፣ ሻጩ ብሩ መድረሱን አረጋግጦ ሲለቅ USDT ወዲያው ወደ <b>Debo Wallet</b> ይገባል።','Debo is a USDT P2P market: users trade with each other, or with Debo Exchange, in ETB. When you order, the seller’s USDT is locked in <b>escrow</b> (held by Debo), so the seller cannot take it back. You pay by Telebirr or bank within the time given, and when the seller confirms the money arrived and releases, the USDT lands in your <b>Debo Wallet</b> instantly.')+'</p>');
  S.buy=sec(T('⚡ USDT እንዴት ይገዛሉ','⚡ How to buy USDT'),
-  ol([T('በስልክ ቁጥርዎ ይግቡ ወይም ይመዝገቡ።','Log in or sign up with your phone number.'),
-   T('«ገበያ» ውስጥ <b>ግዛ</b> ን ይምረጡ። <b>Online</b> ን ካበሩ አሁን ንቁ የሆኑ ሻጮች ብቻ ይታያሉ፤ ካጠፉት ሁሉም ሻጮች ይታያሉ። በ <b>መጠን</b> እና በ <b>ክፍያ</b> ማጣሪያም ማጥበብ ይችላሉ።','In the <b>Market</b>, choose <b>Buy</b>. With <b>Online</b> on, only sellers who are active now are shown; turn it off to see everyone. You can also narrow the list by <b>Amount</b> and <b>Payment</b>.'),
-   T('በሻጩ ካርድ ላይ ዋጋውን፣ ገደቡን፣ ያለውን USDT፣ የክፍያ መንገዶቹን እና አማካይ የማጠናቀቂያ ጊዜውን ያያሉ። ሻጭ መርጠው <b>ግዛ</b> ን ይጫኑና መጠን ያስገቡ።','Each seller card shows the rate, limits, available USDT, payment methods and average completion time. Pick a seller, tap <b>Buy</b> and enter the amount.'),
-   T('በንግድ ገጹ ላይ የሚታየውን የሻጩን የክፍያ አካውንት ይመልከቱ፤ ትክክለኛውን መጠን <b>ወደዚያ አካውንት ብቻ</b> ይላኩ።','On the trade page, check the seller’s payment account and send the exact amount to <b>that account only</b>.'),
-   T('ከከፈሉ በኋላ <b>«ክፍያ ፈጽሜያለሁ»</b> ን ይጫኑ፣ የክፍያ ደረሰኙን (ስክሪንሾት) ያያይዙ — ደረሰኝ ግዴታ ነው። የ Transaction ID መጻፍ አማራጭ ነው።','After paying, tap <b>“I have paid”</b> and attach your payment receipt (screenshot) — the receipt is required. The Transaction ID is optional.'),
-   T('ሻጩ ክፍያው መድረሱን ሲያይ USDT ወደ Debo Wallet ይገባል፤ በ 🔔 ማሳወቂያ ይደርስዎታል። በዚህ ጊዜ ገጹን መዝጋት ይችላሉ።','Once the seller sees your payment, the USDT is credited to your Debo Wallet and you get a 🔔 notification. You can close the page while you wait.')])+
-  '<p>'+T('ክፍያ ከመፈጸምዎ በፊት ትዕዛዙን በ«ሰርዝ» መሰረዝ ይቻላል። <b>ከከፈሉ በኋላ አይሰርዙ</b> — በምትኩ «ችግር አለ» ን ይጠቀሙ።','You can cancel an order with “Cancel” before paying. <b>Never cancel after you have paid</b> — use “Problem” instead.')+'</p>');
+  ol([T('ይግቡ ወይም ይመዝገቡ፣ ከዚያ ማንነትዎን (KYC) ያረጋግጡ፤ ለመግዛት እና ለመሸጥ ያስፈልጋል።','Sign in or sign up, then verify your identity (KYC); it is required to buy and sell.'),
+   T('«ገበያ» ውስጥ <b>ግዛ</b> ን ይምረጡ። እያንዳንዱ ማስታወቂያ ዋጋውን፣ ገደቡን፣ የክፍያ መንገዶቹን፣ ⏱ የመክፈያ ጊዜውን እና የሻጩን ግብይት እና የማጠናቀቂያ መጠን ያሳያል።','In the <b>Market</b>, choose <b>Buy</b>. Each ad shows the rate, limits, payment methods, ⏱ payment time, and the seller’s trades and completion rate.'),
+   T('ሻጭ መርጠው መጠን ያስገቡ። ትዕዛዝ ሲያስገቡ የሻጩ USDT በ Escrow ይቆለፋል እና የመክፈያ ሰዓት መቁጠር ይጀምራል።','Pick a seller and enter the amount. When you order, the seller’s USDT is locked in escrow and the payment countdown starts.'),
+   T('በሰዓቱ ውስጥ ትክክለኛውን መጠን <b>በንግድ ገጹ ላይ ወደሚታየው የሻጩ አካውንት ብቻ</b> ይላኩ።','Within the time, send the exact amount <b>only to the seller account shown on the trade page</b>.'),
+   T('<b>«ክፍያ ፈጽሜያለሁ»</b> ን ይጫኑ እና የክፍያ ደረሰኝ (ስክሪንሾት) ያያይዙ — ደረሰኝ ግዴታ ነው።','Tap <b>“I have paid”</b> and attach the payment receipt (screenshot) — the receipt is required.'),
+   T('ሻጩ ብሩ መድረሱን አረጋግጦ ሲለቅ USDT ወዲያው ወደ Wallet ይገባል፤ በ 🔔 ማሳወቂያ ይደርስዎታል።','When the seller confirms and releases, the USDT is credited to your Wallet instantly and you get a 🔔 notification.')])+
+  '<p>'+T('ከመክፈልዎ በፊት መሰረዝ ይቻላል። ሰዓቱ ካለፈ እና ካልከፈሉ ትዕዛዙ በራሱ ይሰረዛል። <b>ከከፈሉ በኋላ አይሰርዙ</b> — ሻጩ ካልለቀቀ «ችግር አለ» ን ይጫኑ።','You can cancel before paying. If the time runs out and you have not paid, the order cancels by itself. <b>Never cancel after paying</b> — if the seller does not release, tap “Problem”.')+'</p>');
  S.sell=sec(T('💸 USDT እንዴት ይሸጣሉ','💸 How to sell USDT'),
-  ol([T('«ሽጥ» ትር ውስጥ ገዢ (Debo Exchange ወይም ሌላ ገዢ) ይምረጡና መጠኑን ያስገቡ፤ የሚቀበሉት ብር በራሱ ይሰላል።','In the <b>Sell</b> tab choose a buyer (Debo Exchange or another buyer) and enter the amount; the ETB you receive is calculated for you.'),
-   T('USDT ን ከ <b>Wallet</b> ቀሪ ሂሳብዎ (ለ Debo Exchange) ወይም በ Binance Pay / በአድራሻ ወደሚታየው የገዢው መረጃ ይላኩ።','Pay the USDT from your <b>Wallet</b> balance (Debo Exchange only) or send it by Binance Pay / address to the buyer’s details shown.'),
-   T('ብሩ የሚላክበትን ቁጥር እና ስም ያስገቡ፤ በ Binance Pay ወይም በአድራሻ ከላኩ የዝውውሩን ስክሪንሾት ያያይዙ።','Enter the account number and name to receive the ETB; if you sent by Binance Pay or address, attach the transfer screenshot.'),
-   T('USDT መድረሱ ሲረጋገጥ ብሩ ይላክልዎታል፤ ውጤቱ በማሳወቂያ ይደርስዎታል።','When the USDT is confirmed received, the ETB is sent to you and you get a notification.')]));
+  ol([T('በመነሻ ገጹ <b>«ማስታወቂያ ለጥፍ»</b> ን ይጫኑ፤ ዋጋ፣ ዝቅተኛ እና ከፍተኛ መጠን፣ የክፍያ መንገዶች እና ገዢው የሚከፍልበትን ጊዜ (15–60 ደቂቃ) ይምረጡ። የሚሸጡት USDT በ Wallet ውስጥ መኖር አለበት።','On the home page tap <b>“Post a new ad”</b>; choose your rate, minimum and maximum, payment methods and how long the buyer has to pay (15–60 min). The USDT you sell must be in your Wallet.'),
+   T('ገዢ ሲያዝዝ ያ መጠን ከ Wallet ወደ Escrow ይቆለፋል፤ ማስታወቂያው ላይ ያለው መጠንም በዚያው ልክ ይቀንሳል።','When a buyer orders, that amount moves from your Wallet into escrow, and the amount left on your ad goes down by the same amount.'),
+   T('ገዢው ሲከፍል ይነገርዎታል። ቴሌብርዎን ወይም ባንክዎን ያረጋግጡ፤ ብሩ በትክክል ሲደርስ <b>«ብሩ ደርሶኛል · USDT ልቀቅ»</b> ን ይጫኑ። ብሩን ሳያዩ በጭራሽ አይልቀቁ።','You are notified when the buyer pays. Check your Telebirr or bank; when the money has really arrived, tap <b>“I’ve received the money · Release USDT”</b>. Never release before you see the money.'),
+   T('ገዢው በሰዓቱ ካልከፈለ ትዕዛዙ ይሰረዛል እና USDT ወደ Wallet ይመለሳል። ገዢው ከከፈለ በኋላ ውድቅ ማድረግ አይቻልም፤ ችግር ካለ «ችግር አለ» ን ይጠቀሙ።','If the buyer does not pay in time the order cancels and the USDT returns to your Wallet. After the buyer has paid you cannot reject; if something is wrong, use “Problem”.'),
+   T('ወይም በ «ሽጥ» ትር ለደቦ Exchange በቀጥታ ይሽጡ፤ ብሩ ወደሚያስገቡት አካውንት ይላካል።','Or sell straight to Debo Exchange in the <b>Sell</b> tab; the ETB is sent to the account you enter.')]));
  S.wallet=sec(T('👛 Debo Wallet','👛 Debo Wallet'),
-  ul([T('<b>ማስገባት፦</b> USDT ን ወደ ደቦ Binance Pay ID ይላኩና መጠኑን እና የ Binance TxID ያስገቡ። ጥያቄው ከተረጋገጠ በኋላ ወደ Wallet ይገባል።','<b>Deposit:</b> send USDT to the Debo Binance Pay ID, then enter the amount and Binance TxID. It is credited once the request is verified.'),
-   T('<b>ማውጣት፦</b> KYC ማረጋገጥ ያስፈልጋል። ዝቅተኛው '+mw+' USDT ነው። ጥያቄው ሲጸድቅ ይላካል፤ ከሂሳብዎ የሚቀነሰው በዚያን ጊዜ ብቻ ነው፤ ውድቅ ከሆነ ሂሳብዎ አይነካም። የዕለት ገደብ ሊኖር ይችላል።','<b>Withdraw:</b> KYC verification is required. Minimum '+mw+' USDT. It is sent when the request is approved, and your balance is reduced only then; if rejected, your balance is untouched. A daily limit may apply.'),
-   T('<b>ወደ ሌላ ደቦ ተጠቃሚ ላክ፦</b> በ Wallet ውስጥ «ማስተላለፍ» ን ይምረጡ፣ የጓደኛዎን Debo ID (ለምሳሌ DH-123456) እና መጠኑን ያስገቡ፤ ስሙን አረጋግጠው ይላኩ። ነጻ ነው፤ ከተላከ በኋላ መመለስ አይቻልም። ተቀባዩ በ Wallet ታሪኩ ውስጥ ያየዋል።','<b>Send to another Debo user:</b> in Wallet choose “Transfer”, enter your friend’s Debo ID (e.g. DH-123456) and the amount, check the name and send. It is free and cannot be reversed. The receiver sees it in their Wallet history.'),
-   T('<b>ደህንነት፦</b> እያንዳንዱ ማስተላለፍ በጣት አሻራ/ፊት ወይም በራስዎ በሚያዘጋጁት 4 አሃዝ ኮድ ይረጋገጣል። መጀመሪያ ሲያስተላልፉ ይመርጣሉ። ኮዱን ከረሱ ድጋፍን ያነጋግሩ።','<b>Security:</b> every transfer is confirmed with your fingerprint/face or a 4-digit code you set. You choose the first time you transfer. If you forget the code, contact support.'),
-   
-   T('<b>መሸጥ፦</b> ከ Wallet ቀሪ ሂሳብዎ በቀጥታ USDT መሸጥ ይቻላል። ሁሉም እንቅስቃሴ በ Wallet ታሪክ ውስጥ ይመዘገባል።','<b>Sell:</b> you can sell USDT straight from your Wallet balance. Every movement is recorded in your Wallet history.')]));
+  ul([T('<b>ማስገባት፦</b> በ Wallet ውስጥ «አስገባ» የሚለውን መመሪያ ይከተሉ — USDT ን (BEP20) ለእርስዎ ወደተሰጠው አድራሻ ሲልኩ ከኔትወርክ ማረጋገጫ በኋላ በራሱ ወደ Wallet ይገባል።','<b>Deposit:</b> follow the “Deposit” steps in Wallet — when you send USDT (BEP20) to the address given to you, it is credited automatically after network confirmation.'),
+   T('<b>ማውጣት፦</b> KYC ያስፈልጋል፤ ዝቅተኛው '+mw+' USDT ነው። ትንሽ መጠን በገደቡ ውስጥ ሲሆን በራሱ ወዲያው ይላካል፤ ትልቅ መጠን በደቦ ተገምግሞ ይላካል። ወደ አዲስ አድራሻ የመጀመሪያው ማውጫ ለደህንነት ለአጭር ጊዜ ሊቆይ ይችላል።','<b>Withdraw:</b> KYC is required; minimum '+mw+' USDT. Small amounts within the limits are sent automatically right away; larger amounts are reviewed by Debo and then sent. The first withdrawal to a new address may wait briefly for security.'),
+   T('<b>ወደ ሌላ ደቦ ተጠቃሚ ላክ፦</b> በመነሻ ገጹ «USDT ላክ» ወይም በ Wallet «ማስተላለፍ» ውስጥ የጓደኛዎን Debo ID እና መጠኑን ያስገቡ፤ ስሙን አረጋግጠው ይላኩ። ነጻ እና ወዲያውኑ ነው፤ ከተላከ በኋላ መመለስ አይቻልም።','<b>Send to another Debo user:</b> on the home page tap “Transfer USDT”, or “Transfer” in Wallet, enter your friend’s Debo ID and the amount, check the name and send. Free and instant; it cannot be reversed.'),
+   T('<b>ደህንነት፦</b> ማስተላለፍ በጣት አሻራ/ፊት ወይም በ 4 አሃዝ ኮድ ይረጋገጣል። መግቢያ፣ መውጫ እና የይለፍ ቃል ለውጥ በኢሜል እና በቴሌግራም ይነገርዎታል፤ እርስዎ ካልሆኑ «እኔ አይደለሁም» ን ሲጫኑ ሁሉም መሳሪያዎች ይወጣሉ።','<b>Security:</b> transfers are confirmed with fingerprint/face or a 4-digit code. Sign-ins, sign-outs and password changes are sent to you by email and Telegram; if it was not you, tap “This wasn’t me” and every device is signed out.'),
+   T('<b>በ Escrow የተቆለፈ፦</b> ለሽያጭ የተቆለፈ USDT አሁንም የእርስዎ ነው፤ ትዕዛዙ ሲሰረዝ ወደ Wallet ይመለሳል።','<b>Locked in escrow:</b> USDT locked for a sale is still yours; it returns to your Wallet if the order is cancelled.')]));
  S.rates=sec(T('📊 ዋጋ፣ ክፍያ እና ገደብ','📊 Rates, fees and limits'),
   ul([T('እያንዳንዱ ሻጭ የራሱ ዋጋ እና ገደብ አለው፤ ሁሉም በገበያው ካርድ ላይ ይታያሉ።','Every seller has their own rate and limits, shown on the market card.'),
    T('ደቦ Exchange የዛሬ የመግዣ ዋጋ፦ <b>1 USDT = '+r+' ብር</b> (+'+vatPct()+'% ተ.እ.ታ)።'+(+appConfig.sellRate>0?' እኛ የምንገዛበት፦ <b>'+f2(appConfig.sellRate)+' ብር</b>።':''),'Debo Exchange buy rate today: <b>1 USDT = '+r+' ETB</b> (+'+vatPct()+'% VAT).'+(+appConfig.sellRate>0?' We buy at: <b>'+f2(appConfig.sellRate)+' ETB</b>.':'')),
    T('የግዢ መጠን፦ <b>'+(appConfig.minBuy||1)+' – '+mx(appConfig.maxBuy)+' USDT</b> · የሽያጭ መጠን፦ <b>'+(appConfig.minSell||1)+' – '+mx(appConfig.maxSell)+' USDT</b>','Buy amount: <b>'+(appConfig.minBuy||1)+' – '+mx(appConfig.maxBuy)+' USDT</b> · Sell amount: <b>'+(appConfig.minSell||1)+' – '+mx(appConfig.maxSell)+' USDT</b>'),
    T('ዋጋ በማንኛውም ጊዜ ሊቀየር ይችላል፤ ትዕዛዝ በሚያስገቡበት ጊዜ የሚታየው ዋጋ ይሠራል።','Rates can change at any time; the rate shown when you place the order applies.')]));
  S.kyc=sec(T('🪪 መገለጫ፣ ID እና KYC','🪪 Profile, ID and KYC'),
-  ul([T('እያንዳንዱ ተጠቃሚ በ «እኔ» ገጽ ላይ የሚታይ የራሱ <b>ID</b> (ለምሳሌ DH-123456) አለው። ድጋፍ ሲያነጋግሩ ወይም ጓደኛ ገንዘብ ሊልክልዎ ሲፈልግ ይህን ID ይስጡ።','Every user has a personal <b>ID</b> (e.g. DH-123456) shown on the “Me” page. Give it to support, or to a friend who wants to send you money.'),
-   T('<b>KYC፦</b> ማረጋገጥ USDT ለማውጣት ያስፈልጋል፤ እንዲሁም መገለጫዎ «Verified» ይሆናል።','<b>KYC:</b> verification is needed to withdraw USDT, and your profile shows as “Verified”.'),
-   T('<b>ጓደኛ ጋብዝ፦</b> ጓደኛዎ በኮድዎ ተመዝግቦ ሲገዛ እያንዳንዱ የተሳካ ግዢ <b>'+rp+'%</b> ኮሚሽን ያስገኝልዎታል።','<b>Invite a friend:</b> when a friend signs up with your code and buys, you earn <b>'+rp+'%</b> commission on each successful purchase.'),
-   T('<b>Telegram ማሳወቂያ፦</b> በ «እኔ» ገጽ ላይ በማገናኘት የትዕዛዝ፣ የክፍያ እና የ Wallet ማሳወቂያዎችን በ Telegram ይቀበሉ።','<b>Telegram alerts:</b> connect it on the “Me” page to get order, payment and Wallet alerts on Telegram.')]));
+  ul([T('እያንዳንዱ ተጠቃሚ በ «መገለጫ» ገጽ ላይ የሚታይ የራሱ <b>ID</b> (ለምሳሌ DH-123456) አለው። ድጋፍ ሲያነጋግሩ ወይም ጓደኛ ገንዘብ ሊልክልዎ ሲፈልግ ይህን ID ይስጡ።','Every user has a personal <b>ID</b> (e.g. DH-123456) shown on the “Profile” page. Give it to support, or to a friend who wants to send you money.'),
+   T('<b>KYC፦</b> መታወቂያ እና ቀጥታ ሴልፊ ያስገባሉ፤ ለመግዛት፣ ለመሸጥ እና ለማውጣት ያስፈልጋል። ሲጸድቅ መገለጫዎ «የተረጋገጠ» ✓ ይሆናል።','<b>KYC:</b> you submit an ID and a live selfie; it is required to buy, sell and withdraw. Once approved your profile shows “Verified” ✓.'),
+   T('<b>ጓደኛ ጋብዝ፦</b> ጓደኛዎ በኮድዎ ተመዝግቦ ሲገዛ <b>'+rp+'%</b> ኮሚሽን፣ በ P2P ሲገበያይ ከደቦ ክፍያው <b>'+rs+'%</b> ያገኛሉ።','<b>Invite a friend:</b> when a friend signs up with your code and buys you earn <b>'+rp+'%</b> commission, and <b>'+rs+'%</b> of the Debo fee when they trade P2P.'),
+   T('<b>Telegram ማሳወቂያ፦</b> በ «መገለጫ» ገጽ ላይ በማገናኘት የትዕዛዝ፣ የክፍያ እና የ Wallet ማሳወቂያዎችን በ Telegram ይቀበሉ።','<b>Telegram alerts:</b> connect it on the “Profile” page to get order, payment and Wallet alerts on Telegram.')]));
  S.safe=sec(T('🛡 ደህንነትዎ','🛡 Stay safe'),
   ul([T('በንግድ ገጹ ላይ በሚታየው የሻጭ አካውንት ብቻ ይክፈሉ፤ ሌላ ቁጥር ከተነገረዎት (በቻትም ቢሆን) አይላኩ።','Pay only to the seller account shown on the trade page; never send to any other number, even if someone asks in chat.'),
    T('የይለፍ ቃልዎን ወይም የ Telebirr/ባንክ PIN ን ለማንም አያጋሩ፤ ደቦ በጭራሽ አይጠይቅም።','Never share your password or Telebirr/bank PIN; Debo never asks for it.'),
-   T('ወደ Binance ሲያወጡ አድራሻውን ወይም Pay ID ን ደግመው ያረጋግጡ፤ ለተሳሳተ አድራሻ የተላከ USDT መመለስ ላይቻል ይችላል።','When withdrawing to Binance, double-check the address or Pay ID; USDT sent to a wrong address may not be recoverable.'),
+   T('ሲያወጡ አድራሻውን እና ኔትወርኩን (BEP20) ደግመው ያረጋግጡ፤ ለተሳሳተ አድራሻ የተላከ USDT መመለስ አይቻልም።','When withdrawing, double-check the address and network (BEP20); USDT sent to a wrong address cannot be recovered.')+'</li><li>'+T('እንደ ሻጭ፦ ብሩ በባንክዎ ወይም በቴሌብርዎ ውስጥ መድረሱን ሳያረጋግጡ USDT በጭራሽ አይልቀቁ፤ የገዢው ስክሪንሾት ብቻ በቂ አይደለም።','As a seller: never release USDT before you see the money in your own bank or Telebirr; a buyer’s screenshot alone is not enough.'),
    T('እውነተኛ ደረሰኝ ብቻ ይላኩ፤ የሐሰት ደረሰኝ አካውንት መታገድ ያስከትላል።','Send genuine receipts only; fake receipts lead to account suspension.')]));
  S.disp=sec(T('⚠️ ችግር ወይም ክርክር','⚠️ Problems and disputes'),
-  ol([T('በንግድ ገጹ ውስጥ ሻጩን በቻት ያነጋግሩ፤ መልዕክቱ ለዚያ ሻጭ ብቻ ነው የሚደርሰው።','Message the seller in the trade chat; your messages go only to that seller.'),
-   T('ካልተፈታ «እኔ» ትር ውስጥ በትዕዛዝዎ ላይ «ችግር አለ» ን ይጫኑ።','If it is not resolved, tap “Problem” on your order in the “Me” tab.'),
-   T('ችግሩን ጽፈው ማስረጃ (ስክሪንሾት) ያያይዙ፤ የደቦ ድጋፍ ቡድን መርምሮ በውይይት ይመልስልዎታል።','Describe the issue and attach proof (screenshot); the Debo support team will review it and reply in chat.')]));
+  ol([T('መጀመሪያ በንግድ ገጹ ቻት ሌላኛውን ወገን ያነጋግሩ።','First message the other side in the trade chat.'),
+   T('ካልተፈታ በትዕዛዙ ላይ <b>«ችግር አለ»</b> ን ይጫኑ፤ USDT በ Escrow እንደተቆለፈ ይቆያል፣ ማንም ሊወስደው አይችልም።','If it is not resolved, tap <b>“Problem”</b> on the order; the USDT stays locked in escrow and nobody can take it.'),
+   T('ገዢም ሻጭም ማስረጃ (ደረሰኝ፣ የባንክ ታሪክ ስክሪንሾት) ያያይዙ።','Both buyer and seller attach proof (receipt, bank history screenshot).'),
+   T('የደቦ ድጋፍ ማስረጃውን መርምሮ USDT ን ለገዢው ይለቃል ወይም ለሻጩ ይመልሳል፤ ውሳኔው ለሁለቱም ይነገራል።','Debo support reviews the proof and either releases the USDT to the buyer or returns it to the seller; both sides are told the decision.')]));
  S.terms=sec(T('📜 የአጠቃቀም ደንቦች','📜 Terms of use'),
-  ul([T('ለአንድ ሰው አንድ አካውንት።','One account per person.'),
-   T('ትዕዛዝ የሚጠናቀቀው ሻጩ ክፍያው መድረሱን ካየ በኋላ ነው።','An order completes once the seller has seen the payment arrive.'),
-   T('አጠራጣሪ ትዕዛዝን የመከልከል መብት ደቦ ይይዛል።','Debo may refuse any suspicious order.'),
+  ul([T('ለአንድ ሰው አንድ አካውንት፤ ለመግዛት፣ ለመሸጥ እና ለማውጣት የማንነት ማረጋገጫ (KYC) ያስፈልጋል።','One account per person; identity verification (KYC) is required to buy, sell and withdraw.'),
+   T('በ P2P ግብይት የሻጩ USDT ትዕዛዝ ሲገባ በ Escrow ይቆለፋል፤ የሚለቀቀው ሻጩ ብሩ መድረሱን ሲያረጋግጥ ወይም ደቦ ክርክር ሲወስን ብቻ ነው።','In a P2P trade the seller’s USDT is locked in escrow when the order is placed; it is released only when the seller confirms the money arrived, or when Debo decides a dispute.'),
+   T('ገዢው በሻጩ በተመረጠው ጊዜ ውስጥ መክፈል አለበት፤ ካልከፈለ ትዕዛዙ በራሱ ይሰረዛል። ከከፈሉ በኋላ አይሰርዙ፤ ሻጩም ገዢው ከከፈለ በኋላ ውድቅ ማድረግ አይችልም።','The buyer must pay within the time the seller chose; otherwise the order cancels by itself. Do not cancel after paying, and a seller cannot reject once the buyer has paid.'),
+   T('ክፍያ በንግድ ገጹ ላይ ወደሚታየው አካውንት ብቻ ይፈጸማል። የሐሰት ደረሰኝ፣ ማጭበርበር ወይም የሌላ ሰው አካውንት መጠቀም አካውንት እንዲታገድ ያደርጋል።','Payment goes only to the account shown on the trade page. Fake receipts, fraud or using someone else’s account lead to account suspension.'),
+   T('በክርክር ጊዜ ደቦ በቀረበው ማስረጃ መሰረት ይወስናል።','In a dispute, Debo decides based on the evidence provided.'),
+   T('የ P2P ክፍያዎች በ «ክፍያዎች» ገጽ ላይ ይታያሉ እና ከማረጋገጥዎ በፊት ይነገራሉ። ደቦ አጠራጣሪ ትዕዛዝን ወይም ማውጫን የማቆየት ወይም የመከልከል መብት አለው።','P2P fees are listed on the “Fees” page and shown before you confirm. Debo may hold or refuse any suspicious order or withdrawal.'),
    T('ደቦ ደንቦቹን በማሳወቅ ሊያሻሽል ይችላል።','Debo may update these terms with notice.')]));
  S.contact=sec(T('💬 ያግኙን','💬 Contact us'),
   `<p>📢 <a data-ct="tgCh" data-cx="t.me/{u}" href="https://t.me/Debo_hub" target="_blank" rel="noopener">t.me/Debo_hub</a><br>👥 <a data-ct="tgGr" data-cx="t.me/{u}" href="https://t.me/debo_hub_group" target="_blank" rel="noopener">t.me/debo_hub_group</a><br>🎧 <a data-ct="tg" data-cx="@{u}" href="https://t.me/Debo_hube_support" target="_blank" rel="noopener">@Debo_hube_support</a><br>📸 <a data-ct="ig" data-cx="Instagram: {u}" href="https://www.instagram.com/debo_hube" target="_blank" rel="noopener">Instagram: debo_hube</a><br>🎵 <a data-ct="tt" data-cx="TikTok: @{u}" href="https://www.tiktok.com/@debo.p2p" target="_blank" rel="noopener">TikTok: @debo.p2p</a><br>📞 <a data-ct="ph" data-cx="{u}" href="tel:+251974944043">+251 974 944 043</a></p>`);
@@ -1925,16 +1930,18 @@ function openHelp(topic){const mx=v=>+v>0?v:'∞',r=f2(appConfig.rate||0),T=(a,e
   '<p style="margin:0 0 12px">'+T('ቀላል እና ለሁሉም አንድ ዓይነት። ክፍያዎች ከማረጋገጥዎ በፊት ሁልጊዜ ይታያሉ።','Simple and the same for everyone. Fees are always shown before you confirm.')+'</p>'
   +'<div style="border:1px solid rgba(148,163,184,.22);border-radius:18px;overflow:hidden"><div style="display:flex;justify-content:space-between;padding:10px 16px;font-size:12px;font-weight:700;color:#94a3b8;background:rgba(148,163,184,.08)"><span>'+T('ምንድን ነው','What')+'</span><span>'+T('ክፍያ','Fee')+'</span></div>'
   +cardRow(T('USDT መግዛት','Buying USDT'),T('የሻጩ ዋጋ በካርዱ ላይ ይታያል። ከ Debo Exchange ሲገዙ ተ.እ.ታ ወደ ዋጋው ይጨመራል፤ ከማረጋገጥዎ በፊት ይታያል።','The seller’s rate is shown on the card. Buying from Debo Exchange adds VAT to the rate, shown before you confirm.'),'+'+vp+'% '+T('ተ.እ.ታ','VAT'))
+  +cardRow(T('P2P ሽያጭ (ሻጭ)','P2P sale (seller)'),T('ሽያጩ ሲጠናቀቅ ብቻ፤ ትዕዛዙ ከተሰረዘ ይመለሳል።','Only when the sale completes; returned if the order is cancelled.'),(fr?T('ዛሬ ነፃ 🎁','Free today 🎁'):pf+'%'),fr?'#34d399':null)
+  +cardRow(T('P2P ግዢ (ገዢ)','P2P purchase (buyer)'),T('ከሚቀበሉት USDT ላይ ይቀነሳል፤ ከማዘዝዎ በፊት የተጣራው መጠን ይታያል።','Deducted from the USDT you receive; the net amount is shown before you order.'),(fr?T('ዛሬ ነፃ 🎁','Free today 🎁'):pb+'%'),fr?'#34d399':null)
   +cardRow(T('USDT መሸጥ','Selling USDT'),T('ሲሸጡ ተ.እ.ታ በሽያጩ መጠን ላይ ተሰልቶ ከ Wallet ሂሳብዎ ይቆረጣል፤ ከማረጋገጥዎ በፊት ይታያል።','When you sell, VAT is calculated on the amount sold and deducted from your Wallet; shown before you confirm.'),'+'+sv+'% '+T('ተ.እ.ታ','VAT'))
-  +cardRow(T('USDT ማስገባት','Deposit USDT'),T('ወደ ደቦ Binance Pay ID ይላኩና መጠኑን እና TxID ያስገቡ። ከተረጋገጠ በኋላ ወደ Wallet ይገባል።','Send to the Debo Binance Pay ID, then enter the amount and TxID. Credited to your Wallet once verified.'),T('ነጻ','Free'),'#34d399')
-  +cardRow(T('USDT ማውጣት','Withdraw USDT'),T('ቋሚ የማውጫ ክፍያ፤ ጥያቄው ሲጸድቅ ከሂሳብዎ ይቆረጣል። ዝቅተኛው '+mw+' USDT። KYC ያስፈልጋል።','Flat withdrawal fee, deducted from your balance when the request is approved. Minimum '+mw+' USDT. KYC required.'),wd+' USDT')
+  +cardRow(T('USDT ማስገባት','Deposit USDT'),T('በ Wallet ውስጥ ለእርስዎ በተሰጠው የ BEP20 አድራሻ ይላኩ፤ በራሱ ይገባል።','Send to the BEP20 address given to you in Wallet; credited automatically.'),T('ነጻ','Free'),'#34d399')
+  +cardRow(T('USDT ማውጣት','Withdraw USDT'),T('ቋሚ የማውጫ ክፍያ። ዝቅተኛው '+mw+' USDT። KYC ያስፈልጋል። ትንሽ መጠን በራሱ ወዲያው ይላካል።','Flat withdrawal fee. Minimum '+mw+' USDT. KYC required. Small amounts are sent automatically right away.'),wd+' USDT')
   +cardRow(T('ወደ ሌላ ደቦ ተጠቃሚ ማስተላለፍ','Transfer to another Debo user'),T('ወዲያውኑ፣ በ Debo ID (ለምሳሌ DH-123456)። ከተላከ በኋላ መመለስ አይቻልም።','Instant, by Debo ID (e.g. DH-123456). Cannot be reversed once sent.'),T('ነጻ','Free'),'#34d399')
   +'</div>'
   +'<h4 style="margin-top:18px">'+T('የግብይት ገደቦች','Trading limits')+'</h4>'
   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+box(T('የግዢ መጠን','Buy amount'),(appConfig.minBuy||1)+' – '+mx(appConfig.maxBuy)+' USDT')+box(T('የሽያጭ መጠን','Sell amount'),(appConfig.minSell||1)+' – '+mx(appConfig.maxSell)+' USDT')+'</div>'
   +'<p style="margin-top:10px">'+T('እያንዳንዱ ሻጭ የራሱ ገደብ አለው፤ በገበያ ካርዱ ላይ ይታያል። የዕለት የማውጫ ገደብ ሊኖር ይችላል።','Each seller sets their own limits, shown on the market card. A daily withdrawal limit may apply.')+'</p>'
   +'<h4 style="margin-top:18px">'+T('አማራጭ ጥቅሞች','Optional extras')+'</h4>'
-  +'<div style="padding:12px 14px;border:1px solid rgba(148,163,184,.22);border-radius:16px;font-size:12.5px;line-height:1.7;color:#94a3b8"><b style="color:var(--tx,#fff)">'+T('ጓደኛ ጋብዝ፦','Referrals:')+'</b> '+T('ጓደኛዎ በኮድዎ ተመዝግቦ ሲገዛ እያንዳንዱ የተሳካ ግዢ <b>'+rp+'%</b> ኮሚሽን ያስገኝልዎታል።','when a friend signs up with your code and buys, you earn <b>'+rp+'%</b> commission on each successful purchase.')+'</div>'
+  +'<div style="padding:12px 14px;border:1px solid rgba(148,163,184,.22);border-radius:16px;font-size:12.5px;line-height:1.7;color:#94a3b8"><b style="color:var(--tx,#fff)">'+T('ጓደኛ ጋብዝ፦','Referrals:')+'</b> '+T('ጓደኛዎ በኮድዎ ተመዝግቦ ሲገዛ <b>'+rp+'%</b> ኮሚሽን፣ በ P2P ሲገበያይ ደግሞ ከደቦ ክፍያው <b>'+rs+'%</b> ወደ Wallet ይገባልዎታል።','when a friend signs up with your code and buys, you earn <b>'+rp+'%</b> commission, and when they trade P2P you get <b>'+rs+'%</b> of the Debo fee straight into your Wallet.')+'</div>'
   +'<p style="margin-top:14px;font-size:11.5px">'+T('ክፍያዎች ሊቀየሩ ይችላሉ፤ ይህ ገጽ ሁልጊዜ የአሁኑን ያሳያል። ጥያቄ ካለዎት ','Fees can change; this page always shows the current ones. Questions? See the ')+'<a href="#" onclick="openHelp(\'help\');return false" style="color:#fbbf24">'+T('የእገዛ ማዕከልን ይመልከቱ','help center')+'</a>.</p>';
  S.privacy=sec(T('🔒 ግላዊነት','🔒 Privacy'),
   ul([T('<b>የምንሰበስበው፦</b> ስምዎ፣ ስልክ ቁጥርዎ፣ ኢሜይል (ካያያዙ)፣ Debo ID፣ ለ KYC የሚልኩት የመታወቂያ እና የሴልፊ ፎቶ፣ የክፍያ ደረሰኞች እና የቻት መልዕክቶች።','<b>What we collect:</b> your name, phone number, email (if linked), Debo ID, the ID and selfie photos you send for KYC, payment receipts and chat messages.'),
@@ -3111,6 +3118,7 @@ setTimeout(init,1500);
  const greet=()=>{const h=new Date().getHours();return h<12?L('እንደምን አደሩ','Good morning'):h<18?L('እንደምን ዋሉ','Good afternoon'):L('እንደምን አመሹ','Good evening')};
  const act=(ic,col,lb,fn)=>'<button type="button" onclick="'+fn+'" class="flex flex-col items-center gap-1.5 active:scale-95"><span class="w-14 h-14 rounded-2xl flex items-center justify-center text-lg '+col+'"><i class="fa-solid '+ic+'"></i></span><span class="text-[11px] font-bold text-slate-300">'+lb+'</span></button>';
  window.wEye=function(){hidden=!hidden;try{localStorage.setItem('debo_hide',hidden?'1':'0')}catch(e){}paintHub()};
+ window.paintHub=function(){try{paintHub()}catch(e){}};
  function ethSpark(){var led=(st.led||[]).filter(function(e){return e&&+e.ts}).sort(function(a,b){return a.ts-b.ts}),sum=led.reduce(function(n,e){return n+(+e.amt||0)},0),v=st.bal-sum,p=[v];led.forEach(function(e){v+=(+e.amt||0);p.push(v)});if(p.length<2)p.push(st.bal);
   var mn=Math.min.apply(null,p),mx=Math.max.apply(null,p),rg=mx-mn||1,W=330,H=46,n=p.length-1,pts=p.map(function(y,i){return [(i/n*W).toFixed(1),(mx===mn?H*0.55:(H-6)-(y-mn)/rg*(H-12)).toFixed(1)]}),d='M'+pts.map(function(q){return q[0]+' '+q[1]}).join(' L');
   return '<svg class="ethSpark" viewBox="0 0 330 46" preserveAspectRatio="none" aria-hidden="true"><path d="'+d+' L330 46 L0 46 Z" fill="rgba(252,221,9,.14)"/><path class="l" d="'+d+'" fill="none" stroke="#FCDD09" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>'}
@@ -6935,8 +6943,8 @@ html body #tabBar .tabbtn.on .ei{color:var(--eg)}
 html body #tabBar .tabbtn .ei+i,html body #tabBar .tabbtn>i.fa-solid,html body #tabBar .tabbtn>i.fa-regular{display:none!important}
 /* ---- መገለጫ ---- */
 #profPanel .ep-head{display:flex;align-items:center;gap:16px;margin:4px 0 18px;padding:4px 0}
-#profPanel .ep-av{width:78px!important;height:78px!important;flex:none;border:3px solid transparent!important;background:linear-gradient(var(--ecard),var(--ecard)) padding-box,conic-gradient(#078930,#FCDD09,#DA121A,#078930) border-box!important;font-size:30px}
-#profPanel .ep-id{min-width:0;flex:1}
+#profPanel .ep-av{width:78px!important;height:78px!important;flex:none;overflow:hidden!important;border-radius:50%!important;padding:0!important;border:3px solid transparent!important;background:linear-gradient(var(--ecard),var(--ecard)) padding-box,conic-gradient(#078930,#FCDD09,#DA121A,#078930) border-box!important;font-size:30px}
+#profPanel .ep-av img{width:100%!important;height:100%!important;object-fit:cover;border-radius:50%!important;display:block}#profPanel .ep-id{min-width:0;flex:1}
 #profPanel .ep-nm{display:flex;align-items:center;gap:8px}#profPanel .ep-nm b{font-size:22px;font-weight:800;line-height:1.2;word-break:break-word;color:var(--tx)}
 #profPanel .ep-vb{color:var(--eg);display:inline-grid}#profPanel .ep-vb .ei{width:22px;height:22px}
 #profPanel .ep-sub{margin-top:6px;font-size:14px;color:var(--mut)}#profPanel .ep-ok{color:var(--eg);font-weight:700}#profPanel .ep-no{color:#E0A800;font-weight:700}#profPanel .ep-dot{margin:0 6px;opacity:.6}
@@ -6951,7 +6959,7 @@ html body #tabBar .tabbtn .ei+i,html body #tabBar .tabbtn>i.fa-solid,html body #
 #profPanel .pr-b{border-radius:20px!important;overflow:hidden;background:var(--ecard)!important;border-color:var(--ebd)!important}
 #profPanel .pr-r.ebr{gap:14px;padding:13px 16px}#profPanel .pr-r.ebr .ebx{width:42px;height:42px;border-radius:13px}#profPanel .pr-r.ebr .ebx .ei{width:20px;height:20px}
 #profPanel .pr-r.ebr>span{flex:none!important}#profPanel .pr-r.ebr>span:nth-child(2){flex:1 1 auto!important;min-width:0}#profPanel .pr-r.ebr>.ebx{width:42px!important;min-width:42px}#profPanel .pr-r.ebr .ech{margin-left:4px}#profPanel .pr-r.ebr .sw{flex:none}
-html body #tabBar.tabs .tabwrap .tabbtn.on{color:var(--eg)!important}
+html body #tabBar.tabs .tabwrap button.tabbtn.on,html body #tabBar.tabs .tabwrap button.tabbtn.on *{color:var(--eg)!important;-webkit-text-fill-color:var(--eg)!important;background-image:none!important}
 #profPanel .est{font-style:normal;font-size:14px;font-weight:700}#profPanel .est.on{color:var(--eg)}#profPanel .est.off{color:var(--mut)}#profPanel .est.mid{color:#E0A800}
 #profPanel .pr-out .ei{width:20px;height:20px}
 /* ---- KYC ደረጃዎች፦ ግልጽ፣ አይደራረቡም ---- */
@@ -6965,6 +6973,7 @@ html body .kc-st.done span{color:var(--eg)!important}
 html body .kc-st.done span::before{content:"✓";font-weight:900}
 html body .kc-st.on b,html body .kc-st.done b{background:var(--eg)!important}
 /* ---- የደረጃ ሰሌዳ ---- */
+html.light #helpBody,html.light #helpBody p,html.light #helpBody li,html.light #helpBody span{color:#4A3624!important}html.light #helpBody b,html.light #helpBody strong{color:#2A1608!important}html.light #helpBody h4{color:#8A5A00!important}
 #lbP{position:fixed;inset:0;z-index:99980;background:var(--bg,#07090C);overflow-y:auto;padding:0 16px calc(90px + env(safe-area-inset-bottom,0px));color:var(--tx,#EEF2F0);display:none}
 html.light #lbP{background:#FBF3E6;color:#2A1608}
 #lbP .lb-hd{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:16px 0 12px;background:inherit}
@@ -7015,7 +7024,7 @@ html.light #lbP{background:#FBF3E6;color:#2A1608}
   chev:'<path d="M9 6l6 6-6 6"/>',
   back:'<path d="M15 6l-6 6 6 6"/>',
   copy:'<rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5V5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/>',
-  verified:'<path d="M12 2.5l2.3 1.7 2.8-.2.9 2.7 2.3 1.6-.9 2.7.9 2.7-2.3 1.6-.9 2.7-2.8-.2L12 21.5l-2.3-1.7-2.8.2-.9-2.7-2.3-1.6.9-2.7-.9-2.7 2.3-1.6.9-2.7 2.8.2L12 2.5z"/><path d="M8.6 12.2l2.3 2.3 4.6-4.7"/>',
+  verified:'<circle cx="12" cy="12" r="9.2"/><path d="M8.2 12.3l2.6 2.6 5-5.2"/>',
   logout:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/>',
   edit:'<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
   inbox:'<path d="M3 13l2.5-8h13L21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/>',
@@ -7064,8 +7073,17 @@ html.light #lbP{background:#FBF3E6;color:#2A1608}
  window.lbClose=function(){var el=document.getElementById('lbP');if(el)el.style.display='none';document.documentElement.style.overflow=''};
  window.lbTab=function(t){tab=t;paint()};
  document.addEventListener('keydown',function(e){if(e.key==='Escape'){var el=document.getElementById('lbP');if(el&&el.style.display==='block')lbClose()}});
- function all(){try{navIcons()}catch(e){}try{homeCards()}catch(e){}}
- var tl=window.toggleLang;if(typeof tl==='function'){window.toggleLang=function(){var r=tl.apply(this,arguments);try{homeCards();var el=document.getElementById('lbP');if(el&&el.style.display==='block')paint()}catch(e){}return r}}
+ function howSteps(){var o=document.getElementById('howOl'),h=document.getElementById('howH');if(!o)return;if(h)h.textContent=L('ደቦ እንዴት ይሠራል','How Debo works');
+  var S=[[L('ይመዝገቡ','Sign up'),L('በስልክ ቁጥር፣ በ Gmail ወይም በ Google አካውንት በነጻ ይክፈቱ።','Open a free account with your phone number, Gmail or Google account.')],
+   [L('ማንነትዎን ያረጋግጡ','Verify your identity'),L('መታወቂያ እና ቀጥታ ሴልፊ ያስገቡ (KYC)፤ ለመግዛት፣ ለመሸጥ እና ለማውጣት ያስፈልጋል።','Submit your ID and a live selfie (KYC); it is required to buy, sell and withdraw.')],
+   [L('ማስታወቂያ ይምረጡ','Pick an ad'),L('«ገበያ» ውስጥ ሻጭ በዋጋ፣ በገደብ እና በመክፈያ ጊዜ ይምረጡ፤ ወይም የራስዎን ማስታወቂያ ይለጥፉ።','In the Market, choose a seller by rate, limits and payment time — or post your own ad.')],
+   [L('USDT በ Escrow ይቆለፋል','USDT is locked in escrow'),L('ሲያዝዙ የሻጩ USDT በደቦ ጥበቃ ይቆለፋል፤ ሻጩ መልሶ ሊወስደው አይችልም።','When you order, the seller’s USDT is locked by Debo; the seller cannot take it back.')],
+   [L('በሰዓቱ ይክፈሉ','Pay on time'),L('በሻጩ በተወሰነው ጊዜ (15–60 ደቂቃ) በቴሌብር ወይም በባንክ ይክፈሉ፣ ደረሰኙን ያያይዙ እና «ክፍያ ፈጽሜያለሁ» ይበሉ።','Within the seller’s time (15–60 min), pay by Telebirr or bank, attach the receipt and tap “I have paid”.')],
+   [L('USDT ወደ Wallet ይገባል','USDT lands in your Wallet'),L('ሻጩ ብሩ መድረሱን አረጋግጦ ሲለቅ USDT ወዲያው ይገባል። ችግር ካለ «ችግር አለ» ን ይጫኑ፤ ደቦ በማስረጃ ይወስናል።','When the seller confirms the money and releases, the USDT arrives instantly. If there is a problem, tap “Problem” and Debo decides on the evidence.')],
+   [L('ይጠቀሙ','Use it'),L('ወደ ማንኛውም crypto wallet ያውጡ (ትንሽ መጠን በራሱ ወዲያው ይላካል)፣ ለደቦ ተጠቃሚ ይላኩ ወይም ይሽጡ፤ ጓደኛ ጋብዘው ሽልማት ያግኙ።','Withdraw to any crypto wallet (small amounts go out automatically), send to a Debo user or sell — and invite friends to earn rewards.')]];
+  o.innerHTML=S.map(function(x,i){return '<li><b>'+(i+1)+'</b><strong>'+x[0]+'</strong><span>'+x[1]+'</span></li>'}).join('');o.setAttribute('data-noi18n','1')}
+ function all(){try{navIcons()}catch(e){}try{homeCards()}catch(e){}try{howSteps()}catch(e){}}
+ var tl=window.toggleLang;if(typeof tl==='function'){window.toggleLang=function(){var r=tl.apply(this,arguments);try{if(typeof window.paintHub==='function')window.paintHub()}catch(e){}try{howSteps()}catch(e){}try{homeCards();var el=document.getElementById('lbP');if(el&&el.style.display==='block')paint()}catch(e){}return r}}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',all);else all();
  setTimeout(all,1500);setTimeout(function(){try{lbLoad()}catch(e){}},2500);
 })();
