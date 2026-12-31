@@ -54,6 +54,24 @@ async function walletApply(uid, delta, k) {
   return short ? "short" : "already";
 }
 
+
+// የማስታወቂያውን የቀረ መጠን ማስተካከል (ሲቆለፍ ይቀንሳል፣ ሲመለስ ይጨምራል) — አንዴ ብቻ
+async function adAdjust(ad, delta, mark) {
+  if (!(await F.claimOnce(`adDec/${ad}/${mark}`, Date.now()))) return false;
+  await cas("ads/" + ad, a => {
+    if (!a || typeof a !== "object") return undefined;                      // ማስታወቂያው ተሰርዟል
+    const left = Math.max(0, Math.round(+a.usdtC || 0) + delta);
+    const st = left <= 0 ? "done" : (a.status === "done" ? "active" : a.status);
+    return Object.assign({}, a, { usdtC: left, status: st });
+  }).catch(() => {});
+  return true;
+}
+
+// የሻጭ ስታቲስቲክስ (የተጠናቀቁ ግብይቶች እና መቶኛ) — አንዴ ብቻ
+async function stat(uid, key, mark) {
+  if (!(await F.claimOnce(`statMark/${uid}/${mark}`, Date.now()))) return;
+  await cas("sellerStats/" + uid, x => { x = x && typeof x === "object" ? x : {}; return Object.assign({}, x, { [key]: (+x[key] || 0) + 1, ts: Date.now() }); }).catch(() => {});
+}
 // ===== መቆለፍ (ትዕዛዝ ሲፈጠር) =====
 async function lock(ad, b, o, e) {
   const c = Math.round(+o.usdtC), s = o.seller, now = Date.now();
@@ -81,6 +99,8 @@ async function lock(ad, b, o, e) {
   Object.assign(up, note(b, `🔒 ${f2(c)} USDT በ Escrow ተቆልፏል — አሁን በደህና መክፈል ይችላሉ። ሻጩ ብሩ መድረሱን ሲያረጋግጥ USDT በራሱ ወደ Wallet ይገባል።`, `🔒 ${f2(c)} USDT is locked in escrow — you can now pay safely. When the seller confirms your payment, the USDT goes into your Wallet automatically.`));
   Object.assign(up, note(s, `🆕 አዲስ ትዕዛዝ፦ ${f2(c)} USDT በ Escrow ተቆልፏል። ብሩ ወደ ሂሳብዎ ሲገባ ብቻ «ልቀቅ» ይጫኑ።`, `🆕 New order: ${f2(c)} USDT is locked in escrow. Only tap «Release» once the money is in your account.`));
   await F.db("PATCH", "", up);
+  await adAdjust(ad, -c, k);
+  await stat(s, "total", k);
   push(s, `🆕 አዲስ ትዕዛዝ — ${f2(c)} USDT`, `🆕 New order — ${f2(c)} USDT`);
   return "held";
 }
@@ -110,12 +130,15 @@ async function settle(ad, b, mode, by, setOrder) {
     Object.assign(up, note(e.buyer, "ትዕዛዙ ተሰርዟል — USDT ለሻጩ ተመልሷል።", "Order cancelled — the USDT went back to the seller."));
   }
   await F.db("PATCH", "", up);
+  if (mode === "return" && e.k) await adAdjust(ad, c, e.k + "_r");
+  if (mode === "release" && e.k) await stat(e.seller, "done", e.k + "_d");
   if (mode === "release") push(e.buyer, `✅ ${f2(c)} USDT ወደ Wallet ገብቷል`, `✅ ${f2(c)} USDT added to your Wallet`);
   return true;
 }
 
 // ===== አንድ ትዕዛዝ ማስኬድ =====
-async function one(ad, b, o, e, now) {
+const pmOf = a => [15, 30, 45, 60].includes(+(a && a.payMin)) ? +a.payMin : PAY_MIN;
+async function one(ad, b, o, e, now, pm) {
   if (!o || !o.status || !(+o.usdtC > 0)) return "skip";
   const st = o.status;
   const fresh = !e || (FINAL[e.st] && (+o.ts || 0) > (+e.ots || +e.ts || 0));
@@ -129,7 +152,7 @@ async function one(ad, b, o, e, now) {
     if (o.paidAt) return dispute(ad, b, o, e, "seller_reject_after_paid");    // ከተከፈለ በኋላ ውድቅ = ክርክር
     return settle(ad, b, "return", "seller", false);
   }
-  if (st === "pending" && now - (+o.ts || 0) > PAY_MIN * 60e3) return settle(ad, b, "return", "timeout", true);
+  if (st === "pending" && now - (+o.ts || 0) > (pm || PAY_MIN) * 60e3) return settle(ad, b, "return", "timeout", true);
   if (st === "dispute") return dispute(ad, b, o, e, o.disputeBy || "party");
   if (st === "paid" && now - (+o.paidAt || +o.ts || 0) > LATE_MIN * 60e3 && !e.late) {
     await F.db("PATCH", `escrow/${ad}/${b}`, { late: now });
@@ -155,7 +178,7 @@ async function tick(out) {
   const now = Date.now();
   let from = await F.db("GET", "settings/escrowFrom").catch(() => null);
   if (!from) { from = now; await F.db("PUT", "settings/escrowFrom", from).catch(() => {}); }
-  const [OR, ES] = await Promise.all([F.db("GET", "adOrders").catch(() => ({})), F.db("GET", "escrow").catch(() => ({}))]);
+  const [OR, ES, AD] = await Promise.all([F.db("GET", "adOrders").catch(() => ({})), F.db("GET", "escrow").catch(() => ({})), F.db("GET", "ads").catch(() => ({}))]);
   let n = 0; const res = {};
   for (const [ad, x] of Object.entries(OR || {})) {
     if (!x || typeof x !== "object") continue;
@@ -164,7 +187,7 @@ async function tick(out) {
       const e = (ES && ES[ad] && ES[ad][b]) || null;
       if (e && FINAL[e.st] && !((+o.ts || 0) > (+e.ots || +e.ts || 0))) continue;
       if (++n > 60) break;
-      try { const r = await one(ad, b, o, e, now); res[r] = (res[r] || 0) + 1; } catch (er) { (out.errors = out.errors || []).push("esc " + ad + "/" + b + ": " + er.message); }
+      try { const r = await one(ad, b, o, e, now, pmOf(AD && AD[ad])); res[r] = (res[r] || 0) + 1; } catch (er) { (out.errors = out.errors || []).push("esc " + ad + "/" + b + ": " + er.message); }
     }
   }
   if (out) out.escrow = res;
@@ -173,7 +196,7 @@ async function tick(out) {
 // አንድ ትዕዛዝ ብቻ (ትዕዛዝ ሲፈጠር/ሲቀየር ወዲያውኑ)
 async function kick(ad, b) {
   if (!/^[\w-]{6,80}$/.test(ad) || !/^[\w-]{6,64}$/.test(b)) return "bad";
-  const [o, e] = await Promise.all([F.db("GET", `adOrders/${ad}/${b}`).catch(() => null), F.db("GET", `escrow/${ad}/${b}`).catch(() => null)]);
-  return one(ad, b, o, e, Date.now());
+  const [o, e, a] = await Promise.all([F.db("GET", `adOrders/${ad}/${b}`).catch(() => null), F.db("GET", `escrow/${ad}/${b}`).catch(() => null), F.db("GET", `ads/${ad}`).catch(() => null)]);
+  return one(ad, b, o, e, Date.now(), pmOf(a));
 }
 module.exports = { tick, kick, settle, lock, one, PAY_MIN };
