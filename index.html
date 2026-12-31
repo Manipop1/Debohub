@@ -5282,7 +5282,7 @@ html.light #kcSheet .sh{background:#fff;color:#0f172a}
   g('kcTtl').textContent=L('KYC ማረጋገጫ','KYC Verification');
   g('kcSub').textContent=L('መታወቂያ እና ቀጥታ ሴልፊ','ID document and live selfie');
   const n=[L('ሰነድ','Document'),L('ቀጥታ ሴልፊ','Live selfie'),L('ማጠቃለያ','Review')];
-  g('kcSteps').innerHTML=n.map((t,i)=>'<div class="kc-st '+(K.step===i+1?'on':K.step>i+1?'done':'')+'"><b></b><span>'+t+'</span></div>').join('')}
+  const ap=K.st==='approved',pd=K.st==='pending';g('kcSteps').innerHTML=n.map((t,i)=>'<div class="kc-st '+(ap||(pd&&i<2)?'done':pd&&i===2?'on':K.step===i+1?'on':K.step>i+1?'done':'')+'"><b></b><span>'+t+'</span></div>').join('')}
  function validDoc(){return K.name.trim().length>=3&&K.no.trim().length>=4&&!!K.front}
  function vDoc(){
   const d=DOCS[K.type];
@@ -5291,7 +5291,7 @@ html.light #kcSheet .sh{background:#fff;color:#0f172a}
    +'<label class="kc-lb">'+L('የመታወቂያ ዓይነት','Identity document type')+'</label><select id="kcT" class="kc-in">'+DOCS.map((x,i)=>'<option value="'+i+'"'+(i===K.type?' selected':'')+'>'+L(x[0],x[1])+'</option>').join('')+'</select>'
    +'<label class="kc-lb">'+L('ሙሉ ስም (በመታወቂያው ላይ እንዳለ)','Full name (exactly as on the document)')+'</label><input id="kcN" class="kc-in" maxlength="60" autocomplete="off" value="'+esc(K.name)+'"><div class="kc-d">'+L('ስሙ ከመታወቂያዎ ጋር ይመሳከራል፤ ከተረጋገጠ በኋላ አይቀየርም።','It is checked against your ID and cannot be changed after verification.')+'</div>'
    +'<label class="kc-lb" id="kcNoL">'+L(d[2],d[3])+'</label><input id="kcI" class="kc-in" maxlength="30" autocomplete="off" placeholder="'+L('በሰነዱ ላይ እንደተጻፈው','As printed on the document')+'" value="'+esc(K.no)+'"><div class="kc-d">'+L('አንድ ሰነድ አንድ አካውንት ብቻ እንዲያረጋግጥ ይጠቅማል።','Used to make sure one document verifies only one account.')+'</div>'
-   +'<label class="kc-lb">'+L('የመታወቂያ ፊት ለፊት (Front)','ID front')+'</label><label class="kc-up" id="kcUp">'+(K.front?'<img src="'+K.front+'" alt=""><span class="rt">'+L('ቀይር','Replace')+'</span>':'<i class="fa-solid fa-arrow-up-from-bracket"></i><span>Front</span>')+'<input id="kcF" type="file" accept="image/*" hidden></label>'
+   +'<label class="kc-lb">'+L('የመታወቂያ ፊት ለፊት (Front)','ID front')+'</label><label class="kc-up" id="kcUp">'+(K.front?'<img src="'+K.front+'" alt=""><span class="rt">'+L('ቀይር','Replace')+'</span>':'<i class="fa-solid fa-arrow-up-from-bracket"></i><span>'+L('የፊት ገጽ','Front')+'</span>')+'<input id="kcF" type="file" accept="image/*" hidden></label>'
    +'<div class="kc-err" id="kcE"></div><button type="button" class="kc-btn" id="kcNext1"'+(validDoc()?'':' disabled')+'>'+L('ወደ ሴልፊ ቀጥል','Continue to selfie')+'</button></div>'}
  function vSelfie(){
   return '<div class="kc-card"><div class="kc-h"><i class="fa-solid fa-camera" style="color:var(--acc)"></i>'+L('ቀጥታ ሴልፊ','Live selfie')+'</div><div class="kc-d">'+L('ፊትዎን በኦቫሉ ውስጥ ያድርጉ፤ መታወቂያዎን ከፊትዎ አጠገብ ይያዙ።','Center your face in the oval and hold your ID next to your face.')+'</div>'
@@ -5305,7 +5305,7 @@ html.light #kcSheet .sh{background:#fff;color:#0f172a}
  function vReview(){
   const d=DOCS[K.type];
   return '<div class="kc-card"><div class="kc-h"><i class="fa-solid fa-clipboard-check" style="color:var(--acc)"></i>'+L('ያረጋግጡ እና ይላኩ','Review and submit')+'</div>'
-   +'<div class="kc-th" style="margin-top:14px"><div><img src="'+K.front+'" alt=""><small>Front</small></div><div><img src="'+K.selfie+'" alt=""><small>Selfie</small></div></div>'
+   +'<div class="kc-th" style="margin-top:14px"><div><img src="'+K.front+'" alt=""><small>'+L('የፊት ገጽ','Front')+'</small></div><div><img src="'+K.selfie+'" alt=""><small>'+L('ሴልፊ','Selfie')+'</small></div></div>'
    +'<div class="kc-sum"><div><span>'+L('ሙሉ ስም','Full name')+'</span><b>'+esc(K.name)+'</b></div><div><span>'+L('የሰነድ ዓይነት','Document')+'</span><b>'+L(d[0],d[1])+'</b></div><div><span>'+L(d[2],d[3])+'</span><b class="st-mono" style="font-family:ui-monospace,monospace">'+esc(K.no)+'</b></div></div>'
    +'<label class="kc-chk"><input type="checkbox" id="kcAg"'+(K.agree?' checked':'')+'><span>'+L('የላኳቸው ሰነዶች የራሴ ናቸው፤ መረጃውም ትክክል ነው።','The documents are mine and the information is correct.')+'</span></label>'
    +'<div class="kc-err" id="kcE"></div><div class="kc-row"><button type="button" class="kc-btn ghost" id="kcBack3" style="flex:0 0 38%">'+L('ተመለስ','Back')+'</button><button type="button" class="kc-btn" id="kcSend"'+(K.agree?'':' disabled')+'>'+L('ላክ','Submit')+'</button></div></div>'}
@@ -5446,7 +5446,7 @@ html.light #kcSheet .sh{background:#fff;color:#0f172a}
  const panel=document.createElement('div');panel.id='adPanel';panel.style.display='none';
  panel.className='fixed inset-0 z-[95] bg-slate-950 overflow-y-auto';document.body.appendChild(panel);
  const mine=()=>logged()?Object.values(ads).filter(a=>a&&a.uid===AU.uid):[];
- async function loadAds(){try{ads=(await rt('GET','ads'))||{};try{SST=(await rt('GET','sellerStats'))||{}}catch(e){}if(logged())await loadOrd();phSync(false);try{mktRefresh()}catch(e){}if(panel.style.display==='block')paintMine()}catch(e){}}
+ async function loadAds(){try{ads=(await rt('GET','ads'))||{};try{SST=(await rt('GET','sellerStats'))||{}}catch(e){}try{if(window.lbLoad)await window.lbLoad()}catch(e){}if(logged())await loadOrd();phSync(false);try{mktRefresh()}catch(e){}if(panel.style.display==='block')paintMine()}catch(e){}}
  window.addEventListener('debo:presence',function(){try{if(panel.style.display==='block')paintMine()}catch(e){}});
  async function loadBal(){try{await window.sellWalletLoad(true)}catch(e){}av=Math.floor(window.sellAvail?window.sellAvail():0)/100;chk()}
  function sync(){['price','usdt','min','max','tele','teleName','cbe','cbeName'].forEach(k=>{const e=g('ad_'+k);if(e)F[k]=e.value})}
@@ -5521,8 +5521,8 @@ html.light #kcSheet .sh{background:#fff;color:#0f172a}
  const area=g('mktArea');
  const avt=(n,ph)=>{if(okImg(ph))return '<img src="'+ph+'" alt="" class="w-12 h-12 shrink-0 rounded-full object-cover">';let h=0;for(const ch of String(n||'?'))h=(h*31+ch.charCodeAt(0))%360;return '<span class="w-12 h-12 shrink-0 rounded-full flex items-center justify-center text-lg font-black text-white" style="background:linear-gradient(135deg,hsl('+h+',65%,45%),hsl('+((h+50)%360)+',65%,35%))">'+esc(String(n||'?').trim().charAt(0).toUpperCase())+'</span>'};
    let SST={};
- function statLine(u){const x=SST[u]||{},d=+x.done||0,t=+x.total||0;if(!t)return '<div class="text-[11px] text-slate-500">'+L('አዲስ ሻጭ','New seller')+'</div>';
-  const p=Math.round(Math.min(d,t)/t*100);return '<div class="text-[11px] text-slate-400">'+L(d+' ግብይት · '+p+'% ተጠናቋል',d+' trades · '+p+'% completed')+'</div>'}
+ function statLine(u){const x=SST[u]||{},d=+x.done||0,t=+x.total||0,bd=window.lbBadge?window.lbBadge(u):'';if(!t)return '<div class="text-[11px] text-slate-500">'+bd+L('አዲስ ሻጭ','New seller')+'</div>';
+  const p=Math.round(Math.min(d,t)/t*100);return '<div class="text-[11px] text-slate-400">'+bd+L(d+' ግብይት · '+p+'% ተጠናቋል',d+' trades · '+p+'% completed')+'</div>'}
  function cardAd(a){const sell=a.side==='sell',own=logged()&&a.uid===AU.uid;
   const act=own?'<button type="button" onclick="adDel(\''+a.side+'\')" class="mt-2 px-3 py-1.5 rounded-xl bg-slate-800 text-rose-300 text-xs font-black">'+L('ዝጋ','Close')+'</button>'
    :'<button type="button" onclick="adTrade(\''+esc(a.uid+'_'+a.side)+'\')" class="mt-2 px-8 py-3 rounded-2xl '+(sell?'bg-emerald-500 text-slate-950':'bg-rose-500 text-white')+' text-sm font-black active:scale-95">'+(sell?L('ግዛ','Buy'):L('ሽጥ','Sell'))+'</button>';
@@ -5537,7 +5537,7 @@ html.light #kcSheet .sh{background:#fff;color:#0f172a}
   const nOrd=ordLive().length;
   return (nOrd?'<div class="mt-5"><button type="button" onclick="adOpen(\'sell\')" class="w-full py-3 rounded-2xl bg-amber-400 text-slate-950 text-sm font-black">🔔 '+nOrd+' '+L('የግዢ ትዕዛዝ ይጠብቅዎታል','buy order(s) waiting for you')+'</button></div>':'')
    +(list.length?'<div class="mt-5 text-[13px] font-black text-slate-300">'+(buySide?L('የተጠቃሚዎች የሽያጭ ማስታወቂያዎች','User sell ads'):L('የተጠቃሚዎች የግዢ ማስታወቂያዎች','User buy ads'))+'</div><div class="mt-1 border-t border-slate-800">'+list.map(cardAd).join('')+'</div>':'')
-   +'<div class="mt-5 mb-2"><button type="button" onclick="adOpen(\''+(buySide?'buy':'sell')+'\')" class="w-full py-3 rounded-2xl border border-amber-400/40 bg-amber-400/5 text-amber-300 text-sm font-black">＋ '+L('ማስታወቂያ ለጥፍ','Post ad')+'</button></div>'}
+   }
  window.mktExtra=extra;
  /* Buy / Sell button of a user ad */
  const sh2=document.createElement('div');sh2.id='adSheet';sh2.style.display='none';sh2.className='fixed inset-0 z-[96] flex items-end sm:items-center justify-center bg-black/60';
@@ -5559,8 +5559,9 @@ html.light #kcSheet .sh{background:#fff;color:#0f172a}
    +(live?(o.status==='paid'?'<div class="mt-2 text-[12px] text-amber-200">'+L('USDT በ Escrow ተቆልፏል። ብሩ በባንክዎ ወይም በቴሌብርዎ መተግበሪያ ውስጥ መግባቱን ካረጋገጡ በኋላ ብቻ ይልቀቁ — ስክሪንሾት ብቻ አይመኑ።','The USDT is locked in escrow. Release only after you see the money in your bank or telebirr app — do not trust a screenshot alone.')+'</div><div class="mt-2 flex gap-2"><button type="button" onclick="adRelease(\''+esc(b)+'\')" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-black">'+L('ብሩ ደርሶኛል · USDT ልቀቅ','Payment received · Release USDT')+'</button><button type="button" onclick="adDispute(\''+esc(b)+'\',\'seller\')" class="px-3 py-2.5 rounded-xl bg-slate-800 text-amber-300 text-xs font-black">'+L('ችግር አለ','Report a problem')+'</button></div>':'<div class="mt-2 flex gap-2 items-center"><span class="flex-1 text-[12px] text-slate-400">'+L('ገዢው እስኪከፍል ይጠብቁ — USDT በ Escrow ተቆልፏል።','Waiting for the buyer to pay — the USDT is locked in escrow.')+' <b class="escCd font-mono text-white" data-dl="'+((+o.ts||0)+(([15,30,45,60].indexOf(+((ads[AU.uid+'_sell']||{}).payMin))>=0?+(ads[AU.uid+'_sell']||{}).payMin:30))*60e3)+'"></b></span><button type="button" onclick="adOrdSt(\''+esc(b)+'\',\'rejected\')" class="px-3 py-2.5 rounded-xl bg-slate-800 text-rose-300 text-xs font-black">'+L('ውድቅ','Reject')+'</button></div>'):(o.status==='dispute'?'<div class="mt-2 text-[12px] text-amber-200">'+L('⚖️ የደቦ ቡድን ሁለቱንም ወገን አይቶ ይወስናል፤ USDT በ Escrow ተጠብቋል።','⚖️ The Debo team will review both sides and decide; the USDT is safe in escrow.')+'</div><button type="button" onclick="adEvid('+Q+"'+esc(AU.uid+'_sell')+'"+Q+','+Q+"'+esc(b)+'"+Q+','+Q+'seller'+Q+')" class="mt-2 w-full py-2.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-black">📎 '+L('የማስረጃ ፎቶ ጨምር','Add evidence photo')+'</button>':''))+'</div>'}).join('')+'<div class="mb-6"></div>'}
  window.adOrdSt=async function(b,s){if(s==='rejected'&&!confirm(L('ትዕዛዙ ውድቅ ይደረግ?','Reject this order?')))return;
   try{await rt('PUT','adOrders/'+AU.uid+'_sell/'+b+'/status',s,await tok());await escKick(AU.uid+'_sell',b);await loadOrd();paintMine();try{mktRefresh()}catch(e){}}catch(e){alert(L('አልተሳካም፤ እንደገና ይሞክሩ','Failed — try again'))}};
- window.p2pFee=function(){const v=(typeof appConfig!=='undefined'&&appConfig&&appConfig.p2pFeePct!=null)?+appConfig.p2pFeePct:1.17;return isFinite(v)?Math.max(0,v):1.17};
- window.p2pBFee=function(){const v=(typeof appConfig!=='undefined'&&appConfig&&appConfig.p2pBuyerFeePct!=null)?+appConfig.p2pBuyerFeePct:0.49;return isFinite(v)?Math.max(0,v):0.49};
+ window.debFree=function(){try{var ff=(typeof appConfig!=='undefined'&&appConfig)?appConfig.feeFree:null,w=(ff&&typeof ff==='object')?ff:{from:Date.UTC(2026,11,31,21),until:Date.UTC(2027,0,1,21)},n=Date.now();return n>=(+w.from||0)&&n<(+w.until||0)}catch(e){return false}};
+window.p2pFee=function(){if(window.debFree())return 0;const v=(typeof appConfig!=='undefined'&&appConfig&&appConfig.p2pFeePct!=null)?+appConfig.p2pFeePct:1.17;return isFinite(v)?Math.max(0,v):1.17};
+ window.p2pBFee=function(){if(window.debFree())return 0;const v=(typeof appConfig!=='undefined'&&appConfig&&appConfig.p2pBuyerFeePct!=null)?+appConfig.p2pBuyerFeePct:0.49;return isFinite(v)?Math.max(0,v):0.49};
  window.adRelease=async function(b){const o=myOrd[b];if(!o)return;
   if(!confirm(L('✅ '+fm(o.usdtC/100)+' USDT ለገዢው ይለቀቃል።\n\n'+fm(o.etb)+' ብር በባንክዎ ወይም በቴሌብርዎ ውስጥ በእርግጥ ገብቷል?\n\nከተለቀቀ በኋላ መመለስ አይቻልም።','✅ '+fm(o.usdtC/100)+' USDT will be released to the buyer.\n\nHave '+fm(o.etb)+' ETB really arrived in your bank or telebirr?\n\nThis cannot be undone.')))return;
   await adOrdSt(b,'released')};
@@ -6134,7 +6135,7 @@ html body #menuDD button.c-y i{color:#FCD535!important}html body #menuDD button.
  /* ===== PROFILE ===== */
  var row=function(ic,lb,rt_,on,cls){return '<button type="button" class="pr-r '+(cls||'')+'" onclick="'+on+'"><i class="'+ic+'"></i><span>'+lb+'</span>'+(rt_||'')+'<u class="fa-solid fa-chevron-right"></u></button>'};
  async function stats(){var d={t:'—',v:'—',c:'—'};try{if(typeof ordLoad==='function'){await ordLoad();var it=(window._ordItems||[]);var ok=it.filter(function(i){return i.st==='acc'||i.st==='released'}),bad=it.filter(function(i){return i.st==='rej'||i.st==='rejected'||i.st==='cancelled'});
-   d.t=ok.length;d.v=ok.filter(function(i){return Date.now()-(i.ts||0)<2592e6}).reduce(function(a,i){return a+(+i.usdt||0)},0).toFixed(2)+' USDT';d.c=(ok.length+bad.length)?Math.round(ok.length/(ok.length+bad.length)*100)+'%':'—';
+   d.t=ok.length;var sm=function(a){return Math.round(a.reduce(function(x,i){return x+(+i.usdt||0)},0)*100)/100};d.vt=sm(ok);d.vb=sm(ok.filter(function(i){return i.t==='buy'||i.t==='pbuy'}));d.vs=sm(ok.filter(function(i){return i.t==='sell'||i.t==='psell'}));d.v=ok.filter(function(i){return Date.now()-(i.ts||0)<2592e6}).reduce(function(a,i){return a+(+i.usdt||0)},0).toFixed(2)+' USDT';d.c=(ok.length+bad.length)?Math.round(ok.length/(ok.length+bad.length)*100)+'%':'—';
    var w30=function(i){return Date.now()-(i.ts||0)<2592e6},ok30=ok.filter(w30),f30=ok.concat(bad).filter(w30);
    d.n30=ok30.length;d.f30=f30.length;d.c30=f30.length?Math.round(ok30.length/f30.length*100)+'%':'—';
    d.cnt=it.length;d.first=it.length?Math.min.apply(null,it.map(function(i){return i.ts||Date.now()})):0;
@@ -6172,18 +6173,40 @@ function infoRows(d){return (function(){var ago=function(ts){if(!ts)return '—'
  window.prOrd=function(){infoP.style.display='none';ordOpen()};
  window.prInfoOpen=async function(){if(!logged()){try{openAuth(function(){prInfoOpen()})}catch(e){}return}infoTab='info';try{await avEnsure()}catch(e){}openP(infoP,'tabMe');infoPaint();var P=infoLoad();infoPaint(await stats());await P;infoPaint()};
  function prAv(a){var m='';try{m=(typeof MYAV!=='undefined'&&MYAV)||''}catch(e){}return /^data:image\//.test(m)?'<img src="'+m+'" alt="" style="width:100%;height:100%;object-fit:cover;display:block">':E((a||'?').charAt(0).toUpperCase())}
- async function prPaint(d){d=d||{t:'—',v:'—',c:'—'};var a=nm(),light=document.documentElement.classList.contains('light'),en=(typeof LANG!=='undefined'&&LANG==='en');
+ async function prPaint(d){d=d||{t:'—',v:'—',c:'—'};var a=nm(),light=document.documentElement.classList.contains('light'),en=(typeof LANG!=='undefined'&&LANG==='en'),I=window.EI||function(){return ''},X=window._prx||{};
   if(!logged()){prP.innerHTML='<div class="sp-empty"><i class="fa-regular fa-user"></i><p>'+T('ለመቀጠል ይግቡ','Sign in to continue')+'</p><button type="button" class="sp-btn" onclick="openAuth()">'+T('ግባ / ተመዝገብ','Sign in / Sign up')+'</button></div>';return}
-  prP.innerHTML='<div class="pr-top"><span class="pr-av" style="overflow:hidden">'+prAv(a)+'</span><div><b>'+E(a)+'</b><small>'+T('የደቦ አባል','Debo Exchange member')+'</small></div></div>'
-  +'<div class="two"><button type="button" class="sp-btn" onclick="setOpen()"><i class="fa-solid fa-pen"></i> '+T('መገለጫ አርትዕ','Edit profile')+'</button><button type="button" class="sp-btn ghost" onclick="prInfoOpen()"><i class="fa-solid fa-inbox"></i> '+T('ትዕዛዞቼ','My orders')+'</button></div>'
-  
-  +'<h4>'+T('ደህንነት','SECURITY')+'</h4><div class="pr-b">'+row('fa-solid fa-shield-halved',T('የማንነት ማረጋገጫ (KYC)','ID verification'),'','kycOpen()')+row('fa-solid fa-lock',T('የደህንነት ቅንብር','Security settings'),'','setOpen()')+'</div>'
-  +'<h4>'+T('ምርጫዎች','PREFERENCES')+'</h4><div class="pr-b"><button type="button" class="pr-r" onclick="toggleTheme();setTimeout(function(){prOpen()},60)"><i class="fa-regular fa-moon"></i><span>'+T('ጨለማ ገጽታ','Dark mode')+'</span><b class="sw'+(light?'':' on')+'"></b></button>'+row('fa-solid fa-language',T('ቋንቋ','Language'),'<em>'+(en?'English':'አማርኛ')+'</em>','toggleLang();setTimeout(function(){prOpen()},60)')+row('fa-regular fa-paper-plane',T('የቴሌግራም ቻናል','Telegram channel'),'','spTg(ctUser(\'tgCh\',\'Debo_hub\'))')+'</div>'
-  +'<h4>'+T('አገልግሎቶች','SERVICES')+'</h4><div class="pr-b">'+row('fa-solid fa-gift',T('ጓደኛ ጋብዝ','Invite a friend'),'','invOpen()')+row('fa-brands fa-telegram',T('የ Telegram ማሳወቂያ','Telegram notifications'),'','tguOpen()')+row('fa-solid fa-trophy','Giveaways','','svGive()')+'</div>'
-  +'<h4>'+T('እገዛ','HELP')+'</h4><div class="pr-b">'+row('fa-regular fa-circle-question',T('የእገዛ ማዕከል','Help center'),'','openHelp(\'help\')')+row('fa-solid fa-receipt',T('ክፍያዎች','Fees'),'','openHelp(\'fees\')')+row('fa-regular fa-file-lines',T('ደንቦች እና ግላዊነት','Terms & privacy'),'','openHelp(\'terms\')')+row('fa-solid fa-bug',T('ችግር ሪፖርት አድርግ','Report a bug'),'','setTab(\'chat\')')+row('fa-regular fa-handshake',T('ድጋፍ','Support'),'','spTg(\'Debo_hube_support\')')+'</div>'
-  +'<button type="button" class="pr-out" onclick="accountLogout()"><i class="fa-solid fa-right-from-bracket"></i> '+T('ውጣ','Sign out')+'</button>'}
+  var r=function(ic,lb,right,on){return '<button type="button" class="pr-r ebr" onclick="'+on+'"><span class="ebx">'+I(ic)+'</span><span>'+lb+'</span>'+(right||'')+'<span class="ech">'+I('chev')+'</span></button>'};
+  var st=function(cls,tx){return '<em class="est '+cls+'">'+tx+'</em>'};
+  var fm=function(v){return (v==null||v==='—')?'—':Number(v).toLocaleString('en-US',{maximumFractionDigits:2})};
+  var cell=function(l,v){return '<div><small>'+l+'</small><b>'+v+'</b></div>'};
+  var ver=X.kyc==='approved',since=d.reg?new Date(d.reg).toLocaleDateString(en?'en-US':'am-ET',{month:'short',year:'numeric'}):'',id=window._myDid||window._dhId||'';
+  var kycS=ver?st('on',T('ተረጋግጧል','Verified')):X.kyc==='pending'?st('mid',T('በመገምገም ላይ','In review')):st('off',T('አልተረጋገጠም','Not verified'));
+  var lbx=window.lbMine?window.lbMine():null;
+  prP.innerHTML='<div class="ep-head"><span class="pr-av ep-av">'+prAv(a)+'</span><div class="ep-id"><div class="ep-nm"><b>'+E(a)+'</b>'+(ver?'<span class="ep-vb" title="'+T('የተረጋገጠ','Verified')+'">'+I('verified')+'</span>':'')+'</div>'
+   +'<div class="ep-sub">'+(ver?'<span class="ep-ok">'+T('የተረጋገጠ','Verified')+'</span>':'<span class="ep-no">'+T('ያልተረጋገጠ','Not verified')+'</span>')+(since?'<span class="ep-dot">·</span>'+T('አባል ከ ','Since ')+E(since):'')+'</div>'
+   +(id?'<button type="button" class="ep-uid" onclick="pIdCopy()">'+T('የደቦ መለያ','DEBO ID')+' <span class="ep-dot">·</span> <b>'+E(id)+'</b>'+I('copy')+'</button>':'')+'</div></div>'
+   +'<div class="two"><button type="button" class="sp-btn" onclick="setOpen()">'+I('edit')+' '+T('መገለጫ አርትዕ','Edit profile')+'</button><button type="button" class="sp-btn ghost" onclick="prInfoOpen()">'+I('inbox')+' '+T('ትዕዛዞቼ','My orders')+'</button></div>'
+   +'<h4>'+T('የግብይት አፈጻጸም','TRADING PERFORMANCE')+'</h4><div class="ep-perf">'
+   +cell(T('ዝና','Reputation'),X.rep!=null?X.rep.toFixed(2)+'%':'—')+cell(T('የተጠናቀቁ ግብይቶች','Completed trades'),d.t)
+   +cell(T('የማጠናቀቂያ መጠን','Completion rate'),d.c)+cell(T('ጠቅላላ የግብይት መጠን','Traded volume'),fm(d.vt)+(d.vt!=null?' <i>USDT</i>':''))+'</div>'
+   +'<div class="ep-bs"><span>'+I('down')+T('የገዙት','Bought')+' <b>'+fm(d.vb)+'</b> USDT</span><span>'+I('up')+T('የሸጡት','Sold')+' <b>'+fm(d.vs)+'</b> USDT</span></div>'
+   +'<button type="button" class="ep-lb" onclick="lbOpen()"><span class="ebx">'+I('trophy')+'</span><span><b>'+T('የወሩ ምርጥ ሻጮች','Top sellers this month')+'</b><small>'+(lbx?T('የእርስዎ ደረጃ፦ #'+lbx.rank,'Your rank: #'+lbx.rank):T('በብዛት የሸጡ ሻጮች ደረጃ','Ranking of the highest-volume sellers'))+'</small></span><span class="ech">'+I('chev')+'</span></button>'
+   +'<h4>'+T('አካውንት እና ደህንነት','ACCOUNT & SECURITY')+'</h4><div class="pr-b">'
+   +r('shield',T('የማንነት ማረጋገጫ (KYC)','Identity verification'),kycS,'kycOpen()')
+   +r('key',T('የደህንነት ቅንብር','Security settings'),X.pk?st('on',T('ፓስኪ በርቷል','Passkey on')):st('off',T('ያስተካክሉ','Set up')),'setOpen()')
+   +r('send',T('ቴሌግራም ማሳወቂያ','Telegram'),X.tg?st('on',T('ተገናኝቷል','Connected')):st('off',T('አልተገናኘም','Not connected')),'tguOpen()')
+   +r('mail',T('ኢሜል (Gmail)','Gmail'),X.em?st('on',T('ተረጋግጧል','Verified')):st('off',T('አልተረጋገጠም','Not verified')),'setOpen()')+'</div>'
+   +'<h4>'+T('ምርጫዎች','PREFERENCES')+'</h4><div class="pr-b"><button type="button" class="pr-r ebr" onclick="toggleTheme();setTimeout(function(){prOpen()},60)"><span class="ebx">'+I('moon')+'</span><span>'+T('ጨለማ ገጽታ','Dark mode')+'</span><b class="sw'+(light?'':' on')+'"></b></button>'
+   +r('globe',T('ቋንቋ','Language'),'<em>'+(en?'English':'አማርኛ')+'</em>','toggleLang();setTimeout(function(){prOpen()},60)')+r('send',T('የቴሌግራም ቻናል','Telegram channel'),'','spTg(ctUser(\'tgCh\',\'Debo_hub\'))')+'</div>'
+   +'<h4>'+T('አገልግሎቶች','SERVICES')+'</h4><div class="pr-b">'+r('gift',T('ጓደኛ ጋብዝ','Invite a friend'),'','invOpen()')+r('star',T('ስጦታዎች','Giveaways'),'','svGive()')+'</div>'
+   +'<h4>'+T('እገዛ','HELP')+'</h4><div class="pr-b">'+r('help',T('የእገዛ ማዕከል','Help center'),'','openHelp(\'help\')')+r('receipt',T('ክፍያዎች','Fees'),'','openHelp(\'fees\')')+r('file',T('ደንቦች እና ግላዊነት','Terms & privacy'),'','openHelp(\'terms\')')+r('bug',T('ችግር ሪፖርት አድርግ','Report a bug'),'','setTab(\'chat\')')+r('chat',T('ድጋፍ','Support'),'','spTg(\'Debo_hube_support\')')+'</div>'
+   +'<button type="button" class="pr-out" onclick="accountLogout()">'+I('logout')+' '+T('ውጣ','Sign out')+'</button>'}
+ async function prX(){try{var t=await tok(),g=function(p){return rt('GET',p,undefined,t).catch(function(){return null})};
+  var q=await Promise.all([g('kyc/'+AU.uid),g('tgUsers/'+AU.uid),g('passkeyOn/'+AU.uid),rt('GET','reviews',undefined,t,'orderBy="ts"&limitToLast=200').catch(function(){return null}),(typeof vStatus==='function'?vStatus().catch(function(){return null}):null),(window.lbLoad?window.lbLoad().catch(function(){}):null)]);
+  var rv=Object.values(q[3]||{}).filter(function(x){return x&&x.uid===AU.uid&&+x.rating>=1});
+  window._prx={kyc:(q[0]&&q[0].status)||'none',tg:!!q[1],pk:!!q[2],rep:rv.length?rv.reduce(function(s2,x){return s2+Math.min(5,+x.rating)},0)/rv.length*20:null,em:!!(q[4]&&q[4].ok&&String(q[4].email||'').indexOf('@debo')<0)}}catch(e){}}
  window.spTg=tgo;
- window.prOpen=async function(){openP(prP,'tabMe');try{await avEnsure()}catch(e){}await prPaint();prPaint(await stats())};
+ window.prOpen=async function(){openP(prP,'tabMe');try{await avEnsure()}catch(e){}var P=prX();await prPaint(window._prd);var d=await stats();window._prd=d;await P;prPaint(d)};
  var _tl=window.toggleLang;if(typeof _tl==='function')window.toggleLang=function(){var r=_tl.apply(this,arguments);try{if(cardP.style.display==='block')cardPaint();refCardPaint()}catch(e){}return r};
 })();
 </script>
@@ -6882,5 +6905,212 @@ html body .soc-ph:hover{border-color:var(--egold)}
 html body input.bg-transparent,html body textarea.bg-transparent,html body select.bg-transparent{background:transparent!important;border:0!important;box-shadow:none!important}
 html.light body > header{background:var(--hd)!important;background-image:none!important}
 </style>
+
+
+<!-- ===== EBR-style UI: line icons, bottom nav, home cards, leaderboard, profile ===== -->
+<style id="ebrSkin">
+:root{--eg:#2EE6A0;--egs:rgba(46,230,160,.12);--ebd:rgba(255,255,255,.09);--ecard:#11181D}
+html.light{--eg:#078930;--egs:rgba(7,137,48,.09);--ebd:rgba(60,40,10,.12);--ecard:#FFFDF8}
+.ei{width:22px;height:22px;display:inline-block;vertical-align:middle;flex:none}
+/* ---- ቁልፍ ካርዶች (መነሻ) ---- */
+#ebrQa{display:grid;gap:14px;margin-top:22px}
+.eq{display:flex;align-items:center;gap:16px;width:100%;padding:20px 18px;border-radius:24px;background:var(--ecard);border:1px solid var(--ebd);text-align:left;color:var(--tx,#EEF2F0);transition:transform .15s,border-color .2s}
+.eq:active{transform:scale(.985)}.eq:hover{border-color:color-mix(in srgb,var(--eg) 40%,transparent)}
+.ebx{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:15px;border:1.5px solid var(--ebd);color:var(--tx,#EEF2F0);background:transparent}
+.ebx .ei{width:22px;height:22px}
+.eq .et{flex:1;min-width:0}.eq .et b{display:block;font-size:17px;font-weight:800;line-height:1.3}.eq .et small{display:block;margin-top:6px;font-size:13.5px;color:var(--mut,#93A69E);line-height:1.45}
+.ech{color:var(--mut,#93A69E);display:grid;place-items:center}.ech .ei{width:18px;height:18px}
+html body .qa{display:none!important}
+/* ---- የታች ምናሌ (ስልክ) ---- */
+@media (max-width:1023px){
+ html body #tabBar.tabs{left:0!important;right:0!important;bottom:0!important;margin:0!important;border-radius:0!important;padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px))!important;background:var(--ecard)!important;border:0!important;border-top:1px solid var(--ebd)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ html body #tabBar.tabs::before,html body #tabBar.tabs::after{display:none!important}
+ html body #tabBar .tabwrap{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
+ html body #tabBar .tabbtn{background:transparent!important;box-shadow:none!important;font-size:11.5px!important;font-weight:600!important;color:var(--mut,#93A69E)!important;gap:5px!important;padding:6px 0!important}
+ html body #tabBar .tabbtn::before{display:none!important}
+ html body #tabBar .tabbtn.on{color:var(--eg)!important;background:transparent!important}
+ html body #tabBar .tabbtn .ei{width:25px;height:25px}
+}
+html body #tabBar .tabbtn.on .ei{color:var(--eg)}
+html body #tabBar .tabbtn .ei+i,html body #tabBar .tabbtn>i.fa-solid,html body #tabBar .tabbtn>i.fa-regular{display:none!important}
+/* ---- መገለጫ ---- */
+#profPanel .ep-head{display:flex;align-items:center;gap:16px;margin:4px 0 18px;padding:4px 0}
+#profPanel .ep-av{width:78px!important;height:78px!important;flex:none;border:3px solid transparent!important;background:linear-gradient(var(--ecard),var(--ecard)) padding-box,conic-gradient(#078930,#FCDD09,#DA121A,#078930) border-box!important;font-size:30px}
+#profPanel .ep-id{min-width:0;flex:1}
+#profPanel .ep-nm{display:flex;align-items:center;gap:8px}#profPanel .ep-nm b{font-size:22px;font-weight:800;line-height:1.2;word-break:break-word;color:var(--tx)}
+#profPanel .ep-vb{color:var(--eg);display:inline-grid}#profPanel .ep-vb .ei{width:22px;height:22px}
+#profPanel .ep-sub{margin-top:6px;font-size:14px;color:var(--mut)}#profPanel .ep-ok{color:var(--eg);font-weight:700}#profPanel .ep-no{color:#E0A800;font-weight:700}#profPanel .ep-dot{margin:0 6px;opacity:.6}
+#profPanel .ep-uid{display:inline-flex;align-items:center;gap:4px;margin-top:10px;font-size:13px;color:var(--mut);background:none;border:0;padding:0}#profPanel .ep-uid b{color:var(--tx);font-family:ui-monospace,monospace;letter-spacing:.04em}#profPanel .ep-uid .ei{width:16px;height:16px;margin-left:6px}
+#profPanel .two .sp-btn .ei{width:18px;height:18px;margin-right:4px}
+#profPanel h4{letter-spacing:.06em}
+#profPanel .ep-perf{display:grid;grid-template-columns:1fr 1fr;gap:22px 16px;padding:18px 2px 6px}
+#profPanel .ep-perf small{display:block;font-size:13.5px;color:var(--mut)}#profPanel .ep-perf b{display:block;margin-top:6px;font-size:28px;font-weight:800;color:var(--tx);line-height:1.1;font-variant-numeric:tabular-nums}#profPanel .ep-perf b i{font-style:normal;font-size:14px;font-weight:600;color:var(--mut)}
+#profPanel .ep-bs{display:flex;flex-wrap:wrap;gap:8px 18px;padding:12px 2px 4px;font-size:13px;color:var(--mut)}#profPanel .ep-bs span{display:inline-flex;align-items:center;gap:6px}#profPanel .ep-bs b{color:var(--tx)}#profPanel .ep-bs .ei{width:16px;height:16px;color:var(--eg)}
+#profPanel .ep-lb{display:flex;align-items:center;gap:14px;width:100%;margin:16px 0 6px;padding:16px;border-radius:20px;border:1px solid color-mix(in srgb,#FCDD09 35%,transparent);background:linear-gradient(135deg,rgba(252,221,9,.10),rgba(7,137,48,.08));text-align:left;color:var(--tx)}
+#profPanel .ep-lb>span:nth-child(2){flex:1}#profPanel .ep-lb b{display:block;font-size:16px}#profPanel .ep-lb small{display:block;margin-top:3px;font-size:13px;color:var(--mut)}#profPanel .ep-lb .ebx{color:#E0A800;border-color:color-mix(in srgb,#FCDD09 45%,transparent)}
+#profPanel .pr-b{border-radius:20px!important;overflow:hidden;background:var(--ecard)!important;border-color:var(--ebd)!important}
+#profPanel .pr-r.ebr{gap:14px;padding:13px 16px}#profPanel .pr-r.ebr .ebx{width:42px;height:42px;border-radius:13px}#profPanel .pr-r.ebr .ebx .ei{width:20px;height:20px}
+#profPanel .pr-r.ebr>span{flex:none!important}#profPanel .pr-r.ebr>span:nth-child(2){flex:1 1 auto!important;min-width:0}#profPanel .pr-r.ebr>.ebx{width:42px!important;min-width:42px}#profPanel .pr-r.ebr .ech{margin-left:4px}#profPanel .pr-r.ebr .sw{flex:none}
+html body #tabBar.tabs .tabwrap .tabbtn.on{color:var(--eg)!important}
+#profPanel .est{font-style:normal;font-size:14px;font-weight:700}#profPanel .est.on{color:var(--eg)}#profPanel .est.off{color:var(--mut)}#profPanel .est.mid{color:#E0A800}
+#profPanel .pr-out .ei{width:20px;height:20px}
+/* ---- KYC ደረጃዎች፦ ግልጽ፣ አይደራረቡም ---- */
+html body .kc-steps{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;align-items:start}
+html body .kc-st{min-width:0}
+html body .kc-st b{height:5px!important}
+html body .kc-st span{white-space:normal!important;overflow-wrap:anywhere;word-break:normal;line-height:1.3!important;font-size:13px!important;font-weight:700!important;color:#A9BBB3!important;text-align:left;display:flex!important;align-items:center;gap:6px;margin-top:8px!important}
+html.light body .kc-st span{color:#6E5034!important}
+html body .kc-st.on span{color:var(--eg)!important}
+html body .kc-st.done span{color:var(--eg)!important}
+html body .kc-st.done span::before{content:"✓";font-weight:900}
+html body .kc-st.on b,html body .kc-st.done b{background:var(--eg)!important}
+/* ---- የደረጃ ሰሌዳ ---- */
+#lbP{position:fixed;inset:0;z-index:99980;background:var(--bg,#07090C);overflow-y:auto;padding:0 16px calc(90px + env(safe-area-inset-bottom,0px));color:var(--tx,#EEF2F0);display:none}
+html.light #lbP{background:#FBF3E6;color:#2A1608}
+#lbP .lb-hd{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:16px 0 12px;background:inherit}
+#lbP .lb-x{width:42px;height:42px;border-radius:14px;border:1px solid var(--ebd);display:grid;place-items:center;background:var(--ecard);color:inherit}
+#lbP h3{font-size:20px;font-weight:800;margin:0}#lbP .lb-sub{font-size:13px;color:var(--mut,#93A69E);margin-top:2px}
+#lbP .lb-tabs{display:flex;gap:6px;padding:5px;border-radius:16px;border:1px solid var(--ebd);background:var(--ecard);margin:6px 0 16px}
+#lbP .lb-tabs button{flex:1;padding:11px;border-radius:12px;font-weight:700;font-size:14px;color:var(--mut,#93A69E);background:none;border:0}#lbP .lb-tabs button.on{background:var(--egs);color:var(--eg)}
+#lbP .lb-pod{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;align-items:end;margin-bottom:16px}
+#lbP .lb-pc{text-align:center;padding:14px 8px;border-radius:20px;background:var(--ecard);border:1px solid var(--ebd);min-width:0}
+#lbP .lb-pc.r1{padding-top:20px;border-color:rgba(252,221,9,.5);background:linear-gradient(180deg,rgba(252,221,9,.14),var(--ecard))}
+#lbP .lb-md{font-size:28px;line-height:1}#lbP .lb-pc .lb-av{margin:8px auto 6px}
+#lbP .lb-pc b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lbP .lb-pc small{display:block;font-size:12px;color:var(--mut,#93A69E);margin-top:2px}
+#lbP .lb-av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;flex:none}
+#lbP .lb-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--ecard);border:1px solid var(--ebd);margin-bottom:8px}
+#lbP .lb-row.me{border-color:var(--eg);background:var(--egs)}
+#lbP .lb-n{width:26px;text-align:center;font-weight:800;color:var(--mut,#93A69E)}#lbP .lb-row .lb-tx{flex:1;min-width:0}#lbP .lb-row .lb-tx b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lbP .lb-row .lb-tx small{font-size:12px;color:var(--mut,#93A69E)}
+#lbP .lb-v{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}#lbP .lb-v small{display:block;font-size:11px;font-weight:600;color:var(--mut,#93A69E)}
+#lbP .lb-empty{text-align:center;padding:50px 10px;color:var(--mut,#93A69E)}#lbP .lb-empty .ei{width:46px;height:46px;color:#E0A800;margin-bottom:10px}
+#lbP .lb-note{font-size:12.5px;color:var(--mut,#93A69E);text-align:center;margin-top:14px;line-height:1.5}
+.lbB{display:inline-flex;align-items:center;gap:3px;margin-right:6px;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:800;background:rgba(252,221,9,.14);color:#E0A800;border:1px solid rgba(252,221,9,.35)}
+</style>
+<script id="ebrJs">
+(function(){
+ var L=function(a,e){return (typeof LANG!=='undefined'&&LANG==='en')?e:a};
+ var esc=function(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+ var P={
+  home:'<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>',
+  wallet:'<rect x="3" y="6" width="18" height="13.5" rx="3"/><path d="M3 10.5h18"/><path d="M6 6l9.5-2.6c1-.3 2 .5 2 1.5V6"/><path d="M15.5 15h2"/>',
+  store:'<path d="M4 9.5L5.6 4h12.8L20 9.5"/><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5.2 12v8h13.6v-8"/><path d="M10 20v-4.5h4V20"/>',
+  card:'<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6.5 15h4"/>',
+  chat:'<path d="M21 12a8.5 8.5 0 0 1-12.6 7.45L3 21l1.55-5.4A8.5 8.5 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01" stroke-width="2.6"/>',
+  user:'<circle cx="10" cy="8" r="4"/><path d="M3 20.5c.8-3.6 3.6-5.6 7-5.6 1.2 0 2.3.2 3.3.7"/><circle cx="18" cy="17.5" r="2.4"/><path d="M18 13.6v1.5M18 19.9v1.5M21.9 17.5h-1.5M15.6 17.5h-1.5"/>',
+  megaphone:'<path d="M3.5 10.5v3a1 1 0 0 0 1 1H7l6.5 4.5V5L7 9.5H4.5a1 1 0 0 0-1 1z"/><path d="M7.5 14.5l1.2 5h2.3l-.9-4"/><path d="M17 9.5a3.5 3.5 0 0 1 0 5"/><path d="M19.5 7a7 7 0 0 1 0 10"/>',
+  swap:'<path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 20l4-4-4-4"/><path d="M21 16H7"/>',
+  trophy:'<path d="M8 21h8M12 16.5V21"/><path d="M7 3.5h10v5.5a5 5 0 0 1-10 0V3.5z"/><path d="M17 5.5h3v1.6A3.6 3.6 0 0 1 16.6 10.7M7 5.5H4v1.6A3.6 3.6 0 0 0 7.4 10.7"/>',
+  gift:'<rect x="3" y="8" width="18" height="4.5" rx="1"/><path d="M12 8v13M5 12.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.5"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+  clipboard:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 18h3"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17h.01" stroke-width="2.6"/>',
+  shield:'<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14.5 8.5l2 2"/>',
+  send:'<path d="M21.5 3.5L3 10.6c-.8.3-.8 1.4 0 1.7l4.6 1.6 1.8 5.7c.2.7 1.1.9 1.6.3l2.6-2.8 4.8 3.5c.6.4 1.4.1 1.6-.6L22.9 4.8c.2-.9-.6-1.6-1.4-1.3z"/><path d="M7.6 13.9l10-7.4"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/>',
+  moon:'<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"/>',
+  bug:'<rect x="7" y="8" width="10" height="12" rx="5"/><path d="M12 12v8M9 5l1.5 2M15 5l-1.5 2M3 13h4M17 13h4M4 8l3 2M20 8l-3 2M4 19l3-2M20 19l-3-2"/>',
+  receipt:'<path d="M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21V3z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  chev:'<path d="M9 6l6 6-6 6"/>',
+  back:'<path d="M15 6l-6 6 6 6"/>',
+  copy:'<rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5V5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/>',
+  verified:'<path d="M12 2.5l2.3 1.7 2.8-.2.9 2.7 2.3 1.6-.9 2.7.9 2.7-2.3 1.6-.9 2.7-2.8-.2L12 21.5l-2.3-1.7-2.8.2-.9-2.7-2.3-1.6.9-2.7-.9-2.7 2.3-1.6.9-2.7 2.8.2L12 2.5z"/><path d="M8.6 12.2l2.3 2.3 4.6-4.7"/>',
+  logout:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/>',
+  edit:'<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
+  inbox:'<path d="M3 13l2.5-8h13L21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/>',
+  star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8-4.3-4.1 5.9-.9L12 3.5z"/>',
+  down:'<path d="M12 4v15M6 13l6 6 6-6"/>',up:'<path d="M12 20V5M6 11l6-6 6 6"/>'
+ };
+ var EI=window.EI=function(k){return '<svg class="ei" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[k]||'')+'</svg>'};
+ /* የታች ምናሌ፦ ቀጭን መስመር አይኮኖች */
+ function navIcons(){[['tabHome','home'],['tabWallet','wallet'],['tabMarket','store'],['tabCard','card'],['tabChat','chat'],['tabMe','user']].forEach(function(x){var b=document.getElementById(x[0]);if(!b||b.querySelector('.ei'))return;var i=b.querySelector('i');var w=document.createElement('span');w.innerHTML=EI(x[1]);var sv=w.firstChild;if(i)b.replaceChild(sv,i);else b.insertBefore(sv,b.firstChild)})}
+ /* መነሻ፦ ካርዶች */
+ function goTr(){try{openWallet()}catch(e){}setTimeout(function(){try{wpTab('tr')}catch(e){}},300)}
+ window.ebrTr=goTr;
+ function homeCards(){var qa=document.querySelector('#hub .qa')||document.querySelector('.qa');if(!qa)return;var box=document.getElementById('ebrQa');if(!box){box=document.createElement('div');box.id='ebrQa';qa.parentNode.insertBefore(box,qa)}
+  var C=[['megaphone',L('ማስታወቂያ ለጥፍ','Post a new ad'),L('የራስዎን የሽያጭ ወይም የግዢ ዋጋ ያውጡ','Create your own sell or buy order'),"adOpen('sell')"],
+   ['swap',L('USDT ላክ','Transfer USDT'),L('ለደቦ ተጠቃሚ ወዲያው ይላኩ','Send funds instantly to Debo users'),'ebrTr()'],
+   ['trophy',L('ምርጥ ሻጮች','Leaderboard'),L('በወሩ በብዛት የሸጡ ሻጮች','Top-volume sellers this month'),'lbOpen()'],
+   ['gift',L('ጋብዘው ያግኙ','Refer & earn'),L('ጓደኞችን ይጋብዙ፣ ሽልማት ያግኙ','Invite friends and earn rewards'),'invOpen()'],
+   ['clipboard',L('ትዕዛዞቼ','My orders'),L('ንቁ እና ያለፉ ትዕዛዞች','Active and past orders'),"menuGo('orders')"],
+   ['chat',L('ድጋፍ ቻት','Support chat'),L('ጥያቄ ካለዎት ይጠይቁን','Ask us if you have a question'),"menuGo('chat')"],
+   ['help',L('እገዛ እና ደንቦች','Help & rules'),L('ዋጋ፣ ገደብ እና የክፍያ መመሪያ','Rates, limits and payment guide'),"menuGo('help')"]];
+  box.innerHTML=C.map(function(c){return '<button type="button" class="eq" onclick="'+c[3]+'"><span class="ebx">'+EI(c[0])+'</span><span class="et"><b>'+c[1]+'</b><small>'+c[2]+'</small></span><span class="ech">'+EI('chev')+'</span></button>'}).join('');
+  box.setAttribute('data-noi18n','1')}
+ /* ===== የደረጃ ሰሌዳ ===== */
+ var mk=function(off){var d=new Date(Date.now()+3*3600e3);d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()-(off||0));return d.toISOString().slice(0,7)};
+ var LB={},TOP={},tab=0;
+ async function get(m){if(LB[m]&&Date.now()-LB[m].t<60e3)return LB[m].v;var v=null;try{v=await fbReq('GET','lb/'+m)}catch(e){try{v=await rt('GET','lb/'+m)}catch(x){}}var a=Object.entries(v||{}).map(function(e){return {u:e[0],c:+e[1].c||0,n:+e[1].n||0,name:e[1].name||'—'}}).filter(function(x){return x.c>0}).sort(function(a,b){return b.c-a.c||b.n-a.n});LB[m]={t:Date.now(),v:a};return a}
+ window.lbLoad=async function(){var a=await get(mk(0));TOP={};a.slice(0,3).forEach(function(x,i){TOP[x.u]=i+1});return a};
+ window.lbBadge=function(u){var r=TOP[u];return r?'<span class="lbB">'+['','🥇','🥈','🥉'][r]+' '+L(r+'ኛ','Top '+r)+'</span>':''};
+ window.lbMine=function(){try{var a=(LB[mk(0)]||{}).v||[];var i=a.findIndex(function(x){return AU&&x.u===AU.uid});return i>=0?{rank:i+1}:null}catch(e){return null}};
+ var av=function(n){var h=0;for(var ch of String(n||'?'))h=(h*31+ch.charCodeAt(0))%360;return '<span class="lb-av" style="background:linear-gradient(135deg,hsl('+h+',60%,42%),hsl('+((h+50)%360)+',60%,32%))">'+esc(String(n||'?').trim().charAt(0).toUpperCase())+'</span>'};
+ var usd=function(c){return (c/100).toLocaleString('en-US',{maximumFractionDigits:2})};
+ var mname=function(m){var d=new Date(m+'-15T00:00:00Z');return d.toLocaleDateString((typeof LANG!=='undefined'&&LANG==='en')?'en-US':'am-ET',{month:'long',year:'numeric'})};
+ async function paint(){var el=document.getElementById('lbP');if(!el)return;var m=mk(tab);
+  el.innerHTML='<div class="lb-hd"><button type="button" class="lb-x" onclick="lbClose()" aria-label="Back">'+EI('back')+'</button><div><h3>'+L('የወሩ ምርጥ ሻጮች','Top sellers')+'</h3><div class="lb-sub">'+esc(mname(m))+'</div></div></div>'
+   +'<div class="lb-tabs"><button type="button" class="'+(tab===0?'on':'')+'" onclick="lbTab(0)">'+L('ይህ ወር','This month')+'</button><button type="button" class="'+(tab===1?'on':'')+'" onclick="lbTab(1)">'+L('ያለፈው ወር','Last month')+'</button></div><div id="lbBody"><div class="lb-empty">'+L('በመጫን ላይ…','Loading…')+'</div></div>';
+  var a=await get(m),me=(typeof AU!=='undefined'&&AU)?AU.uid:'',b=document.getElementById('lbBody');if(!b)return;
+  if(!a.length){b.innerHTML='<div class="lb-empty">'+EI('trophy')+'<div>'+L('ገና የተጠናቀቀ ሽያጭ የለም — የመጀመሪያው ይሁኑ!','No completed sales yet — be the first!')+'</div></div>';return}
+  var you=function(x){return x.u===me?' ('+L('እርስዎ','you')+')':''};
+  var pod=function(x,r){if(!x)return '<div></div>';return '<div class="lb-pc r'+r+'"><div class="lb-md">'+['','🥇','🥈','🥉'][r]+'</div>'+av(x.name)+'<b>'+esc(x.name)+you(x)+'</b><small>'+usd(x.c)+' USDT</small><small>'+x.n+' '+L('ግብይት','trades')+'</small></div>'};
+  var h='<div class="lb-pod">'+pod(a[1],2)+pod(a[0],1)+pod(a[2],3)+'</div>';
+  h+=a.slice(3,50).map(function(x,i){return '<div class="lb-row'+(x.u===me?' me':'')+'"><span class="lb-n">'+(i+4)+'</span>'+av(x.name)+'<span class="lb-tx"><b>'+esc(x.name)+you(x)+'</b><small>'+x.n+' '+L('ግብይት','trades')+'</small></span><span class="lb-v">'+usd(x.c)+'<small>USDT</small></span></div>'}).join('');
+  var mi=a.findIndex(function(x){return x.u===me});if(mi>=50)h+='<div class="lb-row me"><span class="lb-n">'+(mi+1)+'</span>'+av(a[mi].name)+'<span class="lb-tx"><b>'+esc(a[mi].name)+you(a[mi])+'</b></span><span class="lb-v">'+usd(a[mi].c)+'<small>USDT</small></span></div>';
+  h+='<div class="lb-note">'+L('ደረጃው በተጠናቀቁ የ P2P ሽያጮች መጠን ይሰላል፤ በየወሩ መጀመሪያ እንደገና ይጀምራል።','Ranked by completed P2P sales volume; resets at the start of every month.')+'</div>';
+  b.innerHTML=h}
+ window.lbOpen=function(){var el=document.getElementById('lbP');if(!el){el=document.createElement('div');el.id='lbP';el.setAttribute('role','dialog');el.setAttribute('data-noi18n','1');document.body.appendChild(el)}tab=0;el.style.display='block';document.documentElement.style.overflow='hidden';paint()};
+ window.lbClose=function(){var el=document.getElementById('lbP');if(el)el.style.display='none';document.documentElement.style.overflow=''};
+ window.lbTab=function(t){tab=t;paint()};
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'){var el=document.getElementById('lbP');if(el&&el.style.display==='block')lbClose()}});
+ function all(){try{navIcons()}catch(e){}try{homeCards()}catch(e){}}
+ var tl=window.toggleLang;if(typeof tl==='function'){window.toggleLang=function(){var r=tl.apply(this,arguments);try{homeCards();var el=document.getElementById('lbP');if(el&&el.style.display==='block')paint()}catch(e){}return r}}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',all);else all();
+ setTimeout(all,1500);setTimeout(function(){try{lbLoad()}catch(e){}},2500);
+})();
+</script>
+<!-- 🎉 የ2027 አዲስ ዓመት ሰርፕራይዝ (ጥር 1–7፣ በአንድ መሳሪያ አንድ ጊዜ) -->
+<style id="ny27css">
+#ny27{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,8,6,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:ny27in .35s ease}
+#ny27 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#ny27 .nyc{position:relative;width:100%;max-width:380px;border-radius:26px;overflow:hidden;background:#0F1418;color:#EEF2F0;text-align:center;box-shadow:0 30px 80px -20px rgba(0,0,0,.8);border:1px solid rgba(255,255,255,.08);animation:ny27pop .5s cubic-bezier(.2,1.4,.4,1)}
+html.light #ny27 .nyc{background:#FFFDF8;color:#2A1608;border-color:rgba(90,50,10,.13)}
+#ny27 .nyb{height:8px;background:repeating-linear-gradient(90deg,#078930 0 14px,#FCDD09 14px 28px,#DA121A 28px 42px)}
+#ny27 .nyy{font:900 64px/1 'Noto Serif Ethiopic',serif;margin:22px 0 4px;background:linear-gradient(135deg,#2EE6A0,#FCDD09 55%,#E0A800);-webkit-background-clip:text;background-clip:text;color:transparent}
+#ny27 h3{font:800 21px/1.35 'Noto Serif Ethiopic','Noto Sans Ethiopic',serif;margin:6px 18px 8px}
+#ny27 p{font-size:14px;line-height:1.6;margin:0 22px;opacity:.85}
+#ny27 .nyg{margin:16px 18px 0;padding:12px 14px;border-radius:16px;background:rgba(46,230,160,.10);border:1px dashed rgba(46,230,160,.45);font-weight:800;font-size:14px}
+html.light #ny27 .nyg{background:rgba(7,137,48,.08);border-color:rgba(7,137,48,.4)}
+#ny27 button{margin:18px 18px 20px;width:calc(100% - 36px);padding:14px;border:0;border-radius:16px;font:800 15px/1 inherit;cursor:pointer;color:#1A1100;background:linear-gradient(135deg,#FFE680,#FCDD09 45%,#E0A800)}
+@keyframes ny27in{from{opacity:0}to{opacity:1}}@keyframes ny27pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+</style>
+<script id="ny27js">
+(function(){
+ var START=Date.UTC(2026,11,31,21),END=Date.UTC(2027,0,7,21),K='debo_ny27';
+ function seen(){try{return localStorage.getItem(K)==='1'}catch(e){return false}}
+ function show(){
+  var n=Date.now();if(n<START||n>=END||seen()||document.getElementById('ny27'))return;
+  var busy=Array.prototype.some.call(document.querySelectorAll('#updOv,#whatsNew,#updM,.wn-ov,[id$=Gate]'),function(e){var c=getComputedStyle(e);return c.display!=='none'&&c.visibility!=='hidden'&&e.offsetParent!==null||c.position==='fixed'&&c.display!=='none'});
+  if(busy){if((show.tries=(show.tries||0)+1)<400)setTimeout(show,1500);return}
+  var en=(typeof LANG!=='undefined'&&LANG==='en'),free=typeof window.debFree==='function'&&window.debFree();
+  var T=en?{h:'Happy New Year 2027! 🎉',p:'Thank you for trading with DEBO this past year. Wishing you a year of peace, health and success.',g:'🎁 New Year gift: P2P trading fees are FREE today!',b:'Thank you! 🙏'}
+          :{h:'እንኳን ለ2027 አዲስ ዓመት በሰላም አደረሳችሁ! 🎉',p:'ባለፈው ዓመት ከደቦ ጋር ስለነገዳችሁ እናመሰግናለን። አዲሱ ዓመት የሰላም፣ የጤና እና የስኬት ይሁንላችሁ።',g:'🎁 የአዲስ ዓመት ስጦታ፦ ዛሬ የ P2P ግብይት ክፍያ ነፃ ነው!',b:'እናመሰግናለን! 🙏'};
+  var o=document.createElement('div');o.id='ny27';o.setAttribute('role','dialog');o.setAttribute('aria-label',T.h);
+  o.innerHTML='<canvas></canvas><div class="nyc"><div class="nyb"></div><div class="nyy">2027</div><h3></h3><p></p>'+(free?'<div class="nyg"></div>':'')+'<button type="button"></button><div class="nyb"></div></div>';
+  o.querySelector('h3').textContent=T.h;o.querySelector('p').textContent=T.p;o.querySelector('button').textContent=T.b;if(free)o.querySelector('.nyg').textContent=T.g;
+  o.setAttribute('data-noi18n','1');document.body.appendChild(o);
+  var cv=o.querySelector('canvas'),cx=cv.getContext('2d'),W,H,P=[],C=['#078930','#2EE6A0','#FCDD09','#E0A800','#DA121A','#ffffff'],t0=Date.now(),raf;
+  function rs(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio}rs();addEventListener('resize',rs);
+  for(var i=0;i<160;i++)P.push({x:Math.random()*W,y:-Math.random()*H,vx:(Math.random()-.5)*2,vy:2+Math.random()*4,s:(4+Math.random()*7)*devicePixelRatio,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:C[i%C.length]});
+  (function fr(){cx.clearRect(0,0,W,H);var live=Date.now()-t0<7000;P.forEach(function(p){p.x+=p.vx;p.y+=p.vy*devicePixelRatio;p.r+=p.vr;if(p.y>H&&live){p.y=-20;p.x=Math.random()*W}cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()});
+   if(live||P.some(function(p){return p.y<H}))raf=requestAnimationFrame(fr)})();
+  function close(){try{localStorage.setItem(K,'1')}catch(e){}cancelAnimationFrame(raf);o.remove()}
+  o.querySelector('button').onclick=close;o.addEventListener('click',function(e){if(e.target===o)close()});
+ }
+ function go(){setTimeout(show,1800)}
+ if(document.readyState==='complete')go();else addEventListener('load',go);
+})();
+</script>
 </body>
 </html>

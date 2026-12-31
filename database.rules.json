@@ -731,6 +731,14 @@
           }
         }
       }
+    },
+    "lb": {
+      ".read": true,
+      ".write": false
+    },
+    "lbMark": {
+      ".read": false,
+      ".write": false
     }
   }
 }
