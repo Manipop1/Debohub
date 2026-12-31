@@ -6,6 +6,7 @@
 // Env፦ FIREBASE_SA (ግዴታ)፣ TG_TOKEN፣ (አማራጭ) CRON_SECRET
 const L = require("./_lib");
 const F = require("./_fb");
+const E = require("./_esc");
 const U = require("./ucode");
 
 const USDT = "0x55d398326f99059fF775485246999027B3197955";
@@ -292,6 +293,24 @@ module.exports = async (req, res) => {
     }
     return res.status(200).json({ ok: true, items });
   }
+  // ---- Escrow፦ ትዕዛዝ ሲፈጠር/ሲቀየር ወዲያውኑ (ገዢ ወይም ሻጭ) · ኦነር ክርክርን ሲፈታ ----
+  if (q.esc) {
+    if (!F.hasSA()) return res.status(500).json({ ok: false });
+    const idToken = L.bearer(req), user = await L.verifyUser(idToken);
+    if (!user) return res.status(401).json({ ok: false });
+    const b = L.body(req) || {}, uid = user.localId, ad = String(b.ad || ""), by = String(b.b || "");
+    try {
+      if (b.act === "release" || b.act === "return" || b.act === "sweep") {
+        if (!(await L.isAdmin(uid, idToken))) return res.status(403).json({ ok: false });
+        if (b.act === "sweep") return res.status(200).json({ ok: true, res: await E.tick({}) });
+        const okd = await E.settle(ad, by, b.act, "owner", true);
+        return res.status(200).json({ ok: !!okd });
+      }
+      if (!(ad.startsWith(uid + "_") || by === uid)) return res.status(403).json({ ok: false });
+      if (L.limited("esck:" + uid, 20, 60e3)) return res.status(429).json({ ok: false });
+      return res.status(200).json({ ok: true, r: await E.kick(ad, by) });
+    } catch (e) { console.error("esc:", e.message); return res.status(500).json({ ok: false, error: e.message }); }
+  }
   if (!q.run) return res.status(400).json({ ok: false });
   if (process.env.CRON_SECRET && q.key !== process.env.CRON_SECRET) return res.status(403).json({ ok: false });
   if (!F.hasSA()) { console.error("watch: FIREBASE_SA missing"); return res.status(500).json({ ok: false, error: "FIREBASE_SA missing" }); }
@@ -303,7 +322,7 @@ module.exports = async (req, res) => {
     await F.db("PUT", "sys/watchRun", now);
   } catch (e) { return res.status(500).json({ ok: false, error: e.message }); }
 
-  for (const [name, fn] of [["chain", scanChain], ["digest", digest], ["tgUsers", tgUsers], ["backup", backup]]) {
+  for (const [name, fn] of [["escrow", E.tick], ["chain", scanChain], ["digest", digest], ["tgUsers", tgUsers], ["backup", backup]]) {
     try { await fn(out); } catch (e) { out.errors.push(name + ": " + e.message); console.error("watch " + name + ":", e.message); }
   }
   await F.db("PUT", "sys/watchLast", { ts: now, credited: out.credited, unmatched: out.unmatched, newItems: out.newItems, blk: out.blk || 0, chain: out.chain || "", errors: out.errors.slice(0, 5) }).catch(() => {});

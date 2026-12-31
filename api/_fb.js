@@ -47,6 +47,13 @@ async function setEmailVerified(uid) {
   if (!r.ok) throw new Error("auth " + r.status);
   return true;
 }
+// ሁሉንም መሳሪያዎች ከመለያው ያስወጣል (refresh token ዎችን ይሰርዛል)
+async function revokeSessions(uid) {
+  const t = await token(), p = sa().project_id;
+  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${p}/accounts:update`, { method: "POST", headers: { authorization: "Bearer " + t, "content-type": "application/json" }, body: JSON.stringify({ localId: uid, validSince: String(Math.floor(Date.now() / 1000)) }) });
+  if (!r.ok) throw new Error("revoke " + r.status);
+  return true;
+}
 async function db(method, path, body, qs, headers) {
   const u = `${L.FB_URL}/${path}.json?access_token=${await token()}${qs ? "&" + qs : ""}`;
   const r = await fetch(u, { method, headers: Object.assign({ "content-type": "application/json" }, headers || {}), body: body === undefined ? undefined : JSON.stringify(body) });
@@ -168,4 +175,4 @@ async function tgOwnerFile(name, content, caption) {
   return n;
 }
 
-module.exports = { SITE, hasSA, token, customToken, setEmailVerified, db, claimOnce, staffOf, ownerUids, vapid, pushTo, pushOwners, tgOwner, tgOwnerFile };
+module.exports = { SITE, hasSA, token, customToken, setEmailVerified, revokeSessions, db, claimOnce, staffOf, ownerUids, vapid, pushTo, pushOwners, tgOwner, tgOwnerFile };
